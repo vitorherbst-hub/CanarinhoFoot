@@ -89,7 +89,7 @@ jobs:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 7.0.1 - publicar correcao das operacoes online v52')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 7.0.1 - republicar v52 com tratamento Maven 429')) }}
     needs: build
     permissions:
       contents: write
@@ -148,9 +148,9 @@ jobs:
               exit 0
             fi
           fi
-          # Only bypass the unavailable lint analyzer for the initial Android test build.
+          # Beta-only fallback for known lint analyzer dependencies unavailable after retry.
           # Actual lint findings, compiler errors, and signing failures remain fatal.
-          if grep -q "Execution failed for task ':app:lintVitalAnalyzeRelease'" "$LOG" && grep -q 'Could not resolve all files for configuration' "$LOG" && grep -Eq 'Could not find (org.codehaus.groovy:groovy:3.0.21|org.apache.httpcomponents:httpclient:4.5.6)' "$LOG"; then
+          if grep -q "Execution failed for task ':app:lintVitalAnalyzeRelease'" "$LOG" && grep -q 'Could not resolve all files for configuration' "$LOG" && grep -Eq 'Could not (find|resolve) (org\.codehaus\.groovy:groovy:3\.0\.21|org\.apache\.httpcomponents:httpclient:4\.5\.6)' "$LOG" && (grep -q 'Received status code 429' "$LOG" || grep -Eq 'Could not find (org\.codehaus\.groovy:groovy:3\.0\.21|org\.apache\.httpcomponents:httpclient:4\.5\.6)' "$LOG"); then
             echo "::warning::Dependencias do analisador Lint indisponiveis. APK de teste compilado sem lint vital; validar no Android antes de distribuir."
             gradle assembleRelease --no-daemon -x lintVitalRelease
           else
