@@ -1549,7 +1549,7 @@ mpList60=async function(){
 };
 mpCreate60=function(){
  const c=mpCard60(mpRoot60(),'Criar liga experimental'),name=mpField60(c,'Nome','online-name70','text',40,'Canarinho Liga Beta'),club=mpSelect60(c,'Clube','online-club70',mpClubOptions60());
- c.append(mpNode60('p','20 clubes e até quatro humanos. Turno e returno, 38 rodadas por temporada. A primeira rodada ocorre no dia seguinte ao início.'),mpButton60('Criar liga',()=>mpTask60(async()=>{if(!club.value){mpMsg60('Escolha um clube.');return}let r=await mpRequest60('create',{name:name.value.trim(),club:Number(club.value)});if(mpRequire60(r))await mpView60(r.id)}),true));
+ c.append(mpNode60('p','20 clubes e até quatro humanos. Turno e returno, 38 rodadas por temporada. A primeira rodada ocorre hoje às 20h se a liga começar antes das 19h; depois, amanhã.'),mpButton60('Criar liga',()=>mpTask60(async()=>{if(!club.value){mpMsg60('Escolha um clube.');return}let r=await mpRequest60('create',{name:name.value.trim(),club:Number(club.value)});if(mpRequire60(r))await mpView60(r.id)}),true));
 };
 mpView60=async function(id){
  const r=await mpRequest60('view',{id});if(!mpRequire60(r))return;
@@ -1558,7 +1558,7 @@ mpView60=async function(id){
  if(l.state==='lobby'){
   c.append(mpNode60('p','Convite: '+l.code),mpNode60('p',human.length+'/4 humanos · '+(20-human.length)+' clubes IA'),mpButton60('Compartilhar convite',()=>{if(window.CanarinhoAndroid?.shareInvite)CanarinhoAndroid.shareInvite(l.name,l.code);else mpMsg60('Código: '+l.code)}));
   human.forEach(x=>c.append(mpNode60('p',mpClub60(x.club)+' — '+x.alias)));
-  if(l.host){const b=mpButton60('Iniciar as duas temporadas',()=>mpTask60(async()=>{if(!confirm('Iniciar liga? Novos treinadores não poderão entrar. A primeira rodada será amanhã às 20h.'))return;const a=await mpRequest60('start',{id});if(mpRequire60(a))await mpView60(id)}),true);if(human.length<2){b.disabled=true;b.dataset.locked='true'}c.append(b)}
+  if(l.host){const b=mpButton60('Iniciar as duas temporadas',()=>mpTask60(async()=>{if(!confirm('Iniciar liga? Novos treinadores não poderão entrar. Antes das 19h, a primeira rodada será hoje às 20h; depois, amanhã.'))return;const a=await mpRequest60('start',{id});if(mpRequire60(a))await mpView60(id)}),true);if(human.length<2){b.disabled=true;b.dataset.locked='true'}c.append(b)}
   c.append(mpButton60(l.host?'Encerrar sala vazia':'Sair da liga',()=>mpTask60(async()=>{if(!confirm('Confirma sair?'))return;const a=await mpRequest60('leave',{id});if(mpRequire60(a))await mpList60()})));return;
  }
  if(l.state==='running'){
