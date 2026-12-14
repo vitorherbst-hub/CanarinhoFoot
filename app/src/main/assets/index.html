@@ -1286,7 +1286,7 @@ function training61HTML(){
 }
 function dashTile61(title,tab,metric,sub,icon){return `<button class="lab-tile61" onclick="thumbTab('${tab}')"><div class="lab-tile-head61"><span>${esc(title)}</span>${icon21(icon||tab)}</div><strong>${esc(metric)}</strong><small>${esc(sub)}</small><span class="lab-arrow61">›</span></button>`}
 function dashboard61(){
- let next=upcoming23(),g=next&&eventGames(next).find(x=>x.includes(s.club)),table=rank(),pos=table.findIndex(t=>t.n===clubs[s.club])+1,active=campPlayers61(),avail=s.players.filter(available61),last=s.history[0],st=stadiumData31(s.club),n=next?draft23(next).ids.filter(Boolean).length:0;
+ let next=upcoming23(),g=next&&futurePairs65(next).find(x=>x.includes(s.club)),table=rank(),pos=table.findIndex(t=>t.n===clubs[s.club])+1,active=campPlayers61(),avail=s.players.filter(available61),last=s.history[0],st=stadiumData31(s.club),n=next?draft23(next).ids.filter(Boolean).length:0;
  let rows=table.slice(0,4);if(pos>4)rows.push(table[pos-1]);
  return `<div class="lab-title61"><div><span class="lab-kicker61">CENTRAL DO CLUBE</span><h2>Visão geral</h2><p>Seu elenco, seus próximos desafios.</p></div><button class="lab-light61" onclick="openCareers52()">Carreiras</button></div>
  <div class="lab-stats61"><div><small>Caixa</small><strong class="gold61">${money(s.cash)}</strong></div><div><small>Classificação</small><strong>${pos||'–'}º</strong></div><div><small>Diretoria</small><strong>${s.board}%</strong></div></div>
@@ -1390,7 +1390,7 @@ const trainChem63Base=training30;
 training30=function(kind){
  if(!s||m||wm||fastRunning||s.fired||!upcoming23()||chemistryUsed63())return;
  let c=chemistryState63();
- if(kind!=='morale'&&!Object.hasOwn(CHEM_PLANS65,kind)){
+ if(kind!=='morale'&&!Object.prototype.hasOwnProperty.call(CHEM_PLANS65,kind)){
   // Keep the existing recovery/youth actions and share the collective-session limit.
   let key=s.year+'/'+s.club+'/'+s.cursor;
   trainChem63Base(kind);
