@@ -47,7 +47,21 @@ declare c int;payment int;won boolean;prior_kind text;
 begin
  if old.hg is not null or new.hg is null or new.ag is null then return new;end if;
  foreach c in array array[new.home,new.away] loop
-  if not exists(select 1 from canarinho_online.sponsor_contracts where league=new.league and club=c and season=new.season) then perform canarinho_online.sponsor_sign(new.league,c,new.season,new.round,array[3,5,9,10],true);end if;
+  if not exists(select 1 from canarinho_online.sponsor_contracts where league=new.league and club=c and season=new.season) then
+   if exists(select 1 from canarinho_online.teams where league=new.league and club=c and uid is not null) then
+    -- Human coach must sign personally. Close the round with zero sponsorship revenue;
+    -- a later contract never reopens these payments.
+    insert into canarinho_online.sponsor_payments(league,club,season,round,amount)
+    values(new.league,c,new.season,new.round,0) on conflict do nothing;
+    if found then
+     perform canarinho_online.notify(new.league,c,'sponsor_missed','Rodada sem patrocínio','Rodada '||new.round||': você não recebeu cotas nem bônus de patrocinadores. Assine antes do próximo fechamento.','Patrocínios');
+    end if;
+    continue;
+   else
+    -- AI-owned clubs manage their own commercial contracts.
+    perform canarinho_online.sponsor_sign(new.league,c,new.season,new.round,array[3,5,9,10],true);
+   end if;
+  end if;
   won:=(c=new.home and new.hg>new.ag) or (c=new.away and new.ag>new.hg);
   select coalesce(sum(per_round+case when won then win_bonus else 0 end),0)::int into payment from canarinho_online.sponsor_contracts where league=new.league and club=c and season=new.season;
   insert into canarinho_online.sponsor_payments(league,club,season,round,amount) values(new.league,c,new.season,new.round,payment) on conflict do nothing;
@@ -75,7 +89,7 @@ begin
   select array_agg(x::int order by ord) into choices from jsonb_array_elements_text(d->'choices') with ordinality as a(x,ord);
   if not canarinho_online.sponsor_sign(lid,t.club,l.season,l.round,choices,false) then return jsonb_build_object('ok',false,'message','Contrato já confirmado ou seleção inválida.');end if;
  elsif act<>'sponsor_view' then return jsonb_build_object('ok',false,'message','Ação inválida.');end if;
- return jsonb_build_object('ok',true,'season',l.season,'round',l.round,'locked',l.state<>'running' or l.paused_at is not null or clock_timestamp()>=l.due-interval '30 min','contracts',coalesce((select jsonb_agg(jsonb_build_object('slot',c.slot,'brand',c.brand,'name',b.name,'profile',b.profile,'signing',c.signing,'per_round',c.per_round,'win_bonus',c.win_bonus,'automatic',c.automatic) order by case c.slot when 'master' then 1 when 'back' then 2 when 'sleeves' then 3 else 4 end) from canarinho_online.sponsor_contracts c join canarinho_online.sponsor_catalog b on b.id=c.brand where c.league=lid and c.club=t.club and c.season=l.season),'[]'::jsonb));
+ return jsonb_build_object('ok',true,'season',l.season,'round',l.round,'missed_rounds',(select count(*) from canarinho_online.sponsor_payments where league=lid and club=t.club and season=l.season and amount=0),'locked',l.state<>'running' or l.paused_at is not null or clock_timestamp()>=l.due-interval '30 min','contracts',coalesce((select jsonb_agg(jsonb_build_object('slot',c.slot,'brand',c.brand,'name',b.name,'profile',b.profile,'signing',c.signing,'per_round',c.per_round,'win_bonus',c.win_bonus,'automatic',c.automatic) order by case c.slot when 'master' then 1 when 'back' then 2 when 'sleeves' then 3 else 4 end) from canarinho_online.sponsor_contracts c join canarinho_online.sponsor_catalog b on b.id=c.brand where c.league=lid and c.club=t.club and c.season=l.season),'[]'::jsonb));
 exception when invalid_text_representation or numeric_value_out_of_range then return jsonb_build_object('ok',false,'message','Dados inválidos.');
 end;$$;
 revoke all on function canarinho_online.sponsor_sign(uuid,int,int,int,int[],boolean),canarinho_online.sponsor_settle(),canarinho_online.sponsor_api(text,jsonb) from public,anon,authenticated;
