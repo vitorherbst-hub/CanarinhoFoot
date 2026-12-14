@@ -180,7 +180,7 @@ public final class CloudBridge {
   if(op.startsWith("slot_")){
    if(!userId.equals(p.optString("owner","")))return error("Conta alterada. Consulte novamente.");
    if("slot_list".equals(op)){
-    JSONArray rows=new JSONArray(http("GET","/rest/v1/canarinho_careers?select=career_id,checkpoint,revision,updated_at,club,season,round,cursor&order=updated_at.desc&limit=100",null,true));
+    JSONArray rows=new JSONArray(http("GET","/rest/v1/canarinho_careers?select=career_id,checkpoint,revision,updated_at,club,season,round,cursor,career_name,career_status&order=updated_at.desc&limit=100",null,true));
     return ok().put("slots",rows);
    }
    String id=p.getString("id");if(!validId(id))return error("Carreira inválida.");

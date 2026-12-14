@@ -113,7 +113,7 @@ body{background:radial-gradient(ellipse at 50% 0,#174744 0,transparent 44%),var(
 <label id="auth-code60" hidden>Código do e-mail<input id="auth-code-input60" inputmode="numeric" autocomplete="one-time-code" maxlength="10" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px"></label>
 <p id="auth-help60"></p><button style="width:100%" class="cloud-primary51" id="auth-submit60" onclick="submitAuth60()">Entrar</button>
 <div id="auth-extra60"><button onclick="authMode60('recover_start')">Esqueci minha senha</button><button onclick="authMode60('verify_signup')">Já tenho código de confirmação</button></div>
-<button id="auth-resend60" hidden onclick="resendAuth60()">Reenviar código</button><button id="auth-back60" hidden onclick="authMode60('login')">Voltar para entrar</button></div><div id="cloud-account50" hidden><p id="cloud-email50"></p><p id="sync-status52" role="status"></p><button onclick="openCareers52()">Minhas carreiras</button> <button onclick="syncNow52()">Sincronizar agora</button><details><summary>Backup antigo (antes da 5.2)</summary><p id="cloud-remote50"></p><button onclick="restoreCloud50()">Recuperar cópia antiga</button><button onclick="refreshCloud50()">Consultar backup antigo</button></details><p> <button onclick="logoutCloud50()">Sair da conta</button></p></div><p id="cloud-msg50" role="status" aria-live="polite"></p><button onclick="closeCloud50()">Voltar / jogar sem conta</button></dialog><dialog id="careers52" style="width:min(94vw,480px);max-height:82vh;overflow:auto;padding:16px;border-radius:14px;background:#102f32;color:#fff;border:1px solid #527069"><h2>Minhas carreiras</h2><p id="careers-status52" role="status"></p><div id="careers-list52"></div><p><button onclick="document.getElementById('careers52').close();careerMenu502()">Nova carreira</button> <button onclick="syncNow52()">Sincronizar agora</button></p><button onclick="document.getElementById('careers52').close()">Voltar</button></dialog><dialog id="mp60" aria-labelledby="mp-title60">
+<button id="auth-resend60" hidden onclick="resendAuth60()">Reenviar código</button><button id="auth-back60" hidden onclick="authMode60('login')">Voltar para entrar</button></div><div id="cloud-account50" hidden><p id="cloud-email50"></p><p id="sync-status52" role="status"></p><button onclick="openCareers52()">Minhas carreiras</button> <button onclick="syncNow52()">Sincronizar agora</button><details><summary>Backup antigo (antes da 5.2)</summary><p id="cloud-remote50"></p><button onclick="restoreCloud50()">Recuperar cópia antiga</button><button onclick="refreshCloud50()">Consultar backup antigo</button></details><p> <button onclick="logoutCloud50()">Sair da conta</button></p></div><p id="cloud-msg50" role="status" aria-live="polite"></p><button onclick="closeCloud50()">Voltar / jogar sem conta</button></dialog><dialog id="careers52" style="width:min(94vw,480px);max-height:82vh;overflow:auto;padding:16px;border-radius:14px;background:#102f32;color:#fff;border:1px solid #527069"><div class="center-head60"><small>CANARINHO · ERA ONLINE</small><h2>Central do treinador</h2><p id="center-account60"></p></div><div class="center-actions60"><button class="center-primary60" onclick="newCareer60()">+ Nova carreira</button><button onclick="centerAccount60()">Minha conta</button><button onclick="centerMP60()">Multiplayer</button><button onclick="centerRanking60()">Ranking</button></div><p id="careers-status52" role="status"></p><div class="center-tabs60"><button onclick="centerFilter60('active')">Ativas</button><button onclick="centerFilter60('archived')">Arquivadas</button><button onclick="centerFilter60('trash')">Lixeira</button></div><div id="careers-list52"></div><p><button onclick="syncNow52()">Sincronizar agora</button> <button onclick="checkUpdates51()">Atualizações</button></p><button onclick="closeCenter60()">Voltar</button></dialog><dialog id="mp60" aria-labelledby="mp-title60">
 <div class="mp-head60"><div><small>CANARINHO · ERA ONLINE</small><h2 id="mp-title60">Multiplayer</h2></div><button onclick="closeMP60()" aria-label="Fechar">×</button></div>
 <nav class="mp-nav60"><button onclick="mpPage60('list')">Minhas ligas</button><button onclick="mpPage60('create')">Criar liga</button><button onclick="mpPage60('join')">Entrar</button><button onclick="mpPage60('ranking')">Ranking</button><button onclick="mpPage60('profile')">Perfil</button></nav>
 <p id="mp-status60" role="status" aria-live="polite"></p><div id="mp-body60"></div>
@@ -132,7 +132,7 @@ body{background:radial-gradient(ellipse at 50% 0,#174744 0,transparent 44%),var(
 #mp60 table{width:100%;border-collapse:collapse;font-size:12px}#mp60 td,#mp60 th{padding:7px 3px;text-align:right;border-bottom:1px solid #365b57}#mp60 td:first-child,#mp60 th:first-child{text-align:left}
 #mp60 .mp-table60{overflow:auto}#mp60 .mp-back60{width:100%;margin-top:12px}
 #mp-status60{min-height:16px;font-size:13px;overflow-wrap:anywhere}
-</style><style>#careers52::backdrop{background:#000a}#careers52 h2,#careers52 p{color:#f5f8ec}#careers52 button{min-height:44px;padding:9px;margin:3px;border-radius:8px;color:#fff;background:#1b4b46;border:1px solid #527069}#careers-list52 section{padding:10px;border-bottom:1px solid #527069}#careers-list52 small{display:block;color:#c7dbd0}</style><!-- MIT License
+</style><style>.start-card[hidden],.startup-dock[hidden]{display:none!important}.center-head60 small{color:#ffd020;letter-spacing:1px}.center-head60 h2{font-size:24px;margin:6px 0}.center-actions60,.center-tabs60{display:flex;flex-wrap:wrap;gap:5px}.center-actions60 button{flex:1 1 45%}#careers52 .center-primary60{background:#ffd020;color:#15251d;font-weight:800;border:0}.center-tabs60 button{flex:1}.center-card60{border:1px solid #45665e;border-radius:12px;margin:8px 0;background:#13383a}.center-meta60{overflow-wrap:anywhere}.center-card60 button{margin:4px 3px!important}#careers52::backdrop{background:#000a}#careers52 h2,#careers52 p{color:#f5f8ec}#careers52 button{min-height:44px;padding:9px;margin:3px;border-radius:8px;color:#fff;background:#1b4b46;border:1px solid #527069}#careers-list52 section{padding:10px;border-bottom:1px solid #527069}#careers-list52 small{display:block;color:#c7dbd0}</style><!-- MIT License
 Copyright (c) 2026 Felipe De Bene
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -576,7 +576,7 @@ const render32Base=render;render=function(){render32Base();if(!s||m||wm)return;e
 
 // 3.3: independent UI layer; original state and match functions remain intact.
 function menu33Group(label,tabs){return `<div class="menu33-title">${label}</div><div class="menu33-grid">${tabs.map(thumbTabButton).join('')}</div>`}
-thumbCareerDock=function(){return `<button class="menu33-backdrop" id="menu33-backdrop" aria-label="Fechar menu" hidden onclick="thumbMenu()"></button><div class="thumb-dock thumb-career"><div class="thumb-shortcuts">${['Início','Táticas','Tabela','Mercado'].map(thumbTabButton).join('')}<button id="thumb-more" aria-expanded="false" aria-controls="thumb-menu" onclick="thumbMenu()">${icon21('Mais')}<span>Mais</span></button></div><button class="thumb-main" onclick="thumbAdvance()">${thumbActionLabel()}</button><div id="thumb-menu" class="thumb-menu" hidden><div class="menu33-head"><span>CLUBE E CARREIRA</span><button onclick="thumbMenu()" aria-label="Fechar menu">Fechar ×</button></div>${menu33Group('Clube',['Elenco','Finanças','Estádio','Médico'])}${menu33Group('Competições',['Copas','Calendário','Europa','Seleção','Estatísticas','Temporada'])}${menu33Group('Carreira',['Técnico','Troféus','Gazeta','Histórico'])}<div class="menu33-title">Era online</div><div class="menu33-grid"><button onclick="thumbMenu();openMP60()"><span>Multiplayer</span></button><button onclick="thumbMenu();openRanking60()"><span>Ranking mundial</span></button></div><div class="menu33-title">Conta e configurações</div><div class="menu33-grid"><button onclick="thumbMenu();openCloud50()"><span data-account51>${window.account51?.signedIn?'Minha conta • Conectada':'Minha conta'}</span></button><button onclick="thumbMenu();openCareers52()"><span>Minhas carreiras</span></button><button onclick="thumbMenu();careerMenu502()"><span>Nova carreira</span></button>${hasPrevious51()?'<button onclick="thumbMenu();restorePrevious502()"><span>Carreira anterior</span></button>':''}<button onclick="thumbMenu();exportBackup()"><span>Exportar carreira</span></button><button onclick="thumbMenu();checkUpdates51()"><span>Verificar atualizações</span></button></div></div></div>`};
+thumbCareerDock=function(){return `<button class="menu33-backdrop" id="menu33-backdrop" aria-label="Fechar menu" hidden onclick="thumbMenu()"></button><div class="thumb-dock thumb-career"><div class="thumb-shortcuts">${['Início','Táticas','Tabela','Mercado'].map(thumbTabButton).join('')}<button id="thumb-more" aria-expanded="false" aria-controls="thumb-menu" onclick="thumbMenu()">${icon21('Mais')}<span>Mais</span></button></div><button class="thumb-main" onclick="thumbAdvance()">${thumbActionLabel()}</button><div id="thumb-menu" class="thumb-menu" hidden><div class="menu33-head"><span>CLUBE E CARREIRA</span><button onclick="thumbMenu()" aria-label="Fechar menu">Fechar ×</button></div>${menu33Group('Clube',['Elenco','Finanças','Estádio','Médico'])}${menu33Group('Competições',['Copas','Calendário','Europa','Seleção','Estatísticas','Temporada'])}${menu33Group('Carreira',['Técnico','Troféus','Gazeta','Histórico'])}<div class="menu33-title">Era online</div><div class="menu33-grid"><button onclick="thumbMenu();openMP60()"><span>Multiplayer</span></button><button onclick="thumbMenu();openRanking60()"><span>Ranking mundial</span></button></div><div class="menu33-title">Conta e configurações</div><div class="menu33-grid"><button onclick="thumbMenu();openCloud50()"><span data-account51>${window.account51?.signedIn?'Minha conta • Conectada':'Minha conta'}</span></button><button onclick="thumbMenu();openCareers52()"><span>Central do treinador</span></button><button onclick="thumbMenu();newCareer60()"><span>Nova carreira</span></button><button onclick="thumbMenu();exportBackup()"><span>Exportar carreira</span></button><button onclick="thumbMenu();checkUpdates51()"><span>Verificar atualizações</span></button></div></div></div>`};
 thumbMenu=function(){let el=document.getElementById('thumb-menu'),btn=document.getElementById('thumb-more'),bg=document.getElementById('menu33-backdrop');if(!el)return;el.hidden=!el.hidden;btn.setAttribute('aria-expanded',String(!el.hidden));if(bg)bg.hidden=el.hidden;if(!el.hidden)el.scrollTop=0};
 function matchOptions33(){let dock=document.querySelector('.match-toolbar');if(!dock||!m||m.done)return;let on=dock.classList.toggle('options33');let b=document.getElementById('match-options33');b.setAttribute('aria-expanded',String(on));b.textContent=on?'Fechar ajustes':'⚙ Ajustes';if(!on&&m.thumbSubs){m.thumbSubs=false;live()}syncThumbDock()}
 let renderedMatch331=null;
@@ -621,6 +621,7 @@ icons21['Técnico']='<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 1
   if(!r.ok){if(r.code==="email_not_confirmed")authMode60("verify_signup");message(r.message);return false}
   session=!!r.signedIn;window.account51={signedIn:session,ready:true,offline:!!r.offline,userId:r.userId||""};
   if(session)window.queueSync52?.();
+  window.refreshCenterAccount60?.();
   el('cloud-email50').textContent=r.email||'';remote=null;draw();message(r.message||'');
   document.querySelectorAll('[data-account51]').forEach(b=>b.textContent=session?'Minha conta • Conectada':'Entrar / Criar conta');
   return true;
@@ -637,10 +638,10 @@ icons21['Técnico']='<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 1
   if(!bridge()||!bridge().configured()){el('cloud-login50').hidden=true;el('cloud-account50').hidden=true;message('Modo offline. A integração online ainda está em configuração.');return}
   run(async()=>{let r=await request('status');if(apply(r)&&session&&!r.offline)await query()});
  };
- window.closeCloud50=function(){if(!busy)el('cloud-panel50').close()};
+ window.closeCloud50=function(){if(!busy){el('cloud-panel50').close();if(!s&&!creating60)openCareers52()}};
  window.initAccount51=function(){
   if(!bridge()||!bridge().configured())return;
-  request('status').then(r=>{if(!busy&&!el('cloud-panel50').open)apply(r)});
+  request('status').then(r=>{if(!busy&&!el('cloud-panel50').open){apply(r);if(!s&&!creating60&&!document.querySelector('dialog[open]'))openCareers52()}});
  };
 
  let mode60='login';
@@ -668,7 +669,7 @@ icons21['Técnico']='<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 1
   if(session){el('cloud-title51').textContent='Minha conta';el('cloud-panel50').close();window.openCareers52?.();queueSync52()}
  })};
  window.resendAuth60=function(){run(async()=>{let email=el('cloud-input50').value.trim();if(!email||!el('cloud-input50').checkValidity()){message('Informe um e-mail válido.');return}let r=await request(mode60==='recover_finish'?'recover_start':'resend_signup',{email});message(r.message||'Confira seu e-mail.');})};
- window.logoutCloud50=function(){run(async()=>{apply(await request('logout'));message('Você saiu da conta. A carreira local continua no aparelho.');})};
+ window.logoutCloud50=function(){run(async()=>{if(s&&!preserveActive52()){message('Não foi possível salvar a carreira atual.');return}apply(await request('logout'));if(s){s=null;render()}authMode60('login');message('Você saiu da conta. Suas carreiras continuam preservadas.');})};
  window.refreshCloud50=function(){run(async()=>{if(await query())message(remote?'Backup encontrado.':'Ainda não existe backup na sua conta.')})};
  window.uploadCloud50=function(){run(async()=>{
   if(m||wm){message('Finalize a partida antes de salvar.');return}
@@ -740,13 +741,13 @@ function startSelected502(){
  let old;
  try{
   old=currentCareer502();
-  if(old&&!confirm('Começar uma nova carreira com '+clubs[club]+'? A carreira atual ficará guardada como carreira anterior neste aparelho. O backup na nuvem não será alterado.'))return;
-  if(old){if(!archiveExisting52('cfm13'))throw Error('backup');old=currentCareer502();localStorage.setItem(PREVIOUS_CAREER502,old);if(localStorage.getItem(PREVIOUS_CAREER502)!==old)throw Error('backup');}
+  // New career does not replace an archived career.
+  if(old&&!archiveExisting52('cfm13'))throw Error('backup');
  }catch(e){alert('Não foi possível preservar a carreira anterior. Nenhuma substituição foi realizada.');return}
  tab='Início';viewComp=null;
  try{
   start(club);
-  if(!save())throw Error('save');
+  if(!save())throw Error('save');creating60=false;
  }catch(e){
   try{if(old)localStorage.setItem('cfm13',old);else localStorage.removeItem('cfm13');}catch(ignored){}
   s=null;render();alert('Não foi possível iniciar e salvar a nova carreira. A cópia anterior foi preservada, quando disponível.');
@@ -784,7 +785,7 @@ render=function(){
  if(s)controls.innerHTML='<button class="cloud-primary51" onclick="careerMenu502()">Nova carreira / Trocar clube</button>';
  let previous=false;
  try{previous=!!localStorage.getItem(PREVIOUS_CAREER502);}catch(e){}
- if(previous)controls.insertAdjacentHTML('beforeend','<button onclick="restorePrevious502()">Carreira anterior</button>');
+ // Previous careers are accessible in the center.
  if(controls.childElementCount)panel.append(controls);
  if(!s)selectClub502();
 };
@@ -1041,4 +1042,142 @@ async function mpRanking60(){
 }
 /* END MULTIPLAYER_60 */
 
-render();initAutosave52();window.initAccount51();</script></html>
+
+/* BEGIN CENTER_60 */
+let creating60=false,filter60='active',centerEpoch60=0,centerBusy60=false;
+function status60(x){let st=x?._status60||x?.career_status;return ['archived','trash'].includes(st)?st:'active'}
+function visibleCareer60(x){let owner=owner52();return !!x&&(!x._owner52||x._owner52===owner)}
+function title60(x){return String(x._name60||x.career_name||clubs[Number(x.club)]||'Carreira').slice(0,40)}
+function refreshCenterAccount60(){let el=document.getElementById('center-account60');if(el)el.textContent=owner52()?'Conta conectada • Suas carreiras':'Modo visitante • Carreiras neste aparelho'}
+window.refreshCenterAccount60=refreshCenterAccount60;
+function closeCenter60(){document.getElementById('careers52').close()}
+function centerAccount60(){closeCenter60();openCloud50()}
+function centerMP60(){closeCenter60();openMP60()}
+function centerRanking60(){closeCenter60();openRanking60()}
+function centerFilter60(f){filter60=f;drawCareers52()}
+function newCareer60(){
+ if(m||wm||fastRunning)return;
+ if(!preserveActive52()){alert('Não foi possível guardar a carreira atual.');return}
+ creating60=true;document.getElementById('careers52')?.close();document.getElementById('cloud-panel50')?.close();s=null;tab='Início';viewComp=null;render();window.scrollTo(0,0)
+}
+function mutateCareer60(x,name,state){
+ if(!visibleCareer60(x))return false;
+ let previous=readArchive52(x._career52);
+ if(previous&&previous._checkpoint52!==x._checkpoint52)x=previous;
+ let next={...x,_name60:name,_status60:state,_checkpoint52:uuid52(),_saved52:Date.now()};
+ if(!archiveWrite52(next))return false;
+ for(const key of ['cfm13','cfm12','cfm13_previous_career']){
+  let current=stored52(key);
+  if(current?._career52===next._career52){if(state==='active')store52(key,next);else localStorage.removeItem(key)}
+ }
+ if(s?._career52===next._career52){if(state==='active')s=next;else{s=null;render()}}
+ queueSync52();return true
+}
+function localCareerAction60(id,action){
+ if(centerBusy60||m||wm||fastRunning)return;
+ let x=readArchive52(id);if(!visibleCareer60(x))return;
+ if(s?._career52===id){if(!preserveActive52()){alert('Falha ao salvar.');return}x=readArchive52(id)||x}
+ let name=title60(x),state=status60(x);
+ if(action==='rename'){let v=prompt('Nome da carreira',name);if(v===null)return;name=v.trim().slice(0,40);if(!name)return}
+ if(action==='archive')state='archived';
+ if(action==='trash'){if(!confirm('Mover '+name+' para a lixeira? Você poderá restaurar depois.'))return;state='trash'}
+ if(action==='restore')state='active';
+ if(!mutateCareer60(x,name,state)){alert('Não foi possível atualizar a carreira.');return}
+ drawCareers52()
+}
+function exportCareer60(x){
+ if(!visibleCareer60(x))return;
+ let raw=JSON.stringify(x),name='Canarinho_'+(clubs[x.club]||'clube').replace(/[^a-zA-Z0-9_-]/g,'_')+'_'+x.year+'.json';
+ if(window.CanarinhoAndroid?.saveBackup){CanarinhoAndroid.saveBackup(raw,name);return}
+ let url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function centerCard60(root,x,sub,remote=false){
+ let sec=document.createElement('section');sec.className='center-card60';
+ let info=document.createElement('div');info.className='center-meta60';let strong=document.createElement('strong');strong.textContent=title60(x);let detail=document.createElement('small');detail.textContent=(clubs[Number(x.club)]||'Clube')+' · '+(x.year??x.season??'?')+' · Rodada '+(x.round??0)+' · Evento '+(x.cursor??0);let status=document.createElement('small');status.textContent=sub;info.append(strong,detail,status);sec.append(info);
+ const button=(label,fn,primary=false)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(primary)b.className='center-primary60';sec.append(b)};
+ let id=x._career52||x.career_id,state=status60(x);
+ if(state==='active')button(s?._career52===id&&!remote?'Continuar carreira':'Jogar',()=>remote?openRemoteCareer52(id,owner52()):openLocalCareer52(readArchive52(id)||x),true);
+ if(!remote){
+  if(state==='active'){button('Renomear',()=>localCareerAction60(id,'rename'));button('Arquivar',()=>localCareerAction60(id,'archive'));button('Excluir',()=>localCareerAction60(id,'trash'))}
+  if(state==='archived'){button('Reativar',()=>localCareerAction60(id,'restore'));button('Excluir',()=>localCareerAction60(id,'trash'))}
+  if(state==='trash')button('Restaurar da lixeira',()=>localCareerAction60(id,'restore'),true);
+  button('Exportar',()=>exportCareer60(readArchive52(id)||x))
+ }else if(state!=='active')button('Recuperar no aparelho',()=>fetchRemoteInactive60(id),true);
+ root.append(sec)
+}
+async function fetchRemoteInactive60(id){
+ if(centerBusy60)return;centerBusy60=true;
+ try{
+  let owner=owner52(),r=await window.cloudRequest52('slot_get',{owner,id});
+  if(owner!==owner52()||!r.ok||!r.save)throw Error('cloud');
+  let x=parse52(JSON.stringify(r.save.career));if(!x||x._owner52!==owner||x._career52!==id)throw Error('invalid');
+  let current=readArchive52(id);
+  if(current&&current._checkpoint52!==x._checkpoint52){alert('Há uma versão diferente no aparelho. Ela foi preservada.');return}
+  if(!archiveWrite52(x))throw Error('local');
+  writeMeta52(id,owner,{rev:r.save.revision,ack:r.save.checkpoint});
+  if(confirm('Reativar esta carreira?'))mutateCareer60(x,title60(x),'active');
+  drawCareers52()
+ }catch(e){alert('Não foi possível recuperar esta carreira.')}
+ finally{centerBusy60=false}
+}
+const openLocal60Base=openLocalCareer52;
+openLocalCareer52=function(x){
+ if(!visibleCareer60(x)||status60(x)!=='active'){alert('Esta carreira não está ativa nesta conta.');return}
+ if(s?._career52===x._career52){closeCenter60();return}
+ openLocal60Base(x);if(s)creating60=false
+};
+openRemoteCareer52=async function(id,owner){
+ if(centerBusy60)return;centerBusy60=true;
+ try{
+  if(owner!==owner52()||!preserveActive52())return;
+  const r=await window.cloudRequest52('slot_get',{owner,id});
+  if(owner!==owner52()||!r.ok||!r.save)throw Error('cloud');
+  let x=parse52(JSON.stringify(r.save.career));if(!x||x._owner52!==owner||x._career52!==id||status60(x)!=='active')throw Error('invalid');
+  let local=readArchive52(id),meta=meta52(id,owner);
+  if(local&&local._checkpoint52!==x._checkpoint52&&(meta.ack!==local._checkpoint52||Number(meta.rev||0)>r.save.revision)){
+   if(!confirm('Há progresso local diferente. Abrir a versão da nuvem como outra carreira?'))return;
+   x._career52=uuid52();x._checkpoint52=uuid52();x._saved52=Date.now();
+  }else{
+   if(!confirm('Abrir a versão da nuvem?'))return;
+   writeMeta52(id,owner,{ack:r.save.checkpoint,rev:r.save.revision})
+  }
+  if(!archiveWrite52(x))throw Error('local');
+  s=null;restore(x);creating60=false;closeCenter60();document.getElementById('cloud-panel50')?.close()
+ }catch(e){alert('Não foi possível abrir a carreira da nuvem. As cópias locais foram preservadas.')}
+ finally{centerBusy60=false}
+};
+drawCareers52=async function(){
+ const epoch=++centerEpoch60,root=document.getElementById('careers-list52'),owner=owner52();if(!root)return;root.textContent='';refreshCenterAccount60();
+ let locals=new Map();
+ for(const id of ids52()){let x=readArchive52(id);if(visibleCareer60(x))locals.set(id,x)}
+ for(const x of [...locals.values()].sort((a,b)=>(b._saved52||0)-(a._saved52||0))){
+  if(status60(x)!==filter60)continue;
+  let meta=owner?meta52(x._career52,owner):{},sub=meta.conflict?'Conflito • local preservado':meta.ack===x._checkpoint52?'Sincronizada':'Salva no aparelho';
+  if(s?._career52===x._career52)sub='Em jogo · '+sub;
+  centerCard60(root,x,sub+' · '+new Date(x._saved52||0).toLocaleString('pt-BR'))
+ }
+ if(owner&&window.cloudRequest52){
+  const r=await window.cloudRequest52('slot_list',{owner});if(epoch!==centerEpoch60||owner!==owner52()||!document.getElementById('careers52')?.open)return;
+  if(r.ok){for(const row of r.slots||[]){
+   if(status60(row)!==filter60)continue;
+   let local=locals.get(row.career_id),meta=meta52(row.career_id,owner);
+   if(local&&(local._checkpoint52===row.checkpoint||(!meta.conflict&&Number(meta.rev||0)>=row.revision)))continue;
+   centerCard60(root,row,'Nuvem · '+new Date(row.updated_at).toLocaleString('pt-BR'),true)
+  }}else syncLabel52('Nuvem indisponível. Seus arquivos locais continuam disponíveis.')
+ }
+ if(!root.childElementCount)root.textContent=filter60==='active'?'Nenhuma carreira ativa. Crie uma nova!':filter60==='archived'?'Nenhuma carreira arquivada.':'A lixeira está vazia.'
+};
+window.openCareers52=function(){
+ if(m||wm||fastRunning){alert('Finalize a partida antes de trocar de carreira.');return}
+ if(!preserveActive52()){alert('Não foi possível preservar o progresso atual.');return}
+ archiveExisting52('cfm13_previous_career');creating60=false;
+ let dlg=document.getElementById('careers52');if(!dlg.open)dlg.showModal();syncLabel52(syncNote52||'Carreiras salvas no aparelho');drawCareers52();queueSync52()
+};
+const load60Base=load;
+load=function(){let x=stored52('cfm13')||stored52('cfm12');if(!visibleCareer60(x)||status60(x)!=='active'){openCareers52();return}load60Base()};
+const renderCenter60Base=render;
+render=function(){renderCenter60Base();if(s||m||wm)return;let old=app.querySelector('.start-card'),dock=app.querySelector('.startup-dock');if(!creating60){if(old)old.hidden=true;if(dock)dock.hidden=true;let panel=app.querySelector('#cloud-access51');if(panel&&!panel.querySelector('.center-launch60')){let b=document.createElement('button');b.textContent='CENTRAL DO TREINADOR';b.className='center-launch60 cloud-primary51';b.onclick=()=>openCareers52();panel.prepend(b)}}else{if(old)old.hidden=false;if(dock)dock.hidden=false}syncThumbDock()};
+function bootCenter60(){if(!bridge52()?.configured()){openCareers52();return}setTimeout(()=>{if(!s&&!creating60&&!document.querySelector('dialog[open]'))openCareers52()},1200)}
+/* END CENTER_60 */
+
+render();initAutosave52();window.initAccount51();bootCenter60();</script></html>

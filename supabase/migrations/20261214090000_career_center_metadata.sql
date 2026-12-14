@@ -1,0 +1,1 @@
+alter table public.canarinho_careers add column if not exists career_name text generated always as (left(coalesce(career->>'_name60',''),40)) stored, add column if not exists career_status text generated always as (case when career->>'_status60' in ('archived','trash') then career->>'_status60' else 'active' end) stored;

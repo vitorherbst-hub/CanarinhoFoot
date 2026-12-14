@@ -70,17 +70,18 @@ jobs:
           node --check /tmp/canarinho-check.js
           node scripts/test_career_autosave.js
           node scripts/test_multiplayer_ui.js
+          node scripts/test_center60.js
       - name: Compilar APK de teste
         run: gradle assembleDebug --no-daemon
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-6.0-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-6.0-rc1-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-6.0-beta-teste-APK
-          path: Canarinho-6.0-beta-teste.apk
+          name: Canarinho-6.0-rc1-teste-APK
+          path: Canarinho-6.0-rc1-teste.apk
           if-no-files-found: error
 
   publish:

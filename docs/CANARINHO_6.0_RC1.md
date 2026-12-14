@@ -1,0 +1,2 @@
+# 6.0 RC1 — Central do treinador
+Publicação manual somente após aprovação. Central: carreiras independentes, nomes, ativo/arquivado/lixeira, abrir, exportar e restaurar. Lixeira reversível, não exclusão física. Confirmação e recuperação por OTP exigem modelos de e-mail contendo {{ .Token }} e SMTP configurado no Supabase. Confirmação por link continua disponível. Não desativar verificação de e-mail. Validar em Android e com duas contas antes da distribuição.
