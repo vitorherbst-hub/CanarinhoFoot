@@ -38,7 +38,8 @@ public final class CloudBridge {
    try{
     result=execute(operation,new JSONObject(payload));
    }catch(ApiException e){
-    result=error("email_not_confirmed".equals(e.code)?"Confirme seu e-mail antes de entrar.":e.status==429?"Muitas tentativas. Tente novamente mais tarde.":"invalid_credentials".equals(e.code)||e.status==401||e.status==403?"Sessão ou credenciais inválidas. Entre novamente.":"Não foi possível concluir a operação online.");
+    result=error("otp_expired".equals(e.code)?"Código inválido ou expirado. Solicite outro.":"weak_password".equals(e.code)?"Escolha uma senha mais forte.":"email_not_confirmed".equals(e.code)?"Confirme seu e-mail antes de entrar.":e.status==429?"Muitas tentativas. Tente novamente mais tarde.":"invalid_credentials".equals(e.code)||e.status==401||e.status==403?"Sessão ou credenciais inválidas. Entre novamente.":"Não foi possível concluir a operação online.");
+    try{result.put("code",e.code);}catch(Exception ignored){}
     if(access.isEmpty()&&!operation.equals("signup")&&!operation.equals("login"))try{result.put("signedIn",false);}catch(Exception ignored){}
    }catch(Exception e){result=error("Sem conexão ou operação indisponível. Sua carreira local foi mantida.");}
    final String js="window.CanarinhoCloudResult&&window.CanarinhoCloudResult("+JSONObject.quote(id)+","+JSONObject.quote(result.toString())+")";
@@ -132,6 +133,32 @@ public final class CloudBridge {
    return state();
   }
   if("logout".equals(op)){try{if(!access.isEmpty())http("POST","/auth/v1/logout?scope=local",new JSONObject(),true);}catch(Exception ignored){}finally{clear();}return state();}
+  if("resend_signup".equals(op)||"recover_start".equals(op)||"verify_signup".equals(op)||"recover_finish".equals(op)){
+   if(!access.isEmpty())return error("Saia da conta antes de recuperar outro cadastro.");
+   String address=p.optString("email","").trim();
+   if(address.length()>254||!address.contains("@"))return error("Informe um e-mail válido.");
+   JSONObject body=new JSONObject().put("email",address);
+   if("resend_signup".equals(op)){
+    http("POST","/auth/v1/resend",body.put("type","signup"),false);
+    return ok().put("message","Confira seu e-mail e o spam. Aguarde antes de solicitar novamente.");
+   }
+   if("recover_start".equals(op)){
+    http("POST","/auth/v1/recover",body,false);
+    return ok().put("message","Se o e-mail estiver cadastrado, você receberá instruções de recuperação.");
+   }
+   String token=p.optString("token","").trim();
+   if(!token.matches("[0-9]{6,10}"))return error("Digite o código numérico recebido no e-mail.");
+   boolean recovery="recover_finish".equals(op);
+   String password=p.optString("password","");
+   if(recovery&&(password.length()<8||password.length()>128))return error("A nova senha deve ter entre 8 e 128 caracteres.");
+   JSONObject result=new JSONObject(http("POST","/auth/v1/verify",body.put("token",token).put("type",recovery?"recovery":"signup"),false));
+   if(!recovery){acceptSession(result);return state();}
+   try{
+    access=result.getString("access_token");
+    http("PUT","/auth/v1/user",new JSONObject().put("password",password),true);
+   }finally{clear();}
+   return state().put("message","Senha alterada. Entre com sua nova senha.");
+  }
   if("login".equals(op)||"signup".equals(op)){
    String address=p.getString("email").trim(), password=p.getString("password");
    if(address.length()>254||!address.contains("@")||password.length()<8||password.length()>128)return error("Informe e-mail e senha de 8 a 128 caracteres.");
