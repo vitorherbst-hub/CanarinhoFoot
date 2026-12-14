@@ -1,0 +1,7 @@
+# Canarinho 5.0 beta — integração online
+Branch isolada. Não publica em Releases nem substitui a 4.2. O APK debug não deve ser instalado sobre carreira de produção; exportar antes de usar um dispositivo de teste.
+- Criar projeto Supabase gratuito, aplicar migration supabase/migrations/202612130001_cloud_saves.sql, configurar autenticação por e-mail/senha com confirmação e SMTP apropriado. O SMTP padrão pode limitar destinatários. Testar contas externas e isolamento RLS.
+- Configurar a URL e a chave publicável (sb_publishable_, nunca secret/service_role) em cloud.properties ou GitHub Actions variables CANARINHO_SUPABASE_URL e CANARINHO_SUPABASE_PUBLISHABLE_KEY.
+- Uma carreira na nuvem por conta. Salvamento/restauração são explícitos; revisão evita sobrescrita por alterações concorrentes entre consulta e gravação. Restauração pede confirmação e mantém cópia local anterior. Sessão fica na memória nativa, exige login ao reiniciar. Senhas nunca persistidas. Sem cadastro obrigatório.
+- Ainda não implementados: recuperação de senha, exclusão de conta pelo app, sessão persistente segura, sincronização automática, ranking competitivo e multiplayer. Definir política de privacidade e retenção antes de distribuição. Não usar saves editáveis do cliente como fonte de ranking confiável.
+- Testar cadastro, confirmação, login, logout, offline, conflitos em dois celulares, save/restore e acesso cruzado negado, antes de publicar uma versão assinada.

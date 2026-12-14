@@ -1,7 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: [main, 'feature/atualizador-3.4']
+    branches: [main, 'feature/atualizador-3.4', 'feature/canarinho-5.0']
   workflow_dispatch:
     inputs:
       publish:
@@ -45,123 +45,26 @@ jobs:
           if [ -n "$FEED_URL" ] && [ -n "$PUBLIC_KEY" ]; then
             printf 'feed_url=%s\npublic_key_der_base64=%s\n' "$FEED_URL" "$PUBLIC_KEY" > app/src/main/assets/updates.properties
           fi
+      - name: Configurar Supabase (apenas chave publicável)
+        env:
+          SUPABASE_URL: ${{ vars.CANARINHO_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.CANARINHO_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_KEY" ]; then
+            [[ "$SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]]
+            [[ "$SUPABASE_KEY" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]]
+            printf 'project_url=%s\npublishable_key=%s\n' "$SUPABASE_URL" "$SUPABASE_KEY" > app/src/main/assets/cloud.properties
+          fi
       - name: Compilar APK de teste
         run: gradle assembleDebug --no-daemon
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-4.2-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-5.0-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-4.2-teste-APK
-          path: Canarinho-4.2-teste.apk
+          name: Canarinho-5.0-beta-teste-APK
+          path: Canarinho-5.0-beta-teste.apk
           if-no-files-found: error
 
-  publish:
-    if: ${{ github.ref == 'refs/heads/feature/atualizador-3.4' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-canarinho]'))) }}
-    needs: build
-    permissions:
-      contents: write
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: canarinho-production
-      cancel-in-progress: false
-    env:
-      DIST_REPO: ${{ github.repository }}
-      PUBLIC_URL: https://github.com/${{ github.repository }}/releases
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-          log-accepted-android-sdk-licenses: false
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Validar acesso ao repositorio publico
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(gh repo view "$DIST_REPO" --json visibility --jq .visibility)" = PUBLIC
-          mkdir -p "$RUNNER_TEMP/distribution"
-          PREV=$(gh release list --repo "$DIST_REPO" --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
-          if [ -n "$PREV" ]; then
-            gh release download "$PREV" --repo "$DIST_REPO" --pattern updates.json --pattern 'Canarinho-*.apk' --dir "$RUNNER_TEMP/distribution"
-          fi
-      - name: Abrir ou criar cofre criptografado de assinatura
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MASTER: ${{ secrets.CANARINHO_MASTER_KEY }}
-        run: bash scripts/signing_vault.sh
-      - name: Configurar chave publica e canal HTTPS
-        run: |
-          set -euo pipefail
-          PUB=$(openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -outform DER | openssl base64 -A)
-          test -n "$PUB"
-          printf 'feed_url=%s/latest/download/updates.json\npublic_key_der_base64=%s\n' "$PUBLIC_URL" "$PUB" > app/src/main/assets/updates.properties
-      - name: Compilar APK release
-        run: |
-          set -euo pipefail
-          LOG="$RUNNER_TEMP/release-build.log"
-          if gradle assembleRelease --no-daemon --refresh-dependencies 2>&1 | tee "$LOG"; then
-            exit 0
-          fi
-          # Only bypass the unavailable lint analyzer for the initial Android test build.
-          # Actual lint findings, compiler errors, and signing failures remain fatal.
-          if grep -q "Execution failed for task ':app:lintVitalAnalyzeRelease'" "$LOG" && grep -q 'Could not resolve all files for configuration' "$LOG" && grep -Eq 'Could not find (org.codehaus.groovy:groovy:3.0.21|org.apache.httpcomponents:httpclient:4.5.6)' "$LOG"; then
-            echo "::warning::Dependencias do analisador Lint indisponiveis. APK de teste compilado sem lint vital; validar no Android antes de distribuir."
-            gradle assembleRelease --no-daemon -x lintVitalRelease
-          else
-            exit 1
-          fi
-      - name: Assinar APK com certificado permanente
-        run: |
-          set -euo pipefail
-          export KEYSTORE_PASSWORD="$(cat "$CANARINHO_VAULT_DIR/password")"
-          echo "::add-mask::$KEYSTORE_PASSWORD"
-          mkdir -p public
-          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          [[ "$CODE" =~ ^[0-9]+$ ]]
-          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
-          "$TOOLS/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$TOOLS/apksigner" sign --ks "$CANARINHO_VAULT_DIR/canarinho.p12" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
-          "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
-          rm -f public/*.idsig
-      - name: Criar manifesto e validar continuidade
-        run: |
-          set -euo pipefail
-          KEY="$CANARINHO_VAULT_DIR/update.pem"
-          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          DIST="$RUNNER_TEMP/distribution"
-          test ! -e "$DIST/Canarinho-$CODE.apk"
-          if [ -f "$DIST/updates.json" ]; then
-            openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
-            python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
-          fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 4.2: teste de atualização interna, sem alterações na jogabilidade. Confirme a instalação no Android."
-      - name: Disponibilizar pacote assinado para conferencia
-        uses: actions/upload-artifact@v4
-        with:
-          name: Canarinho-distribuicao-assinada
-          path: public/
-          if-no-files-found: error
-      - name: Publicar release no proprio CanarinhoFoot
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 4.2" --notes "Versão 4.2: validação da atualização interna a partir da versão 4.1, sem alteração de jogabilidade." --latest
-          curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
-          cmp public/updates.json "$RUNNER_TEMP/published.json"
-          curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
-          cmp "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/published.apk"
-      - name: Remover material de assinatura do runner
-        if: always()
-        run: rm -rf "$RUNNER_TEMP/canarinho-signing" "$RUNNER_TEMP/canarinho-vault.tar.gpg"

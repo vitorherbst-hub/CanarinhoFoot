@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
   s.setAllowFileAccess(false); s.setAllowContentAccess(true);
   s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
   web.addJavascriptInterface(new BackupBridge(), "CanarinhoAndroid");
+  web.addJavascriptInterface(new CloudBridge(this,web), "CanarinhoCloud");
   web.setWebViewClient(new WebViewClient() {
    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
     String u=r.getUrl().toString(); return !OLD.equals(u)&&!BOOT.equals(u)&&!GAME.equals(u);
