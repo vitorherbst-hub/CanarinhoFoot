@@ -85,7 +85,10 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: ${{ github.ref == 'refs/heads/feature/canarinho-5.0' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 6.0 RC1: publicação beta autorizada [release-6.0-v48]')) }}
+    if: >-
+      ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 6.0 RC1 - publicar beta autorizada v48')) }}
     needs: build
     permissions:
       contents: write
