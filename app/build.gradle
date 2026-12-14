@@ -8,6 +8,6 @@ android {
   minSdk 23
   targetSdk 35
   versionCode 36
-  versionName '3.4-rc'
+  versionName '3.4'
  }
 }
