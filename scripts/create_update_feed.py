@@ -21,6 +21,11 @@ def make(args):
     m = dict(schema=1, app_id="br.com.canarinho.footmanager",
              latest_apk=args.latest_apk, min_apk=args.min_apk,
              apk_url=https(args.apk_url), notes=args.notes, content_revision=0)
+    if getattr(args, 'apk_file', None):
+        raw_apk = Path(args.apk_file).read_bytes()
+        if not 0 < len(raw_apk) <= 32 * 1024 * 1024:
+            raise ValueError('APK fora do limite')
+        m['apk_sha256'] = hashlib.sha256(raw_apk).hexdigest()
     if args.html:
         if not args.revision or not args.content_url or not args.content_min_apk:
             raise ValueError("HTML exige revisão, URL e APK mínimo")
@@ -45,13 +50,14 @@ def self_test():
         subprocess.run(["openssl","genpkey","-algorithm","RSA","-pkeyopt","rsa_keygen_bits:2048","-out",str(key)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         subprocess.run(["openssl","pkey","-in",str(key),"-pubout","-out",str(pub)],check=True)
         html.write_text("<html>Teste</html>")
-        make(argparse.Namespace(min_apk=35,latest_apk=35,apk_url="https://example.com/app.apk",notes="Teste",html=str(html),revision=36,content_url="https://example.com/index.html",content_min_apk=35,key=str(key),out=str(out)))
+        make(argparse.Namespace(min_apk=35,latest_apk=35,apk_url="https://example.com/app.apk",notes="Teste",html=str(html),revision=36,content_url="https://example.com/index.html",content_min_apk=35,apk_file=str(html),key=str(key),out=str(out)))
         e=json.loads(out.read_text()); body=base64.b64decode(e["payload"]); sig=p/"signature"; sig.write_bytes(base64.b64decode(e["signature"]))
         def verify(data):
             return subprocess.run(["openssl","dgst","-sha256","-verify",str(pub),"-signature",str(sig)],input=data,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
         assert verify(body)==0 and verify(body+b" ")!=0
         assert json.loads(body)["content_sha256"]==hashlib.sha256(html.read_bytes()).hexdigest()
         assert json.loads(body)["content_revision"]==36
+        assert json.loads(body)["apk_sha256"]==hashlib.sha256(html.read_bytes()).hexdigest()
         try: https("http://example.com")
         except ValueError: pass
         else: raise AssertionError("HTTP aceito")
@@ -60,7 +66,7 @@ def self_test():
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--self-test",action="store_true")
-    p.add_argument("--key"); p.add_argument("--out"); p.add_argument("--apk-url")
+    p.add_argument("--apk-file"); p.add_argument("--key"); p.add_argument("--out"); p.add_argument("--apk-url")
     p.add_argument("--latest-apk",type=int); p.add_argument("--min-apk",type=int)
     p.add_argument("--notes",default=""); p.add_argument("--html"); p.add_argument("--revision",type=int)
     p.add_argument("--content-url"); p.add_argument("--content-min-apk",type=int)

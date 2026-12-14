@@ -90,6 +90,7 @@ public class MainActivity extends Activity {
  }
  @Override protected void onActivityResult(int req,int result,Intent data){
   super.onActivityResult(req,result,data);
+  if(updater!=null)updater.onActivityResult(req,result);
   if(req==10&&chooser!=null){chooser.onReceiveValue(result==RESULT_OK&&data!=null?new Uri[]{data.getData()}:null);chooser=null;}
   if(req==11&&result==RESULT_OK&&data!=null&&pendingBackup!=null){
    try(OutputStream o=getContentResolver().openOutputStream(data.getData())){o.write(pendingBackup.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"Backup salvo",Toast.LENGTH_SHORT).show();}
