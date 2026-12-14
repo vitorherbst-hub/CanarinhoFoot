@@ -1,5 +1,5 @@
 
--- STAGED: deploy with the consolidated release, after management and notifications.
+-- Applied to production in the consolidated 7.2 release.
 create table canarinho_online.sponsor_catalog(id int primary key,name text not null,profile text not null,signing int not null,per_round int not null,win_bonus int not null);
 insert into canarinho_online.sponsor_catalog values (1,'Aurivex Energia','Entrada forte',450,22,8),
 (2,'Nuvora Tech','Receita recorrente',220,44,8),

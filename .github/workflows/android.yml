@@ -77,19 +77,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-7.1-online-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-7.2-online-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-7.1-online-beta-teste-APK
-          path: Canarinho-7.1-online-beta-teste.apk
+          name: Canarinho-7.2-online-beta-teste-APK
+          path: Canarinho-7.2-online-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 7.1 - publicar rodada ao vivo mercado e estadio v55')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 7.2 - publicar pacote consolidado v56')) }}
     needs: build
     permissions:
       contents: write
@@ -180,7 +180,7 @@ jobs:
             openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
             python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 7.1 Online Beta: rodada ao vivo de 30 minutos, artilharia, mercado, estadio e nomes ficticios."
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 7.2: notificacoes, extrato, transferencias, resumo diario, suporte e patrocinadores da camisa nos dois modos."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
@@ -193,7 +193,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 7.1 Online Beta" --notes "Rodada simultanea de 30 minutos, placares e melhores momentos textuais, artilharia, escalação automatica, transferencias humanas e IA, estadio e bilheteria. Liga preservada." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 7.2 Online Beta" --notes "Pacote consolidado: notificacoes, extrato, historico de transferencias, relatos, auditoria, resumo diario e dez patrocinadores com quatro espacos comerciais. Treinadores humanos online sem contrato perdem receitas da rodada, sem retroativo. Liga e carreiras preservadas." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"

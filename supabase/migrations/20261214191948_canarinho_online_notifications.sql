@@ -1,5 +1,5 @@
 
--- Pending deployment: consolidated release only.
+-- Applied to production in the consolidated 7.2 release.
 create table canarinho_online.notifications(
  id bigint generated always as identity primary key,league uuid not null references canarinho_online.leagues on delete cascade,
  recipient uuid not null references auth.users(id) on delete cascade,kind text not null,title text not null,body text not null,sector text not null,

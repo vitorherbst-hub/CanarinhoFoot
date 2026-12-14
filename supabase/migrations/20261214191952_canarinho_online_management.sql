@@ -1,5 +1,5 @@
 
--- Staged after notifications. Do not deploy before consolidated release.
+-- Applied to production in the consolidated 7.2 release.
 create table canarinho_online.finance_entries(id bigint generated always as identity primary key,league uuid not null references canarinho_online.leagues on delete cascade,club int not null,kind text not null,amount int not null,balance int not null,created_at timestamptz not null default clock_timestamp());
 create index finance_entries_club on canarinho_online.finance_entries(league,club,id desc);
 create table canarinho_online.transfer_history(id bigint generated always as identity primary key,league uuid not null references canarinho_online.leagues on delete cascade,buyer int not null,seller int not null,athlete uuid not null,player_name text not null,price int not null,created_at timestamptz not null default clock_timestamp());
