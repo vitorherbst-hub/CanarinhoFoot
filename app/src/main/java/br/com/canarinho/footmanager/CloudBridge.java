@@ -142,6 +142,14 @@ public final class CloudBridge {
    return ok().put("signedIn",false).put("message","Confira seu e-mail para confirmar o cadastro e depois entre.");
   }
   ensureSession();
+  if("multiplayer".equals(op)){
+   if(!userId.equals(p.optString("owner","")))return error("Conta alterada. Entre novamente.");
+   String action=p.getString("action");
+   if(!java.util.Arrays.asList("profile","list","ranking","create","join","view","leave","start","tactic","advance").contains(action))return error("Operação inválida.");
+   JSONObject data=p.getJSONObject("data");
+   JSONObject body=new JSONObject().put("p_action",action).put("p_data",data);
+   return new JSONObject(http("POST","/rest/v1/rpc/canarinho_multiplayer",body,true));
+  }
   if(op.startsWith("slot_")){
    if(!userId.equals(p.optString("owner","")))return error("Conta alterada. Consulte novamente.");
    if("slot_list".equals(op)){

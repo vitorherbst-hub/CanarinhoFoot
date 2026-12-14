@@ -87,6 +87,11 @@ public class MainActivity extends Activity {
   Toast.makeText(this,"Carreira mantida na versao integrada.",Toast.LENGTH_LONG).show();
  }
  public class BackupBridge {
+  @JavascriptInterface public void shareInvite(String name,String code){
+   if(code==null||!code.matches("[A-F0-9]{12}"))return;
+   String title=name==null?"Canarinho":name.substring(0,Math.min(40,name.length()));
+   runOnUiThread(()->{Intent send=new Intent(Intent.ACTION_SEND);send.setType("text/plain");send.putExtra(Intent.EXTRA_TEXT,"Venha jogar a liga "+title+" no Canarinho Foot Manager! Código: "+code+"\nAbra Multiplayer > Entrar.");startActivity(Intent.createChooser(send,"Compartilhar convite"));});
+  }
   @JavascriptInterface public void checkUpdates(){runOnUiThread(()->{if((stage==5||stage==-1)&&updater!=null)updater.check(true);});}
   @JavascriptInterface public void saveBackup(String content,String name){
    runOnUiThread(()->{pendingBackup=content;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,11);});
