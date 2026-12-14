@@ -19,6 +19,8 @@ public final class CloudBridge {
  private final ExecutorService worker=Executors.newSingleThreadExecutor();
  private String base="",key="",access="",refresh="",email="";
  private long expires=0;
+ private boolean sessionLoaded=false;
+ private static final String SESSION_ALIAS="canarinho.cloud.session.v1";
  private static final int MAX=4*1024*1024;
  CloudBridge(Activity activity,WebView web){
   this.activity=activity;this.web=web;
@@ -36,7 +38,8 @@ public final class CloudBridge {
    try{
     result=execute(operation,new JSONObject(payload));
    }catch(ApiException e){
-    result=error(e.status==429?"Muitas tentativas. Tente novamente mais tarde.":e.status==401||e.status==403?"Sessão ou credenciais inválidas. Entre novamente.":"Não foi possível concluir a operação online.");
+    result=error("email_not_confirmed".equals(e.code)?"Confirme seu e-mail antes de entrar.":e.status==429?"Muitas tentativas. Tente novamente mais tarde.":"invalid_credentials".equals(e.code)||e.status==401||e.status==403?"Sessão ou credenciais inválidas. Entre novamente.":"Não foi possível concluir a operação online.");
+    if(access.isEmpty()&&!operation.equals("signup")&&!operation.equals("login"))try{result.put("signedIn",false);}catch(Exception ignored){}
    }catch(Exception e){result=error("Sem conexão ou operação indisponível. Sua carreira local foi mantida.");}
    final String js="window.CanarinhoCloudResult&&window.CanarinhoCloudResult("+JSONObject.quote(id)+","+JSONObject.quote(result.toString())+")";
    activity.runOnUiThread(()->{if(!activity.isDestroyed()&&("https://canarinho.invalid/index.html".equals(web.getUrl())||"file:///android_asset/index.html".equals(web.getUrl())))web.evaluateJavascript(js,null);});
@@ -45,12 +48,45 @@ public final class CloudBridge {
  private JSONObject error(String message){JSONObject r=new JSONObject();try{r.put("ok",false).put("message",message);}catch(Exception ignored){}return r;}
  private JSONObject ok()throws Exception{return new JSONObject().put("ok",true);}
  private JSONObject state()throws Exception{return ok().put("email",email).put("signedIn",!access.isEmpty());}
- private void clear(){access="";refresh="";email="";expires=0;}
+ private android.util.AtomicFile sessionFile(){return new android.util.AtomicFile(new File(activity.getNoBackupFilesDir(),"cloud-session-v1"));}
+ private javax.crypto.SecretKey sessionKey(boolean create)throws Exception{
+  java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);
+  java.security.Key existing=ks.getKey(SESSION_ALIAS,null);
+  if(existing instanceof javax.crypto.SecretKey)return (javax.crypto.SecretKey)existing;
+  if(!create)throw new IOException("key unavailable");
+  javax.crypto.KeyGenerator gen=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
+  gen.init(new android.security.keystore.KeyGenParameterSpec.Builder(SESSION_ALIAS,android.security.keystore.KeyProperties.PURPOSE_ENCRYPT|android.security.keystore.KeyProperties.PURPOSE_DECRYPT).setBlockModes("GCM").setEncryptionPaddings("NoPadding").setKeySize(256).build());
+  return gen.generateKey();
+ }
+ private void loadSession(){
+  if(sessionLoaded)return;sessionLoaded=true;
+  if(!sessionFile().getBaseFile().exists())return;
+  try{
+   byte[] raw=sessionFile().readFully();if(raw.length<29||raw.length>65536)throw new IOException("session size");
+   javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+   cipher.init(javax.crypto.Cipher.DECRYPT_MODE,sessionKey(false),new javax.crypto.spec.GCMParameterSpec(128,raw,0,12));
+   JSONObject saved=new JSONObject(new String(cipher.doFinal(raw,12,raw.length-12),StandardCharsets.UTF_8));
+   if(!base.equals(saved.getString("project")))throw new IOException("project mismatch");
+   access=saved.getString("access");refresh=saved.getString("refresh");email=saved.getString("email");expires=saved.getLong("expires");
+   if(access.isEmpty()||refresh.isEmpty())throw new IOException("invalid session");
+  }catch(Exception e){clear();}
+ }
+ private void persistSession(){
+  FileOutputStream out=null;android.util.AtomicFile file=sessionFile();
+  try{
+   byte[] data=new JSONObject().put("project",base).put("access",access).put("refresh",refresh).put("email",email).put("expires",expires).toString().getBytes(StandardCharsets.UTF_8);
+   javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");cipher.init(javax.crypto.Cipher.ENCRYPT_MODE,sessionKey(true));
+   byte[] iv=cipher.getIV();if(iv.length!=12)throw new IOException("iv");byte[] encrypted=cipher.doFinal(data);
+   out=file.startWrite();out.write(iv);out.write(encrypted);file.finishWrite(out);
+  }catch(Exception e){if(out!=null)file.failWrite(out);file.delete();android.util.Log.w("CanarinhoCloud","Sessão não persistida");}
+ }
+ private void clear(){access="";refresh="";email="";expires=0;sessionFile().delete();}
  private void acceptSession(JSONObject o)throws Exception{
   String token=o.getString("access_token"), next=o.getString("refresh_token");
   if(token.isEmpty()||next.isEmpty())throw new IOException("session");
   email=o.getJSONObject("user").getString("email");access=token;refresh=next;
   expires=System.currentTimeMillis()+Math.max(0,o.optLong("expires_in",3600)-60)*1000;
+  persistSession();
  }
  private void ensureSession()throws Exception{
   if(access.isEmpty())throw new ApiException(401);
@@ -61,7 +97,13 @@ public final class CloudBridge {
  }
  private JSONObject execute(String op,JSONObject p)throws Exception{
   if(!configured())return error("Servidor de contas ainda não configurado. Continue offline.");
-  if("status".equals(op))return state();
+  loadSession();
+  if("status".equals(op)){
+   if(!access.isEmpty()&&System.currentTimeMillis()>=expires){
+    try{ensureSession();}catch(Exception e){if(!access.isEmpty())return state().put("offline",true).put("message","Conta lembrada neste aparelho. Conecte-se para acessar a nuvem.");}
+   }
+   return state();
+  }
   if("logout".equals(op)){try{if(!access.isEmpty())http("POST","/auth/v1/logout?scope=local",new JSONObject(),true);}catch(Exception ignored){}finally{clear();}return state();}
   if("login".equals(op)||"signup".equals(op)){
    String address=p.getString("email").trim(), password=p.getString("password");
@@ -88,7 +130,7 @@ public final class CloudBridge {
   }
   return error("Operação não reconhecida.");
  }
- private static final class ApiException extends IOException{final int status;ApiException(int status){this.status=status;}}
+ private static final class ApiException extends IOException{final int status;final String code;ApiException(int status){this(status,"");}ApiException(int status,String code){this.status=status;this.code=code;}}
  private String http(String method,String path,JSONObject body,boolean authenticated)throws Exception{
   HttpsURLConnection c=(HttpsURLConnection)new URL(base+path).openConnection();
   c.setInstanceFollowRedirects(false);c.setConnectTimeout(10000);c.setReadTimeout(15000);c.setUseCaches(false);
@@ -97,7 +139,13 @@ public final class CloudBridge {
   try{
    if(body!=null){byte[] bytes=body.toString().getBytes(StandardCharsets.UTF_8);if(bytes.length>MAX)throw new IOException("size");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");c.setFixedLengthStreamingMode(bytes.length);try(OutputStream out=c.getOutputStream()){out.write(bytes);}}
    int status=c.getResponseCode();
-   if(status<200||status>=300)throw new ApiException(status);
+   if(status<200||status>=300){
+    String code="";
+    try(InputStream err=c.getErrorStream()){
+     if(err!=null){ByteArrayOutputStream buf=new ByteArrayOutputStream();byte[] chunk=new byte[1024];int n;while((n=err.read(chunk))!=-1){if(buf.size()+n>8192)break;buf.write(chunk,0,n);}JSONObject bodyError=new JSONObject(new String(buf.toByteArray(),StandardCharsets.UTF_8));code=bodyError.optString("error_code",bodyError.optString("code",""));}
+    }catch(Exception ignored){}
+    throw new ApiException(status,code);
+   }
    try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
     byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>MAX)throw new IOException("size");out.write(b,0,n);}
     return new String(out.toByteArray(),StandardCharsets.UTF_8);
