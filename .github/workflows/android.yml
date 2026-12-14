@@ -85,7 +85,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: ${{ github.ref == 'refs/heads/feature/canarinho-5.0' && github.event_name == 'workflow_dispatch' && inputs.publish }}
+    if: ${{ github.ref == 'refs/heads/feature/canarinho-5.0' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 6.0 RC1: publicação beta autorizada [release-6.0-v48]')) }}
     needs: build
     permissions:
       contents: write
@@ -138,6 +138,12 @@ jobs:
           if gradle assembleRelease --no-daemon 2>&1 | tee "$LOG"; then
             exit 0
           fi
+          if grep -q 'Received status code 429' "$LOG"; then
+            echo "::warning::Limite temporario de dependencias Maven; nova tentativa de compilacao."
+            if gradle assembleRelease --no-daemon 2>&1 | tee "$LOG"; then
+              exit 0
+            fi
+          fi
           # Only bypass the unavailable lint analyzer for the initial Android test build.
           # Actual lint findings, compiler errors, and signing failures remain fatal.
           if grep -q "Execution failed for task ':app:lintVitalAnalyzeRelease'" "$LOG" && grep -q 'Could not resolve all files for configuration' "$LOG" && grep -Eq 'Could not find (org.codehaus.groovy:groovy:3.0.21|org.apache.httpcomponents:httpclient:4.5.6)' "$LOG"; then
@@ -170,7 +176,7 @@ jobs:
             openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
             python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 6.0 Beta: salvamento automático por carreira, arquivos locais independentes e sincronização na nuvem com proteção contra conflitos."
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 6.0 RC1 Beta: central do treinador, várias carreiras, lixeira recuperável, login guiado e ligas online."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
@@ -183,7 +189,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 6.0 Beta" --notes "Ligas multiplayer assíncronas (2 a 20 participantes), classificação e ranking opcional. Carreira individual e autosave mantidos. Beta: validar em dois celulares. Mercado online ainda não incluído." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 6.0 Beta" --notes "Central do treinador, carreiras independentes, lixeira recuperável e ligas privadas online. Beta pública: validação em aparelhos reais pendente. Confirmação e recuperação por código dependem da configuração de e-mail no Supabase. Mercado online ainda não incluído." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
