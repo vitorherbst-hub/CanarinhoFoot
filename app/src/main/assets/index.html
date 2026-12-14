@@ -622,6 +622,7 @@ icons21['Técnico']='<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 1
   session=!!r.signedIn;window.account51={signedIn:session,ready:true,offline:!!r.offline,userId:r.userId||""};
   if(session)window.queueSync52?.();
   window.refreshCenterAccount60?.();
+  if(document.getElementById('careers52')?.open)drawCareers52();
   el('cloud-email50').textContent=r.email||'';remote=null;draw();message(r.message||'');
   document.querySelectorAll('[data-account51]').forEach(b=>b.textContent=session?'Minha conta • Conectada':'Entrar / Criar conta');
   return true;
@@ -838,7 +839,7 @@ save=function(){
  if(!local&&!native){lastLocalError52=true;syncLabel52('Falha ao salvar no aparelho. Exporte a carreira antes de sair.');return false}
  if(!native&&bridge52()&&typeof bridge52().archiveCareer==='function'){lastLocalError52=true;syncLabel52('Salvo no aparelho; arquivo de carreiras indisponível. Exporte uma cópia.')}
  else{lastLocalError52=false;syncLabel52(owner52()?'Salvo no aparelho • sincronização pendente':'Salvo no aparelho')}
- queueSync52();return true;
+ queueSync52();return bridge52()&&typeof bridge52().archiveCareer==='function'?native:local;
 };
 function claimArchive52(x,owner){
  if(x._owner52&&x._owner52!==owner)return null;
@@ -1176,7 +1177,7 @@ window.openCareers52=function(){
 const load60Base=load;
 load=function(){let x=stored52('cfm13')||stored52('cfm12');if(!visibleCareer60(x)||status60(x)!=='active'){openCareers52();return}load60Base()};
 const renderCenter60Base=render;
-render=function(){renderCenter60Base();if(s||m||wm)return;let old=app.querySelector('.start-card'),dock=app.querySelector('.startup-dock');if(!creating60){if(old)old.hidden=true;if(dock)dock.hidden=true;let panel=app.querySelector('#cloud-access51');if(panel&&!panel.querySelector('.center-launch60')){let b=document.createElement('button');b.textContent='CENTRAL DO TREINADOR';b.className='center-launch60 cloud-primary51';b.onclick=()=>openCareers52();panel.prepend(b)}}else{if(old)old.hidden=false;if(dock)dock.hidden=false}syncThumbDock()};
+render=function(){renderCenter60Base();if(s||m||wm)return;let old=app.querySelector('.start-card'),dock=app.querySelector('.startup-dock');if(!creating60){if(old)old.hidden=true;if(dock)dock.hidden=true;let panel=app.querySelector('#cloud-access51');if(panel&&!panel.querySelector('.center-launch60')){let b=document.createElement('button');b.textContent='CENTRAL DO TREINADOR';b.className='center-launch60 cloud-primary51';b.style.cssText='width:100%;min-height:46px';b.onclick=()=>openCareers52();panel.prepend(b)}}else{if(old)old.hidden=false;if(dock)dock.hidden=false}syncThumbDock()};
 function bootCenter60(){if(!bridge52()?.configured()){openCareers52();return}setTimeout(()=>{if(!s&&!creating60&&!document.querySelector('dialog[open]'))openCareers52()},1200)}
 /* END CENTER_60 */
 
