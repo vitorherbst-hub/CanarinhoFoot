@@ -13,7 +13,7 @@ import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-final class CloudBridge {
+public final class CloudBridge {
  private final Activity activity;
  private final WebView web;
  private final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -39,7 +39,7 @@ final class CloudBridge {
     result=error(e.status==429?"Muitas tentativas. Tente novamente mais tarde.":e.status==401||e.status==403?"Sessão ou credenciais inválidas. Entre novamente.":"Não foi possível concluir a operação online.");
    }catch(Exception e){result=error("Sem conexão ou operação indisponível. Sua carreira local foi mantida.");}
    final String js="window.CanarinhoCloudResult&&window.CanarinhoCloudResult("+JSONObject.quote(id)+","+JSONObject.quote(result.toString())+")";
-   activity.runOnUiThread(()->{if(!activity.isDestroyed()&&"https://canarinho.invalid/index.html".equals(web.getUrl()))web.evaluateJavascript(js,null);});
+   activity.runOnUiThread(()->{if(!activity.isDestroyed()&&("https://canarinho.invalid/index.html".equals(web.getUrl())||"file:///android_asset/index.html".equals(web.getUrl())))web.evaluateJavascript(js,null);});
   });
  }
  private JSONObject error(String message){JSONObject r=new JSONObject();try{r.put("ok",false).put("message",message);}catch(Exception ignored){}return r;}

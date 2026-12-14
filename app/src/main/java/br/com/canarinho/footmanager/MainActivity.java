@@ -30,6 +30,8 @@ public class MainActivity extends Activity {
   setContentView(web);
   WebSettings s = web.getSettings();
   s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+  s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+  web.clearCache(true); // Resource cache only: never clear DOM storage or careers.
   s.setAllowFileAccess(false); s.setAllowContentAccess(true);
   s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
   web.addJavascriptInterface(new BackupBridge(), "CanarinhoAndroid");
@@ -40,7 +42,7 @@ public class MainActivity extends Activity {
    }
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     String u=r.getUrl().toString();
-    if(GAME.equals(u))return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(gameHtml));
+    if(GAME.equals(u))return new WebResourceResponse("text/html","UTF-8",200,"OK",java.util.Collections.singletonMap("Cache-Control","no-store, no-cache"),new ByteArrayInputStream(gameHtml));
     if(BOOT.equals(u))return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream("<!doctype html><html><body></body></html>".getBytes(StandardCharsets.UTF_8)));
     if(u.startsWith("file:///android_asset/")||u.startsWith("data:")||u.startsWith("blob:"))return null;
     return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
@@ -65,7 +67,7 @@ public class MainActivity extends Activity {
     }
     if(!(stage==5&&GAME.equals(url))&&!(stage==-1&&OLD.equals(url)))return;
     v.setVisibility(View.VISIBLE);
-    if(!checked&&stage==5){checked=true;updater.check();}
+    if(!checked){checked=true;updater.check();}
     v.evaluateJavascript("if(typeof exportBackup==='function'){exportBackup=function(){CanarinhoAndroid.saveBackup(JSON.stringify(s),'Canarinho_'+s.year+'_carreira.json')}}",null);
    }
   });
@@ -85,6 +87,7 @@ public class MainActivity extends Activity {
   Toast.makeText(this,"Carreira mantida na versao integrada.",Toast.LENGTH_LONG).show();
  }
  public class BackupBridge {
+  @JavascriptInterface public void checkUpdates(){runOnUiThread(()->{if((stage==5||stage==-1)&&updater!=null)updater.check(true);});}
   @JavascriptInterface public void saveBackup(String content,String name){
    runOnUiThread(()->{pendingBackup=content;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,11);});
   }

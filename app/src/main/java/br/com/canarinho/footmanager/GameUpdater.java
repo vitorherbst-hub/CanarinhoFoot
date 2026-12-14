@@ -32,7 +32,9 @@ final class GameUpdater {
  private PublicKey key;
  private URL endpoint;
  private volatile int activeRevision = BUNDLED_REVISION;
+ private boolean checking;
  private boolean downloading;
+ private AlertDialog updateDialog;
  private boolean installPending;
  static final int INSTALL_PERMISSION_REQUEST=42, INSTALL_REQUEST=43;
  static final int MAX_APK=32*1024*1024;
@@ -65,6 +67,7 @@ final class GameUpdater {
   for(int hop=0;hop<6;hop++){
    HttpsURLConnection c=(HttpsURLConnection)u.openConnection();
    c.setInstanceFollowRedirects(false); c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setUseCaches(false);
+   c.setRequestProperty("Cache-Control","no-cache"); c.setRequestProperty("User-Agent","CanarinhoFoot/"+APK_CODE);
    try {
     int status=c.getResponseCode();
     if(status==301||status==302||status==303||status==307||status==308){
@@ -113,25 +116,34 @@ final class GameUpdater {
   try {raw=cache.startWrite(); DataOutputStream out=new DataOutputStream(raw); out.writeInt(envelope.length);out.write(envelope);out.write(html);out.flush();cache.finishWrite(raw);}
   catch(IOException e){if(raw!=null)cache.failWrite(raw);throw e;}
  }
- void check() {
-  if(key==null||endpoint==null) return;
+ void check(){check(false);}
+ private void status(String message){activity.runOnUiThread(()->{if(alive())Toast.makeText(activity,message,Toast.LENGTH_LONG).show();});}
+ void check(boolean manual){
+  if(!alive())return;
+  if(key==null||endpoint==null){if(manual)status("Canal de atualizações não configurado.");return;}
+  if(checking||downloading||installPending||(updateDialog!=null&&updateDialog.isShowing())){if(manual)status("Já existe uma atualização em andamento.");return;}
+  checking=true;
+  if(manual)status("Verificando atualizações…");
   new Thread(()->{
    try {
-    byte[] envelope=download(endpoint,MAX_FEED); JSONObject m=verified(envelope);
-    int latest=m.getInt("latest_apk"), minimum=m.getInt("min_apk");
-    if(minimum<1||latest<minimum)throw new SecurityException("Versoes invalidas");
+    URL fresh=https(endpoint.toString()+(endpoint.getQuery()==null?"?":"&")+"t="+System.currentTimeMillis());
+    byte[] envelope=download(fresh,MAX_FEED);JSONObject m=verified(envelope);
+    int latest=m.getInt("latest_apk"),minimum=m.getInt("min_apk");
+    if(minimum<1||latest<minimum)throw new SecurityException("Versões inválidas");
     if(latest>APK_CODE){
-     URL apk=https(m.getString("apk_url"));
-     String hash=m.optString("apk_sha256","");
+     URL apk=https(m.getString("apk_url"));String hash=m.optString("apk_sha256","");
      activity.runOnUiThread(()->notifyApk(apk,m.optString("notes",""),minimum>APK_CODE,latest,hash));
-     if(minimum>APK_CODE)return;
+     return;
     }
     int revision=m.optInt("content_revision",0);
-    if(revision>activeRevision && m.getInt("content_min_apk")<=APK_CODE){
+    if(revision>activeRevision&&m.getInt("content_min_apk")<=APK_CODE){
      byte[] html=download(https(m.getString("content_url")),MAX_HTML);validateContent(m,html);stage(envelope,html);
-     activity.runOnUiThread(()->{if(!activity.isFinishing())Toast.makeText(activity,"Atualizacao do jogo pronta. Sera aplicada na proxima abertura.",Toast.LENGTH_LONG).show();});
-    }
-   }catch(Exception e){Log.i("CanarinhoUpdate","Sem atualizacao valida; jogo local mantido",e);}
+     status("Atualização pronta. Será aplicada na próxima abertura.");
+    }else if(manual)status("Você já está na versão mais recente.");
+   }catch(Exception e){
+    Log.i("CanarinhoUpdate","Falha ao consultar atualização; jogo local mantido",e);
+    if(manual)status("Não foi possível verificar a atualização. Verifique sua conexão e tente novamente.");
+   }finally{activity.runOnUiThread(()->checking=false);}
   },"CanarinhoUpdate").start();
  }
  private boolean alive(){return !activity.isFinishing()&&!activity.isDestroyed();}
@@ -143,7 +155,9 @@ final class GameUpdater {
    .setPositiveButton("Atualizar agora",(d,w)->downloadApk(url,latest,hash));
   if(required)b.setCancelable(false).setNegativeButton("Sair",(d,w)->activity.finish());
   else b.setNegativeButton("Depois",null);
-  b.show();
+  updateDialog=b.create();
+  updateDialog.setOnDismissListener(d->updateDialog=null);
+  updateDialog.show();
  }
  private void downloadApk(URL url,int latest,String hash){
   if(!alive()||downloading)return;
