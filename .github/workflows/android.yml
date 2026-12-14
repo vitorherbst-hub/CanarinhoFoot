@@ -59,7 +59,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/feature/atualizador-3.4' }}
+    if: ${{ github.ref == 'refs/heads/feature/atualizador-3.4' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-canarinho]'))) }}
     needs: build
     permissions:
       contents: write
