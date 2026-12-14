@@ -1,0 +1,3 @@
+# Canarinho 4.1 – download interno
+O APK de atualização é baixado em cache privado após escolha do jogador. O manifesto assinado contém SHA-256 do APK; o app verifica hash, pacote, versão e certificado atual antes de entregar um URI de leitura temporária ao instalador Android. Sem navegador, sem permissão de armazenamento, sem instalação silenciosa. Android 8+ pode exigir autorizar esta origem na primeira vez.
+O 4.0 ainda abre o GitHub para instalar o 4.1. Testar o fluxo 4.1 → próxima versão no dispositivo, incluindo permissão negada, cancelamento, falta de rede e preservação da carreira. O APK 4.1 não deve ser considerado validado em aparelho apenas pela compilação.
