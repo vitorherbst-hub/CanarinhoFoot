@@ -76,19 +76,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-6.0-rc1-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-6.0.1-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-6.0-rc1-teste-APK
-          path: Canarinho-6.0-rc1-teste.apk
+          name: Canarinho-6.0.1-beta-teste-APK
+          path: Canarinho-6.0.1-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 6.0 RC1 - publicar beta autorizada v48')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 6.0.1 - publicar treinamento entrosamento e economia v49')) }}
     needs: build
     permissions:
       contents: write
@@ -179,7 +179,7 @@ jobs:
             openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
             python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 6.0 RC1 Beta: central do treinador, várias carreiras, lixeira recuperável, login guiado e ligas online."
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 6.0.1 Beta: novo painel, centro de treinamento, botão Voltar, entrosamento e economia reequilibrada. Multiplayer oculto."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
@@ -192,7 +192,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 6.0 Beta" --notes "Central do treinador, carreiras independentes, lixeira recuperável e ligas privadas online. Beta pública: validação em aparelhos reais pendente. Confirmação e recuperação por código dependem da configuração de e-mail no Supabase. Mercado online ainda não incluído." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 6.0.1 Beta" --notes "Painel redesenhado, treino individual com afastamento, navegação de retorno, entrosamento com efeito na força coletiva, folha salarial e economia reequilibrada. Multiplayer e ranking ocultos. Mantém carreiras e sessão. Beta: validar no Android." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
