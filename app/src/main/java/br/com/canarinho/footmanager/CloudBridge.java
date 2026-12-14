@@ -172,7 +172,7 @@ public final class CloudBridge {
   if("multiplayer".equals(op)){
    if(!userId.equals(p.optString("owner","")))return error("Conta alterada. Entre novamente.");
    String action=p.getString("action");
-   if(!java.util.Arrays.asList("profile","list","ranking","create","join","view","leave","start","tactic","advance","beta_list","beta_create","beta_join","beta_view","beta_leave","beta_start","beta_tactic","beta_train","beta_pause","beta_resume","beta_stadium","beta_ticket","beta_offer","beta_offer_reply","beta_notifications","beta_notification_read","beta_notifications_read").contains(action))return error("Operação inválida.");
+   if(!java.util.Arrays.asList("profile","list","ranking","create","join","view","leave","start","tactic","advance","beta_list","beta_create","beta_join","beta_view","beta_leave","beta_start","beta_tactic","beta_train","beta_pause","beta_resume","beta_stadium","beta_ticket","beta_offer","beta_offer_reply","beta_notifications","beta_notification_read","beta_notifications_read","beta_finance_history","beta_transfer_history","beta_report_bug","beta_admin_log","beta_daily_summary").contains(action))return error("Operação inválida.");
    JSONObject data=p.getJSONObject("data");
    JSONObject body=new JSONObject().put("p_action",action).put("p_data",data);
    return new JSONObject(http("POST","/rest/v1/rpc/canarinho_multiplayer",body,true));
