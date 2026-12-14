@@ -1,0 +1,6 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const code=html.split('/* BEGIN ONLINE_PILOT_70 */')[1].split('/* END ONLINE_PILOT_70 */')[0];
+const calls=[];const ctx={mpRequest60:async(a,d)=>{calls.push([a,d]);return {ok:true}},mpList60:()=>{},mpCreate60:()=>{},mpView60:()=>{},thumbCareerDock:()=>'<div class="menu33-title">Conta e configurações</div>'};
+vm.createContext(ctx);vm.runInContext(code,ctx);
+(async()=>{await vm.runInContext("mpRequest60('profile')",ctx);await vm.runInContext("mpRequest60('train',{id:'league',round:2,season:1,player:3,kind:'technical'})",ctx);assert.equal(calls[0][0],'profile');assert.equal(calls[1][0],'beta_train');assert.equal(calls[1][1].season,1);assert(vm.runInContext('thumbCareerDock()',ctx).includes('Liga online'));assert(html.includes('onclick="centerMP60()">Liga online (Beta)'));console.log('PASS: online pilot RPC routing, round/season, menu entry')})().catch(e=>{console.error(e);process.exitCode=1});
