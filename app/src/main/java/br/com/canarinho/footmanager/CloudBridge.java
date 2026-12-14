@@ -65,7 +65,7 @@ public final class CloudBridge {
  }
  @JavascriptInterface public synchronized String archiveIds(){
   JSONArray result=new JSONArray();java.util.TreeSet<String> ids=new java.util.TreeSet<>();
-  String[] names=careerDir().list();if(names!=null)for(String name:names){String id=name.replaceFirst("\\\\.json(?:\\\\.bak)?$","");if(validId(id))ids.add(id);}
+  String[] names=careerDir().list();if(names!=null)for(String name:names){String id=name.replaceFirst("\\.json(?:\\.bak)?$","");if(validId(id))ids.add(id);}
   for(String id:ids)result.put(id);return result.toString();
  }
  @JavascriptInterface public synchronized String readCareer(String id){
@@ -93,7 +93,7 @@ public final class CloudBridge {
    if(!base.equals(saved.getString("project")))throw new IOException("project mismatch");
    access=saved.getString("access");refresh=saved.getString("refresh");email=saved.getString("email");expires=saved.getLong("expires");
    userId=saved.optString("userId","");
-   if(!validId(userId)){String[] parts=access.split("\\\\.");if(parts.length!=3)throw new IOException("session");userId=new JSONObject(new String(android.util.Base64.decode(parts[1],android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),StandardCharsets.UTF_8)).getString("sub");}
+   if(!validId(userId)){String[] parts=access.split("\\.");if(parts.length!=3)throw new IOException("session");userId=new JSONObject(new String(android.util.Base64.decode(parts[1],android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),StandardCharsets.UTF_8)).getString("sub");}
    if(!validId(userId))throw new IOException("session user");
    if(access.isEmpty()||refresh.isEmpty())throw new IOException("invalid session");
   }catch(Exception e){clear();}
