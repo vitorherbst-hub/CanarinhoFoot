@@ -1,7 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/atualizador-3.4']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,15 +27,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Testar manifesto de atualizacao
+        run: python3 scripts/create_update_feed.py --self-test
+      - name: Configurar canal HTTPS (opcional)
+        env:
+          FEED_URL: ${{ vars.CANARINHO_FEED_URL }}
+          PUBLIC_KEY: ${{ vars.CANARINHO_UPDATE_PUBLIC_KEY }}
+        run: |
+          if [ -n "$FEED_URL" ] && [ -n "$PUBLIC_KEY" ]; then
+            printf 'feed_url=%s\npublic_key_der_base64=%s\n' "$FEED_URL" "$PUBLIC_KEY" > app/src/main/assets/updates.properties
+          fi
       - name: Compilar APK de teste
         run: gradle assembleDebug --no-daemon
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-3.3.1.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-3.4-beta.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-3.3.1-APK
-          path: Canarinho-3.3.1.apk
+          name: Canarinho-3.4-beta-APK
+          path: Canarinho-3.4-beta.apk
           if-no-files-found: error
