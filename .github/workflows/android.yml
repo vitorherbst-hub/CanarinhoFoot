@@ -32,8 +32,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Testar manifesto de atualizacao
-        run: python3 scripts/create_update_feed.py --self-test
+      - name: Testar manifesto e sintaxe do cofre
+        run: |
+          python3 scripts/create_update_feed.py --self-test
+          bash -n scripts/signing_vault.sh
+          bash scripts/signing_vault.sh --self-test
       - name: Configurar canal HTTPS (opcional)
         env:
           FEED_URL: ${{ vars.CANARINHO_FEED_URL }}
@@ -91,46 +94,36 @@ jobs:
           if [ -n "$PREV" ]; then
             gh release download "$PREV" --repo "$DIST_REPO" --pattern updates.json --pattern 'Canarinho-*.apk' --dir "$RUNNER_TEMP/distribution"
           fi
-      - name: Configurar chave publica e canal HTTPS
+      - name: Abrir ou criar cofre criptografado de assinatura
         env:
-          UPDATE_PRIVATE_KEY: ${{ secrets.CANARINHO_UPDATE_PRIVATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          MASTER: ${{ secrets.CANARINHO_MASTER_KEY }}
+        run: bash scripts/signing_vault.sh
+      - name: Configurar chave publica e canal HTTPS
         run: |
           set -euo pipefail
-          test -n "$UPDATE_PRIVATE_KEY"
-          PUB=$(printf '%s\n' "$UPDATE_PRIVATE_KEY" | openssl pkey -pubout -outform DER | openssl base64 -A)
+          PUB=$(openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -outform DER | openssl base64 -A)
           test -n "$PUB"
           printf 'feed_url=%s/latest/download/updates.json\npublic_key_der_base64=%s\n' "$PUBLIC_URL" "$PUB" > app/src/main/assets/updates.properties
       - name: Compilar APK release
         run: gradle assembleRelease --no-daemon
       - name: Assinar APK com certificado permanente
-        env:
-          KEYSTORE_B64: ${{ secrets.CANARINHO_ANDROID_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.CANARINHO_ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$KEYSTORE_B64"
-          test -n "$KEYSTORE_PASSWORD"
-          umask 077
-          KS=$(mktemp)
-          trap 'rm -f "$KS"' EXIT
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KS"
+          export KEYSTORE_PASSWORD="$(cat "$CANARINHO_VAULT_DIR/password")"
+          echo "::add-mask::$KEYSTORE_PASSWORD"
           mkdir -p public
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
           [[ "$CODE" =~ ^[0-9]+$ ]]
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          "$TOOLS/apksigner" sign --ks "$KS" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$CANARINHO_VAULT_DIR/canarinho.p12" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
           rm -f public/*.idsig
       - name: Criar manifesto e validar continuidade
-        env:
-          UPDATE_PRIVATE_KEY: ${{ secrets.CANARINHO_UPDATE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
-          umask 077
-          KEY=$(mktemp)
-          trap 'rm -f "$KEY"' EXIT
-          printf '%s\n' "$UPDATE_PRIVATE_KEY" > "$KEY"
+          KEY="$CANARINHO_VAULT_DIR/update.pem"
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
           DIST="$RUNNER_TEMP/distribution"
           test ! -e "$DIST/Canarinho-$CODE.apk"
@@ -156,3 +149,6 @@ jobs:
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
           cmp "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/published.apk"
+      - name: Remover material de assinatura do runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/canarinho-signing" "$RUNNER_TEMP/canarinho-vault.tar.gpg"
