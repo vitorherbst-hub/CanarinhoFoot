@@ -3,6 +3,11 @@ on:
   push:
     branches: [main, 'feature/atualizador-3.4']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar versão assinada no Cloudflare (somente após teste)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -42,10 +47,105 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-3.4-beta.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-3.4-rc.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-3.4-beta-APK
-          path: Canarinho-3.4-beta.apk
+          name: Canarinho-3.4-rc-APK
+          path: Canarinho-3.4-rc.apk
           if-no-files-found: error
+
+  publish:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/feature/atualizador-3.4' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: canarinho-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Configurar chave publica e canal HTTPS
+        env:
+          PUBLIC_URL: ${{ vars.CANARINHO_PUBLIC_URL }}
+          UPDATE_PRIVATE_KEY: ${{ secrets.CANARINHO_UPDATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$PUBLIC_URL"
+          test -n "$UPDATE_PRIVATE_KEY"
+          [[ "$PUBLIC_URL" =~ ^https://[a-zA-Z0-9-]+\.pages\.dev$ ]]
+          PUB=$(printf '%s\n' "$UPDATE_PRIVATE_KEY" | openssl pkey -pubout -outform DER | openssl base64 -A)
+          printf 'feed_url=%s/updates.json\npublic_key_der_base64=%s\n' "$PUBLIC_URL" "$PUB" > app/src/main/assets/updates.properties
+      - name: Compilar APK release sem assinatura
+        run: gradle assembleRelease --no-daemon
+      - name: Assinar APK com certificado permanente
+        env:
+          KEYSTORE_B64: ${{ secrets.CANARINHO_ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.CANARINHO_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64"
+          test -n "$KEYSTORE_PASSWORD"
+          umask 077
+          KS=$(mktemp)
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KS"
+          mkdir -p public
+          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
+          [[ "$CODE" =~ ^[0-9]+$ ]]
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$KS" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
+          rm -f public/*.idsig
+      - name: Criar pacote e manifesto assinado
+        env:
+          PUBLIC_URL: ${{ vars.CANARINHO_PUBLIC_URL }}
+          UPDATE_PRIVATE_KEY: ${{ secrets.CANARINHO_UPDATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KEY=$(mktemp)
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$UPDATE_PRIVATE_KEY" > "$KEY"
+          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
+          cp app/src/main/assets/index.html "public/game-$CODE.html"
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 35 --notes "Nova versão do Canarinho. Exporte a carreira antes de atualizar." --html "public/game-$CODE.html" --revision "$CODE" --content-url "$PUBLIC_URL/game-$CODE.html" --content-min-apk "$CODE"
+          printf '/updates.json\n  Cache-Control: no-store\n' > public/_headers
+      - name: Disponibilizar pacote assinado para conferencia
+        uses: actions/upload-artifact@v4
+        with:
+          name: Canarinho-distribuicao-assinada
+          path: public/
+          if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publicar no Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CANARINHO_PAGES_PROJECT }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$PROJECT"
+          npx --yes wrangler@4 pages deploy public --project-name="$PROJECT" --branch=main
+      - name: Confirmar manifesto publicado
+        env:
+          PUBLIC_URL: ${{ vars.CANARINHO_PUBLIC_URL }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/updates.json" -o "$RUNNER_TEMP/published.json"
+          cmp public/updates.json "$RUNNER_TEMP/published.json"

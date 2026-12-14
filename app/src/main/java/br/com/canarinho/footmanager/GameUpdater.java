@@ -18,7 +18,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Properties;
 
 final class GameUpdater {
- static final int APK_CODE = 35, BUNDLED_REVISION = 35;
+ static final int APK_CODE = BuildConfig.VERSION_CODE, BUNDLED_REVISION = APK_CODE;
  static final int MAX_HTML = 8 * 1024 * 1024, MAX_FEED = 64 * 1024;
  private final Activity activity;
  private final AtomicFile cache;
