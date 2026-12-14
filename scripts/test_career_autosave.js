@@ -1,0 +1,21 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto').webcrypto;
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const layer=html.split('/* BEGIN CAREER_AUTOSAVE_52 */')[1].split('/* END CAREER_AUTOSAVE_52 */')[0];
+const files=new Map(),storage=new Map();
+const owner='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+let writes=[],revisions=new Map(),forceConflict=false;
+const context={crypto,clubs:['Palmeiras','São Paulo'],s:null,m:null,wm:null,fastRunning:false,document:{getElementById:()=>null,addEventListener:()=>{}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{account51:{signedIn:true,userId:owner},CanarinhoCloud:{archiveCareer:(id,raw)=>{files.set(id,raw);return true},readCareer:id=>files.get(id)||'',archiveIds:()=>JSON.stringify([...files.keys()])},cloudRequest52:async(op,p)=>{writes.push(p);let r=revisions.get(p.id)||0;if(forceConflict||p.revision!==r)return {ok:false,conflict:true};revisions.set(p.id,r+1);return {ok:true,revision:r+1,checkpoint:p.career._checkpoint52}}},setTimeout:()=>1,setInterval:()=>1,finish:()=>{},worldFinish:()=>{},restore:function(){},save:function(){},load:function(){},alert:()=>{},confirm:()=>true};
+vm.createContext(context);vm.runInContext(layer,context);
+const run=src=>vm.runInContext(src,context);
+(async()=>{
+ run("s={club:0,year:2027,round:0,cursor:0,players:[],teams:[]};save()");
+ const first=JSON.parse(storage.get('cfm13'));assert.equal(first._owner52,owner);assert.equal(files.size,1);
+ await run('syncAll52()');assert.equal(writes.length,1);
+ run('s.round=5;s.cursor=7;save()');await run('syncAll52()');assert.equal(writes.length,2);assert.equal(writes[1].revision,1);assert.equal(writes[1].career.round,5);
+ run("s={club:1,year:2027,round:0,cursor:0,players:[],teams:[]};save()");const second=JSON.parse(storage.get('cfm13'));assert.notEqual(first._career52,second._career52);assert.equal(files.size,2);assert.equal(JSON.parse(files.get(first._career52)).round,5);
+ await run('syncAll52()');assert.equal(writes.length,3);assert.equal(writes[2].revision,0);
+ run('s.round=2;save()');forceConflict=true;await run('syncAll52()');assert.equal(writes.length,4);assert.equal(JSON.parse(files.get(second._career52)).round,2);
+ forceConflict=false;await run('syncAll52()');assert.equal(writes.length,4);
+ context.window.account51={signedIn:true,userId:other};await run('syncAll52()');assert.equal(writes.length,4);
+ console.log('PASS: carreira separada, checkpoint, revisão, conflito e isolamento entre contas');
+})().catch(e=>{console.error(e);process.exitCode=1});

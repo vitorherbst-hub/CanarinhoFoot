@@ -17,7 +17,7 @@ public final class CloudBridge {
  private final Activity activity;
  private final WebView web;
  private final ExecutorService worker=Executors.newSingleThreadExecutor();
- private String base="",key="",access="",refresh="",email="";
+ private String base="",key="",access="",refresh="",email="",userId="";
  private long expires=0;
  private boolean sessionLoaded=false;
  private static final String SESSION_ALIAS="canarinho.cloud.session.v1";
@@ -47,7 +47,31 @@ public final class CloudBridge {
  }
  private JSONObject error(String message){JSONObject r=new JSONObject();try{r.put("ok",false).put("message",message);}catch(Exception ignored){}return r;}
  private JSONObject ok()throws Exception{return new JSONObject().put("ok",true);}
- private JSONObject state()throws Exception{return ok().put("email",email).put("signedIn",!access.isEmpty());}
+ private JSONObject state()throws Exception{return ok().put("email",email).put("userId",userId).put("signedIn",!access.isEmpty()&&!userId.isEmpty());}
+ private static boolean validId(String id){return id!=null&&id.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");}
+ private File careerDir(){return new File(activity.getNoBackupFilesDir(),"careers-v52");}
+ private android.util.AtomicFile careerFile(String id){if(!validId(id))throw new IllegalArgumentException("id");return new android.util.AtomicFile(new File(careerDir(),id+".json"));}
+ @JavascriptInterface public synchronized boolean archiveCareer(String id,String raw){
+  FileOutputStream out=null;android.util.AtomicFile file=null;
+  try{
+   if(!validId(id)||raw==null||raw.length()>MAX)return false;
+   byte[] bytes=raw.getBytes(StandardCharsets.UTF_8);if(bytes.length>MAX-1024)return false;
+   JSONObject career=new JSONObject(raw);if(!id.equals(career.getString("_career52")))return false;
+   File dir=careerDir();if(!dir.isDirectory()&&!dir.mkdirs())return false;
+   file=careerFile(id);
+   if(!file.getBaseFile().exists()&&new JSONArray(archiveIds()).length()>=50)return false;
+   out=file.startWrite();out.write(bytes);file.finishWrite(out);return true;
+  }catch(Exception e){if(file!=null&&out!=null)file.failWrite(out);return false;}
+ }
+ @JavascriptInterface public synchronized String archiveIds(){
+  JSONArray result=new JSONArray();java.util.TreeSet<String> ids=new java.util.TreeSet<>();
+  String[] names=careerDir().list();if(names!=null)for(String name:names){String id=name.replaceFirst("\\\\.json(?:\\\\.bak)?$","");if(validId(id))ids.add(id);}
+  for(String id:ids)result.put(id);return result.toString();
+ }
+ @JavascriptInterface public synchronized String readCareer(String id){
+  try{if(!validId(id))return "";byte[] raw=careerFile(id).readFully();if(raw.length>MAX)return "";String text=new String(raw,StandardCharsets.UTF_8);return id.equals(new JSONObject(text).optString("_career52"))?text:"";}catch(Exception e){return "";}
+ }
+
  private android.util.AtomicFile sessionFile(){return new android.util.AtomicFile(new File(activity.getNoBackupFilesDir(),"cloud-session-v1"));}
  private javax.crypto.SecretKey sessionKey(boolean create)throws Exception{
   java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);
@@ -68,23 +92,26 @@ public final class CloudBridge {
    JSONObject saved=new JSONObject(new String(cipher.doFinal(raw,12,raw.length-12),StandardCharsets.UTF_8));
    if(!base.equals(saved.getString("project")))throw new IOException("project mismatch");
    access=saved.getString("access");refresh=saved.getString("refresh");email=saved.getString("email");expires=saved.getLong("expires");
+   userId=saved.optString("userId","");
+   if(!validId(userId)){String[] parts=access.split("\\\\.");if(parts.length!=3)throw new IOException("session");userId=new JSONObject(new String(android.util.Base64.decode(parts[1],android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),StandardCharsets.UTF_8)).getString("sub");}
+   if(!validId(userId))throw new IOException("session user");
    if(access.isEmpty()||refresh.isEmpty())throw new IOException("invalid session");
   }catch(Exception e){clear();}
  }
  private void persistSession(){
   FileOutputStream out=null;android.util.AtomicFile file=sessionFile();
   try{
-   byte[] data=new JSONObject().put("project",base).put("access",access).put("refresh",refresh).put("email",email).put("expires",expires).toString().getBytes(StandardCharsets.UTF_8);
+   byte[] data=new JSONObject().put("project",base).put("access",access).put("refresh",refresh).put("email",email).put("userId",userId).put("expires",expires).toString().getBytes(StandardCharsets.UTF_8);
    javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");cipher.init(javax.crypto.Cipher.ENCRYPT_MODE,sessionKey(true));
    byte[] iv=cipher.getIV();if(iv.length!=12)throw new IOException("iv");byte[] encrypted=cipher.doFinal(data);
    out=file.startWrite();out.write(iv);out.write(encrypted);file.finishWrite(out);
   }catch(Exception e){if(out!=null)file.failWrite(out);file.delete();android.util.Log.w("CanarinhoCloud","Sessão não persistida");}
  }
- private void clear(){access="";refresh="";email="";expires=0;sessionFile().delete();}
+ private void clear(){access="";refresh="";email="";userId="";expires=0;sessionFile().delete();}
  private void acceptSession(JSONObject o)throws Exception{
   String token=o.getString("access_token"), next=o.getString("refresh_token");
   if(token.isEmpty()||next.isEmpty())throw new IOException("session");
-  email=o.getJSONObject("user").getString("email");access=token;refresh=next;
+  JSONObject user=o.getJSONObject("user");String id=user.getString("id");if(!validId(id))throw new IOException("user");userId=id;email=user.getString("email");access=token;refresh=next;
   expires=System.currentTimeMillis()+Math.max(0,o.optLong("expires_in",3600)-60)*1000;
   persistSession();
  }
@@ -115,6 +142,26 @@ public final class CloudBridge {
    return ok().put("signedIn",false).put("message","Confira seu e-mail para confirmar o cadastro e depois entre.");
   }
   ensureSession();
+  if(op.startsWith("slot_")){
+   if(!userId.equals(p.optString("owner","")))return error("Conta alterada. Consulte novamente.");
+   if("slot_list".equals(op)){
+    JSONArray rows=new JSONArray(http("GET","/rest/v1/canarinho_careers?select=career_id,checkpoint,revision,updated_at,club,season,round,cursor&order=updated_at.desc&limit=100",null,true));
+    return ok().put("slots",rows);
+   }
+   String id=p.getString("id");if(!validId(id))return error("Carreira inválida.");
+   if("slot_get".equals(op)){
+    JSONArray rows=new JSONArray(http("GET","/rest/v1/canarinho_careers?career_id=eq."+id+"&select=career_id,checkpoint,revision,updated_at,career&limit=1",null,true));
+    return ok().put("save",rows.length()==0?JSONObject.NULL:rows.getJSONObject(0));
+   }
+   if("slot_put".equals(op)){
+    JSONObject career=p.getJSONObject("career");String checkpoint=career.getString("_checkpoint52");int revision=p.getInt("revision");
+    if(!id.equals(career.optString("_career52"))||!userId.equals(career.optString("_owner52"))||!validId(checkpoint)||revision<0)return error("Carreira inválida.");
+    JSONObject body=new JSONObject().put("p_id",id).put("p_checkpoint",checkpoint).put("p_career",career).put("p_expected",revision);
+    JSONArray rows=new JSONArray(http("POST","/rest/v1/rpc/canarinho_save_career",body,true));
+    if(rows.length()!=1)return error("Há outra versão desta carreira na nuvem. As duas cópias foram mantidas.").put("conflict",true);
+    return ok().put("revision",rows.getJSONObject(0).getInt("revision")).put("checkpoint",rows.getJSONObject(0).getString("checkpoint")).put("updated_at",rows.getJSONObject(0).getString("updated_at"));
+   }
+  }
   if("get".equals(op)){
    JSONArray rows=new JSONArray(http("GET","/rest/v1/canarinho_saves?select=revision,updated_at,career&limit=1",null,true));
    return ok().put("save",rows.length()==0?JSONObject.NULL:rows.getJSONObject(0));
