@@ -14,3 +14,5 @@ assert(!allowed.includes('beta_advance'),'Manual round advancement must remain b
 console.log('PASS: Android allows all pilot RPC actions');
 
 assert(code.includes('Fechar inscrições e iniciar liga'));assert(code.includes('onlineStartPoll71(id)'));assert(code.includes("l.paused?'resume':'pause'"));
+
+const layout=html.split('/* BEGIN ONLINE_LAYOUT_72 */')[1].split('/* END ONLINE_LAYOUT_72 */')[0];assert(layout.includes('online-pitch72'));assert(layout.includes('online-dock72'));assert(layout.includes("onlineAction72('tactic'"));assert(layout.includes('onlinePending72'));const pure=layout.slice(layout.indexOf('const onlineForms72'),layout.indexOf('function onlineTile72'));vm.runInNewContext(pure+';const ps=onlinePositions72.flatMap((pos,i)=>Array.from({length:[2,6,6,8][i]},(_,j)=>({pos,num:i*10+j+1,skill:80-j,ends:null})));const ids=onlineArrange72(ps,[],"4-3-3",{cutoff:new Date().toISOString()});if(ids.length!==11||new Set(ids).size!==11||onlineFormation72(ps,ids)!=="4-3-3")throw Error("formation");');console.log('PASS: online visual layout and formation selection');
