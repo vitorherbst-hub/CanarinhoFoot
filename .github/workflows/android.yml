@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publicar versão assinada no Cloudflare (somente após teste)'
+        description: 'Publicar versão assinada no GitHub (somente após teste)'
         type: boolean
         default: false
 permissions:
@@ -62,6 +62,9 @@ jobs:
     concurrency:
       group: canarinho-production
       cancel-in-progress: false
+    env:
+      DIST_REPO: vitorherbst-hub/CanarinhoFoot-Updates
+      PUBLIC_URL: https://raw.githubusercontent.com/vitorherbst-hub/CanarinhoFoot-Updates/main
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -75,18 +78,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Validar acesso ao repositorio publico
+        env:
+          GH_TOKEN: ${{ secrets.CANARINHO_DISTRIBUTION_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          test "$(gh repo view "$DIST_REPO" --json visibility --jq .visibility)" = PUBLIC
+          test "$(gh repo view "$DIST_REPO" --json defaultBranchRef --jq .defaultBranchRef.name)" = main
+          gh auth setup-git
+          git clone --single-branch --branch main "https://github.com/$DIST_REPO.git" "$RUNNER_TEMP/distribution"
       - name: Configurar chave publica e canal HTTPS
         env:
-          PUBLIC_URL: ${{ vars.CANARINHO_PUBLIC_URL }}
           UPDATE_PRIVATE_KEY: ${{ secrets.CANARINHO_UPDATE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
-          test -n "$PUBLIC_URL"
           test -n "$UPDATE_PRIVATE_KEY"
-          [[ "$PUBLIC_URL" =~ ^https://[a-zA-Z0-9-]+\.pages\.dev$ ]]
           PUB=$(printf '%s\n' "$UPDATE_PRIVATE_KEY" | openssl pkey -pubout -outform DER | openssl base64 -A)
+          test -n "$PUB"
           printf 'feed_url=%s/updates.json\npublic_key_der_base64=%s\n' "$PUBLIC_URL" "$PUB" > app/src/main/assets/updates.properties
-      - name: Compilar APK release sem assinatura
+      - name: Compilar APK release
         run: gradle assembleRelease --no-daemon
       - name: Assinar APK com certificado permanente
         env:
@@ -108,9 +119,8 @@ jobs:
           "$TOOLS/apksigner" sign --ks "$KS" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
           rm -f public/*.idsig
-      - name: Criar pacote e manifesto assinado
+      - name: Criar manifesto e validar continuidade
         env:
-          PUBLIC_URL: ${{ vars.CANARINHO_PUBLIC_URL }}
           UPDATE_PRIVATE_KEY: ${{ secrets.CANARINHO_UPDATE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
@@ -119,33 +129,34 @@ jobs:
           trap 'rm -f "$KEY"' EXIT
           printf '%s\n' "$UPDATE_PRIVATE_KEY" > "$KEY"
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          cp app/src/main/assets/index.html "public/game-$CODE.html"
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 35 --notes "Nova versão do Canarinho. Exporte a carreira antes de atualizar." --html "public/game-$CODE.html" --revision "$CODE" --content-url "$PUBLIC_URL/game-$CODE.html" --content-min-apk "$CODE"
-          printf '/updates.json\n  Cache-Control: no-store\n' > public/_headers
+          DIST="$RUNNER_TEMP/distribution"
+          test ! -e "$DIST/Canarinho-$CODE.apk"
+          if [ -f "$DIST/updates.json" ]; then
+            openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
+            python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
+          fi
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Nova versão do Canarinho. Salve e exporte a carreira antes de atualizar."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
           name: Canarinho-distribuicao-assinada
           path: public/
           if-no-files-found: error
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Publicar no Cloudflare Pages
+      - name: Publicar somente APK e manifesto
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CANARINHO_PAGES_PROJECT }}
+          GH_TOKEN: ${{ secrets.CANARINHO_DISTRIBUTION_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
-          test -n "$PROJECT"
-          npx --yes wrangler@4 pages deploy public --project-name="$PROJECT" --branch=main
-      - name: Confirmar manifesto publicado
-        env:
-          PUBLIC_URL: ${{ vars.CANARINHO_PUBLIC_URL }}
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/updates.json" -o "$RUNNER_TEMP/published.json"
+          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
+          DIST="$RUNNER_TEMP/distribution"
+          cp "public/Canarinho-$CODE.apk" public/updates.json "$DIST/"
+          git -C "$DIST" config user.name "Canarinho Release"
+          git -C "$DIST" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$DIST" add -- "Canarinho-$CODE.apk" updates.json
+          git -C "$DIST" commit -m "Canarinho versão $CODE"
+          git -C "$DIST" push origin main
+          SHA=$(git -C "$DIST" rev-parse HEAD)
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "https://raw.githubusercontent.com/$DIST_REPO/$SHA/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "https://raw.githubusercontent.com/$DIST_REPO/$SHA/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
+          cmp "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/published.apk"
