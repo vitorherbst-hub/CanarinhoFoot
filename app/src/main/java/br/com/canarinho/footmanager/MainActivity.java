@@ -7,23 +7,64 @@ import android.webkit.*;
 import android.view.View;
 import android.widget.Toast;
 import java.io.OutputStream;
+import java.io.ByteArrayInputStream;
+import org.json.JSONObject;
+import android.util.Log;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
  private WebView web;
  private ValueCallback<Uri[]> chooser;
  private String pendingBackup;
+ private GameUpdater updater;
+ private byte[] gameHtml;
+ private JSONObject legacySave;
+ private int stage=0;
+ private boolean checked=false;
+ private static final String OLD="file:///android_asset/index.html", BOOT="https://canarinho.invalid/boot", GAME="https://canarinho.invalid/index.html";
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
+  updater = new GameUpdater(this);
+  gameHtml=updater.startupHtml();
   web = new WebView(this);
   setContentView(web);
   WebSettings s = web.getSettings();
   s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
   s.setAllowFileAccess(false); s.setAllowContentAccess(true);
+  s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
   web.addJavascriptInterface(new BackupBridge(), "CanarinhoAndroid");
   web.setWebViewClient(new WebViewClient() {
-   @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !r.getUrl().toString().startsWith("file:///android_asset/"); }
+   @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+    String u=r.getUrl().toString(); return !OLD.equals(u)&&!BOOT.equals(u)&&!GAME.equals(u);
+   }
+   @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+    String u=r.getUrl().toString();
+    if(GAME.equals(u))return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(gameHtml));
+    if(BOOT.equals(u))return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream("<!doctype html><html><body></body></html>".getBytes(StandardCharsets.UTF_8)));
+    if(u.startsWith("file:///android_asset/")||u.startsWith("data:")||u.startsWith("blob:"))return null;
+    return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));
+   }
    @Override public void onPageFinished(WebView v,String url) {
+    if(stage==1&&OLD.equals(url)){
+     stage=2;
+     v.evaluateJavascript("(function(){try{return {ok:true,cfm13:localStorage.getItem('cfm13'),cfm12:localStorage.getItem('cfm12')}}catch(e){return {ok:false}}})()", value->{
+      try {legacySave=new JSONObject(value);if(!legacySave.optBoolean("ok"))throw new Exception("localStorage");stage=3;v.loadUrl(BOOT);}
+      catch(Exception e){fallback();}
+     });return;
+    }
+    if(stage==3&&BOOT.equals(url)){
+     stage=4;
+     String js="(function(d){try{if(localStorage.getItem('cfm13')===null&&localStorage.getItem('cfm12')===null){for(var k of ['cfm13','cfm12'])if(typeof d[k]==='string')localStorage.setItem(k,d[k]);}return true;}catch(e){return false;}})("+legacySave.toString()+")";
+     v.evaluateJavascript(js,value->{
+      if("true".equals(value)){
+       getSharedPreferences("canarinho-update",MODE_PRIVATE).edit().putBoolean("origin_migrated",true).commit();
+       stage=5;v.loadUrl(GAME);
+      }else fallback();
+     });return;
+    }
+    if(!(stage==5&&GAME.equals(url))&&!(stage==-1&&OLD.equals(url)))return;
+    v.setVisibility(View.VISIBLE);
+    if(!checked&&stage==5){checked=true;updater.check();}
     v.evaluateJavascript("if(typeof exportBackup==='function'){exportBackup=function(){CanarinhoAndroid.saveBackup(JSON.stringify(s),'Canarinho_'+s.year+'_carreira.json')}}",null);
    }
   });
@@ -34,7 +75,13 @@ public class MainActivity extends Activity {
     startActivityForResult(i,10);return true;
    }
   });
-  web.loadUrl("file:///android_asset/index.html");
+  if(getSharedPreferences("canarinho-update",MODE_PRIVATE).getBoolean("origin_migrated",false)){stage=5;web.loadUrl(GAME);}
+  else {stage=1;web.setVisibility(View.INVISIBLE);web.loadUrl(OLD);}
+ }
+ private void fallback(){
+  Log.w("CanarinhoUpdate","Migracao indisponivel; origem antiga mantida");
+  stage=-1;web.loadUrl(OLD);web.setVisibility(View.VISIBLE);
+  Toast.makeText(this,"Carreira mantida na versao integrada.",Toast.LENGTH_LONG).show();
  }
  public class BackupBridge {
   @JavascriptInterface public void saveBackup(String content,String name){
