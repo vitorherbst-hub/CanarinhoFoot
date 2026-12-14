@@ -52,12 +52,24 @@ final class GameUpdater {
   return out.toByteArray();
  }
  private static byte[] download(URL u,int max) throws Exception {
-  HttpsURLConnection c=(HttpsURLConnection)u.openConnection();
-  c.setInstanceFollowRedirects(false); c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setUseCaches(false);
-  try {
-   if(c.getResponseCode()!=200) throw new IOException("HTTP "+c.getResponseCode());
-   try(InputStream in=c.getInputStream()){return read(in,max);}
-  } finally {c.disconnect();}
+  for(int hop=0;hop<6;hop++){
+   HttpsURLConnection c=(HttpsURLConnection)u.openConnection();
+   c.setInstanceFollowRedirects(false); c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setUseCaches(false);
+   try {
+    int status=c.getResponseCode();
+    if(status==301||status==302||status==303||status==307||status==308){
+     String location=c.getHeaderField("Location");
+     if(location==null)throw new IOException("Redirecionamento sem destino");
+     u=https(new URL(u,location).toString());
+     String host=u.getHost().toLowerCase(java.util.Locale.ROOT);
+     if(!host.equals("github.com")&&!host.equals("raw.githubusercontent.com")&&!host.endsWith(".githubusercontent.com"))throw new SecurityException("Destino de redirecionamento nao autorizado");
+     continue;
+    }
+    if(status!=200)throw new IOException("HTTP "+status);
+    try(InputStream in=c.getInputStream()){return read(in,max);}
+   }finally{c.disconnect();}
+  }
+  throw new IOException("Excesso de redirecionamentos");
  }
  private JSONObject verified(byte[] envelope) throws Exception {
   JSONObject outer=new JSONObject(new String(envelope,StandardCharsets.UTF_8));

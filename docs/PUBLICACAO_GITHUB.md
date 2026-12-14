@@ -1,19 +1,11 @@
-# Distribuição somente pelo GitHub
+# Publicação no próprio CanarinhoFoot
 
-Substitui o plano Cloudflare. A branch main do projeto privado permanece intacta.
+O fluxo usa GitHub Releases do repositório vitorherbst-hub/CanarinhoFoot, sem Cloudflare ou segundo repositório. Não há token extra de distribuição: o job usa o GITHUB_TOKEN do Actions, limitado a Contents: write.
 
-- Desenvolvimento privado: vitorherbst-hub/CanarinhoFoot.
-- Distribuição pública: vitorherbst-hub/CanarinhoFoot-Updates, inicializada com README na branch main.
-- O workflow publica somente APK assinado e manifesto assinado; não copia fontes nem HTML separado. O APK, como qualquer APK WebView, contém os arquivos executáveis do jogo e pode ser inspecionado por terceiros.
-- O cliente consulta https://raw.githubusercontent.com/vitorherbst-hub/CanarinhoFoot-Updates/main/updates.json e exibe aviso quando existe APK mais recente. A instalação requer confirmação Android. O jogo local funciona sem internet.
+**Atenção:** o repositório permanece privado até o proprietário decidir explicitamente mudar a visibilidade. Releases privados não são acessíveis a amigos anônimos. Tornar o repositório público expõe também código e histórico. Antes disso, revisar histórico, dados e licenças. Se não desejar expor o código, usar repositório de distribuição separado.
 
-## Ativação única
+Ativação: configurar os três Actions secrets CANARINHO_ANDROID_KEYSTORE_B64 (PKCS12 alias canarinho), CANARINHO_ANDROID_KEYSTORE_PASSWORD e CANARINHO_UPDATE_PRIVATE_KEY (chave RSA PEM separada). Guardar backup seguro das chaves; nunca enviar segredos pelo chat ou Git. Configuração detalhada de geração em docs/PUBLICACAO_CLOUDFLARE.md, seção de chaves apenas; nenhuma conta Cloudflare necessária.
 
-1. Criar o repositório público CanarinhoFoot-Updates com README. O repositório privado NÃO deve ser tornado público.
-2. Gerar um fine-grained personal access token limitado ao repositório público e Contents: Read and write. Guardar em Actions secrets do repositório privado com o nome CANARINHO_DISTRIBUTION_TOKEN.
-3. Gerar uma keystore permanente PKCS12 (alias canarinho, RSA, senha forte) e uma chave RSA separada para manifestos. Manter cópias privadas e seguras fora do Git. Inserir como Actions secrets no repositório privado: CANARINHO_ANDROID_KEYSTORE_B64 (arquivo PKCS12 codificado em Base64), CANARINHO_ANDROID_KEYSTORE_PASSWORD e CANARINHO_UPDATE_PRIVATE_KEY (PEM). Não enviar credenciais pelo chat.
-4. No workflow Compilar APK, Run workflow, selecionar feature/atualizador-3.4 e marcar publish. Publicar primeiro apenas para validar em aparelho de teste; os arquivos do repositório de distribuição são públicos. Não encaminhar o APK aos amigos até testar preservação da carreira.
-5. A versão debug anterior usa outro certificado potencialmente incompatível. Exportar e validar a carreira antes de eventual desinstalação. Instalar o APK assinado e importar o backup se necessário.
-6. Para futuras versões aumentar versionCode e versionName e executar publicação após teste. O workflow rejeita versões repetidas ou inferiores, compara o certificado do APK anterior, verifica a assinatura do manifesto anterior e compara arquivos públicos após o push.
+Após tornar o repositório público, selecionar a branch feature/atualizador-3.4 em Actions > Compilar APK > Run workflow e habilitar publish. O fluxo checa visibilidade, assina APK e manifesto, valida certificados anteriores e publica uma release com ambos. O app consulta o manifesto da última release, verifica assinatura e avisa sobre APK novo. O Android exige confirmação. Ele segue offline se a rede estiver indisponível.
 
-A primeira etapa usa aviso de APK; atualização de HTML sem reinstalação permanece implementada no cliente, mas não é publicada neste fluxo, para evitar disponibilizar HTML separado sem decisão explícita. A assinatura não garante compatibilidade de saves; validar em aparelho real. Não exigir atualização obrigatória para as versões estáveis antes da validação.
+O workflow publica por decisão explícita, não a cada commit de desenvolvimento. A cada nova versão, elevar versionCode/versionName. Testar a atualização real em Android e validar exportação/importação antes de enviar a amigos. O APK debug anterior pode exigir desinstalação por certificado diferente. Não desinstalar antes de confirmar o backup. A versão anterior permanece intacta na branch main.
