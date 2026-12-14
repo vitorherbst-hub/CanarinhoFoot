@@ -1,0 +1,3 @@
+# v58 — Economia da carreira individual
+
+Valores em milhares de reais. Folha mensal: 10 + d + 0,025*d² + 0,075*max(0,habilidade-85)², d=max(0,habilidade-50); lendas +15%. Pagamento anual dividido pelas 38 rodadas. TV Série A 700–850, B 330–450 segundo capacidade-base. Visitante Brasileiro A 350/B 180; copas A 200/B 120. Bilheteria e despesas operacionais preservadas, assim como bônus de vitória, contratos, preços de atletas e taxas. Resultado financeiro pós-jogo e na aba financeira. Não recalcula passado, não altera saldo inicial, não altera Supabase ou multiplayer. Teste com perfil real anonimizado do elenco de Rubinho e clube menor. APK exige instalação da atualização assinada, mantendo o mesmo applicationId e certificado.
