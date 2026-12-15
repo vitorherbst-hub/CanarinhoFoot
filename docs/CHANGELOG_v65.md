@@ -12,3 +12,6 @@ Testes JS de disciplina, lesões, idade, XP, economia e artilharia passaram. SQL
 
 ## Limitações e próximos testes
 Compilação e teste de dispositivo ainda necessários. Não há substituição manual online, lesão em treino nem retorno antecipado voluntário. Copas e seleção ainda são exclusivas da carreira. Adversários da carreira sem elenco persistente não têm histórico individual de lesões. Critérios finais de desempate, abandono por menos de 7, acréscimos, prorrogação, impedimento e VAR pendentes. Teste de balanceamento com várias temporadas ainda necessário.
+
+## Ajuste da compilação
+A primeira execução de CI falhou em uma asserção antiga que buscava o menu no bloco 72. Atualizado o teste para conferir a chamada do menu 91, seu componente, classes e controle de abertura. Não foram removidos testes de regressão. Banco de dados não foi alterado novamente.
