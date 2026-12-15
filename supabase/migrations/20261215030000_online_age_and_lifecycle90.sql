@@ -125,7 +125,7 @@ create or replace function canarinho_online.age_season90(lid uuid,sn int)
 returns void language plpgsql set search_path='' as $$
 declare p record; a int; chance numeric;
 begin
- update canarinho_online.players set age=age+1,fit=100,yellow88=0,skill=greatest(48,skill-case when legend and age+1>=29 then 2 when legend and age+1>=27 then 1 when not legend and age+1>=34 then 1 else 0 end) where league=lid;
+ update canarinho_online.players set age=age+1,fit=100,yellow88=0,skill=least(skill,greatest(48,skill-case when legend and age+1>=29 then 2 when legend and age+1>=27 then 1 when not legend and age+1>=34 then 1 else 0 end)) where league=lid;
  for p in select * from canarinho_online.players where league=lid order by club,num loop
  a:=p.age-case when p.pos='GOL' then 2 else 0 end;chance:=case when a>=41 then .75 when a>=38 then .35 when a>=35 then .12 else 0 end;
  if p.legend and p.legend_end90<=sn then perform canarinho_online.retire90(lid,p.athlete_id,sn,'Fim do ciclo da lenda');
@@ -181,3 +181,14 @@ begin
  insert into canarinho_online.age_corrections90 values(r.league,r.season,r.round,r.aid,r.club,old_player.age,prior90,corrected90,delta90,old_player.xp,new_player.xp,old_player.skill,new_player.skill);
  end loop;
 end $$;
+
+create or replace function canarinho_online.finance_rule89(lid uuid,c int,is_home boolean,won boolean,gate int)
+returns jsonb language sql stable set search_path='' as $$
+ with w as (
+ select round(coalesce(sum(round((10+greatest(0,p.skill-50)+.025*power(greatest(0,p.skill-50),2)+.075*power(greatest(0,p.skill-85),2))*case when p.legend then 1.15 else 1 end)),0)*12/38)::int wage
+ from canarinho_online.players p where p.league=lid and p.club=c
+ ), support as (select wage,greatest(0,wage+75+455-722+100-1950) extra from w),
+ items as(select case when is_home then greatest(gate,2700+extra) else 1950+extra end income,
+ case when won then 45 else 0 end bonus,case when is_home then 205 else 455 end expense,722 tv,wage,75 admin from support)
+ select to_jsonb(items)||jsonb_build_object('net',income+bonus+tv-expense-wage-admin) from items;
+$$;
