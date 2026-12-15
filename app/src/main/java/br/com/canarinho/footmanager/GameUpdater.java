@@ -45,7 +45,7 @@ final class GameUpdater {
   block();
   updateDialog=new AlertDialog.Builder(activity).setTitle("Atualização obrigatória")
    .setMessage(message).setCancelable(false)
-   .setPositiveButton("Tentar novamente",(d,w)->retry.run())
+   .setPositiveButton("Tentar novamente",(d,w)->{d.dismiss();new android.os.Handler(android.os.Looper.getMainLooper()).post(retry);})
    .setNegativeButton("Sair do jogo",(d,w)->exitGame()).create();
   updateDialog.setOnDismissListener(d->{if(updateDialog==d)updateDialog=null;});
   updateDialog.show();
