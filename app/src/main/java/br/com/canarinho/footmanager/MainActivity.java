@@ -6,6 +6,12 @@ import android.net.Uri;
 import android.webkit.*;
 import android.view.View;
 import android.widget.Toast;
+import android.widget.FrameLayout;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Movie;
+import android.os.SystemClock;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.ByteArrayInputStream;
 import org.json.JSONObject;
@@ -14,6 +20,10 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
  private WebView web;
+ private FrameLayout root;
+ private View opening;
+ private final Runnable endOpening=()->{if(root!=null&&opening!=null){root.removeView(opening);opening=null;}};
+ private static final long OPENING_MS=3000L;
  private ValueCallback<Uri[]> chooser;
  private String pendingBackup;
  private GameUpdater updater;
@@ -37,7 +47,9 @@ public class MainActivity extends Activity {
   updater = new GameUpdater(this);
   gameHtml=updater.startupHtml();
   web = new WebView(this);
-  setContentView(web);
+  root=new FrameLayout(this);
+  root.addView(web,new FrameLayout.LayoutParams(-1,-1));
+  setContentView(root);
   WebSettings s = web.getSettings();
   s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
   s.setCacheMode(WebSettings.LOAD_NO_CACHE);
@@ -88,7 +100,42 @@ public class MainActivity extends Activity {
    }
   });
   web.setVisibility(View.INVISIBLE);
+  if(state==null)showOpening();
   updater.check();
+ }
+ // The intro is a native overlay only; it never grants access through the update gate.
+ private void showOpening(){
+  try(InputStream in=getAssets().open("abertura-canarinho.gif")){
+   final Movie movie=Movie.decodeStream(in);
+   if(movie==null||movie.width()<=0||movie.height()<=0)return;
+   opening=new View(this){
+    private long firstFrame=-1L;
+    @Override protected void onDraw(Canvas canvas){
+     super.onDraw(canvas);
+     if(firstFrame<0)firstFrame=SystemClock.uptimeMillis();
+     long elapsed=SystemClock.uptimeMillis()-firstFrame;
+     canvas.drawColor(Color.rgb(4,16,13));
+     float scale=Math.min((float)getWidth()/movie.width(),(float)getHeight()/movie.height());
+     if(scale<=0)return;
+     int duration=movie.duration();
+     movie.setTime((int)Math.min(elapsed,Math.max(0,duration-1)));
+     canvas.save();
+     canvas.translate((getWidth()-movie.width()*scale)/2f,(getHeight()-movie.height()*scale)/2f);
+     canvas.scale(scale,scale);
+     movie.draw(canvas,0,0);
+     canvas.restore();
+     if(elapsed<OPENING_MS)postInvalidateOnAnimation();
+    }
+   };
+   opening.setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+   opening.setClickable(true);
+   opening.setContentDescription("Abertura Canarinho Foot Manager");
+   root.addView(opening,new FrameLayout.LayoutParams(-1,-1));
+   updateHandler.postDelayed(endOpening,OPENING_MS);
+  }catch(java.io.IOException|RuntimeException e){
+   Log.w("CanarinhoOpening","Abertura indisponivel; seguindo com inicializacao normal",e);
+   endOpening.run();
+  }
  }
  private void startGame(){
   if(getSharedPreferences("canarinho-update",MODE_PRIVATE).getBoolean("origin_migrated",false)){stage=5;web.loadUrl(GAME);}
@@ -101,7 +148,7 @@ public class MainActivity extends Activity {
  }
  @Override protected void onResume(){super.onResume();if(updater!=null)updater.check();updateHandler.removeCallbacks(periodicCheck);updateHandler.postDelayed(periodicCheck,15*60*1000L);}
  @Override protected void onPause(){updateHandler.removeCallbacks(periodicCheck);super.onPause();}
- @Override protected void onDestroy(){updateHandler.removeCallbacks(periodicCheck);super.onDestroy();}
+ @Override protected void onDestroy(){updateHandler.removeCallbacks(periodicCheck);updateHandler.removeCallbacks(endOpening);endOpening.run();super.onDestroy();}
  public class BackupBridge {
   @JavascriptInterface public void shareInvite(String name,String code){
    if(code==null||!code.matches("[A-F0-9]{12}"))return;
