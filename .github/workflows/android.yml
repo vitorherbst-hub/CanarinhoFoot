@@ -83,19 +83,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-7.8-online-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-7.9-online-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-7.8-online-beta-teste-APK
-          path: Canarinho-7.8-online-beta-teste.apk
+          name: Canarinho-7.9-online-beta-teste-APK
+          path: Canarinho-7.9-online-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 7.8 - progressao equilibrada e aposentadoria v62')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 7.9 - calendario sumulas cartoes v63')) }}
     needs: build
     permissions:
       contents: write
@@ -186,7 +186,7 @@ jobs:
             openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
             python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 7.8: XP por partidas e treinos, progressao equilibrada, aposentadoria e ciclo das lendas."
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk 36 --notes "Canarinho 7.9: calendario por rodada, sumulas, cartoes e suspensoes em ambos os modos."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
@@ -199,7 +199,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 7.8 Online Beta" --notes "Evolucao por minutos em campo e treino, custo progressivo de XP, aposentadoria opcional aos 32, ciclo de 3–4 temporadas das lendas, galeria e reposicao da base. Preserva a economia v60 e o multiplayer." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 7.9 Online Beta" --notes "Calendario por rodadas, sumulas de todos os clubes, cartoes e suspensoes. Servidor atualizado para calendario e disciplina. Historico anterior limitado. Paridade de idade, XP, economia e aposentadoria online ainda pendente." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"

@@ -8,6 +8,6 @@ android {
   minSdk 23
   targetSdk 35
   versionCode 63
-  versionName '7.9-homologacao'
+  versionName '7.9-online-beta'
  }
 }
