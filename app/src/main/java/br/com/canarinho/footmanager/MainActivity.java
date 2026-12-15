@@ -20,7 +20,17 @@ public class MainActivity extends Activity {
  private byte[] gameHtml;
  private JSONObject legacySave;
  private int stage=0;
- private boolean checked=false;
+ private boolean gateOpen=false, started=false;
+ private final android.os.Handler updateHandler=new android.os.Handler(android.os.Looper.getMainLooper());
+ private final Runnable periodicCheck=new Runnable(){public void run(){if(updater!=null)updater.check();updateHandler.postDelayed(this,15*60*1000L);}};
+ void setUpdateGate(boolean open){
+  if(isFinishing()||isDestroyed())return;
+  gateOpen=open;
+  if(!open){web.setVisibility(View.INVISIBLE);web.onPause();return;}
+  web.onResume();
+  if(!started){started=true;startGame();}
+  else if(stage==5||stage==-1)web.setVisibility(View.VISIBLE);
+ }
  private static final String OLD="file:///android_asset/index.html", BOOT="https://canarinho.invalid/boot", GAME="https://canarinho.invalid/index.html";
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
@@ -66,8 +76,7 @@ public class MainActivity extends Activity {
      });return;
     }
     if(!(stage==5&&GAME.equals(url))&&!(stage==-1&&OLD.equals(url)))return;
-    v.setVisibility(View.VISIBLE);
-    if(!checked){checked=true;updater.check();}
+    v.setVisibility(gateOpen?View.VISIBLE:View.INVISIBLE);
     v.evaluateJavascript("if(typeof exportBackup==='function'){exportBackup=function(){CanarinhoAndroid.saveBackup(JSON.stringify(s),'Canarinho_'+s.year+'_carreira.json')}}",null);
    }
   });
@@ -78,14 +87,21 @@ public class MainActivity extends Activity {
     startActivityForResult(i,10);return true;
    }
   });
+  web.setVisibility(View.INVISIBLE);
+  updater.check();
+ }
+ private void startGame(){
   if(getSharedPreferences("canarinho-update",MODE_PRIVATE).getBoolean("origin_migrated",false)){stage=5;web.loadUrl(GAME);}
   else {stage=1;web.setVisibility(View.INVISIBLE);web.loadUrl(OLD);}
  }
  private void fallback(){
   Log.w("CanarinhoUpdate","Migracao indisponivel; origem antiga mantida");
-  stage=-1;web.loadUrl(OLD);web.setVisibility(View.VISIBLE);
+  stage=-1;web.loadUrl(OLD);web.setVisibility(gateOpen?View.VISIBLE:View.INVISIBLE);
   Toast.makeText(this,"Carreira mantida na versao integrada.",Toast.LENGTH_LONG).show();
  }
+ @Override protected void onResume(){super.onResume();if(updater!=null)updater.check();updateHandler.removeCallbacks(periodicCheck);updateHandler.postDelayed(periodicCheck,15*60*1000L);}
+ @Override protected void onPause(){updateHandler.removeCallbacks(periodicCheck);super.onPause();}
+ @Override protected void onDestroy(){updateHandler.removeCallbacks(periodicCheck);super.onDestroy();}
  public class BackupBridge {
   @JavascriptInterface public void shareInvite(String name,String code){
    if(code==null||!code.matches("[A-F0-9]{12}"))return;

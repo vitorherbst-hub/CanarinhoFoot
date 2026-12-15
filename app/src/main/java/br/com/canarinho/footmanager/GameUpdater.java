@@ -36,6 +36,20 @@ final class GameUpdater {
  private boolean downloading;
  private AlertDialog updateDialog;
  private boolean installPending;
+ private int requiredVersion;
+ private void block(){((MainActivity)activity).setUpdateGate(false);}
+ private void allow(){((MainActivity)activity).setUpdateGate(true);}
+ private void exitGame(){activity.finishAndRemoveTask();}
+ private void retryOrExit(String message, Runnable retry){
+  if(!alive())return;
+  block();
+  updateDialog=new AlertDialog.Builder(activity).setTitle("Atualização obrigatória")
+   .setMessage(message).setCancelable(false)
+   .setPositiveButton("Tentar novamente",(d,w)->retry.run())
+   .setNegativeButton("Sair do jogo",(d,w)->exitGame()).create();
+  updateDialog.setOnDismissListener(d->{if(updateDialog==d)updateDialog=null;});
+  updateDialog.show();
+ }
  static final int INSTALL_PERMISSION_REQUEST=42, INSTALL_REQUEST=43;
  static final int MAX_APK=32*1024*1024;
 
@@ -120,7 +134,7 @@ final class GameUpdater {
  private void status(String message){activity.runOnUiThread(()->{if(alive())Toast.makeText(activity,message,Toast.LENGTH_LONG).show();});}
  void check(boolean manual){
   if(!alive())return;
-  if(key==null||endpoint==null){if(manual)status("Canal de atualizações não configurado.");return;}
+  if(key==null||endpoint==null){if(BuildConfig.DEBUG){allow();return;} if(updateDialog==null)retryOrExit("Canal de atualizações indisponível. Não é possível validar a versão.",()->check(true));return;}
   if(checking||downloading||installPending||(updateDialog!=null&&updateDialog.isShowing())){if(manual)status("Já existe uma atualização em andamento.");return;}
   checking=true;
   if(manual)status("Verificando atualizações…");
@@ -132,17 +146,19 @@ final class GameUpdater {
     if(minimum<1||latest<minimum)throw new SecurityException("Versões inválidas");
     if(latest>APK_CODE){
      URL apk=https(m.getString("apk_url"));String hash=m.optString("apk_sha256","");
-     activity.runOnUiThread(()->notifyApk(apk,m.optString("notes",""),minimum>APK_CODE,latest,hash));
+     activity.runOnUiThread(()->{requiredVersion=Math.max(requiredVersion,latest);block();notifyApk(apk,m.optString("notes",""),true,latest,hash);});
      return;
     }
+    if(requiredVersion>APK_CODE)throw new SecurityException("Manifesto anterior à atualização obrigatória");
     int revision=m.optInt("content_revision",0);
     if(revision>activeRevision&&m.getInt("content_min_apk")<=APK_CODE){
      byte[] html=download(https(m.getString("content_url")),MAX_HTML);validateContent(m,html);stage(envelope,html);
      status("Atualização pronta. Será aplicada na próxima abertura.");
     }else if(manual)status("Você já está na versão mais recente.");
+    activity.runOnUiThread(()->{if(alive())allow();});
    }catch(Exception e){
-    Log.i("CanarinhoUpdate","Falha ao consultar atualização; jogo local mantido",e);
-    if(manual)status("Não foi possível verificar a atualização. Verifique sua conexão e tente novamente.");
+    Log.i("CanarinhoUpdate","Falha ao consultar atualização",e);
+    activity.runOnUiThread(()->{if(alive())retryOrExit("Não foi possível validar a versão. Verifique a conexão para continuar.",()->check(true));});
    }finally{activity.runOnUiThread(()->checking=false);}
   },"CanarinhoUpdate").start();
  }
@@ -150,19 +166,18 @@ final class GameUpdater {
  private void notifyApk(URL url,String notes,boolean required,int latest,String hash){
   if(!alive()||downloading||installPending)return;
   AlertDialog.Builder b=new AlertDialog.Builder(activity)
-   .setTitle(required?"Atualização necessária":"Nova versão do Canarinho")
-   .setMessage("Baixe a atualização aqui no jogo. O Android pedirá a confirmação da instalação. Recomendamos exportar sua carreira antes.\n\n"+notes)
+   .setTitle("Atualização obrigatória")
+   .setMessage("Uma nova versão está disponível. Atualize para continuar jogando. Suas carreiras serão mantidas. O Android pedirá a confirmação da instalação.\n\n"+notes)
    .setPositiveButton("Atualizar agora",(d,w)->downloadApk(url,latest,hash));
-  if(required)b.setCancelable(false).setNegativeButton("Sair",(d,w)->activity.finish());
-  else b.setNegativeButton("Depois",null);
+  b.setCancelable(false).setNegativeButton("Sair do jogo",(d,w)->exitGame());
   updateDialog=b.create();
-  updateDialog.setOnDismissListener(d->updateDialog=null);
+  updateDialog.setOnDismissListener(d->{if(updateDialog==d)updateDialog=null;});
   updateDialog.show();
  }
  private void downloadApk(URL url,int latest,String hash){
   if(!alive()||downloading)return;
   if(!hash.matches("[0-9a-fA-F]{64}")){
-   Toast.makeText(activity,"Atualização sem verificação de integridade. Tente novamente mais tarde.",Toast.LENGTH_LONG).show();
+   retryOrExit("Atualização sem verificação de integridade. Tente novamente mais tarde.",()->check(true));
    return;
   }
   downloading=true;
@@ -195,9 +210,7 @@ final class GameUpdater {
     Log.w("CanarinhoUpdate","Falha no download ou verificação do APK",e);
     activity.runOnUiThread(()->{
      downloading=false;if(!alive())return;progress.dismiss();
-     new AlertDialog.Builder(activity).setTitle("Não foi possível atualizar")
-      .setMessage("Seu jogo e sua carreira continuam intactos. Verifique a conexão e tente novamente.")
-      .setPositiveButton("Tentar novamente",(dd,ww)->downloadApk(url,latest,hash)).setNegativeButton("Depois",null).show();
+     retryOrExit("Não foi possível atualizar. Sua carreira continua intacta. Verifique a conexão.",()->downloadApk(url,latest,hash));
     });
    }
   },"CanarinhoApkDownload").start();
@@ -220,12 +233,12 @@ final class GameUpdater {
   if(!alive()||!installPending)return;
   try{
    if(Build.VERSION.SDK_INT>=26&&!activity.getPackageManager().canRequestPackageInstalls()){
-    new AlertDialog.Builder(activity).setTitle("Permitir atualização")
+    new AlertDialog.Builder(activity).setTitle("Permitir atualização").setCancelable(false)
      .setMessage("Na próxima tela, permita que o Canarinho instale atualizações. Você pode desativar essa autorização depois.")
      .setPositiveButton("Permitir",(d,w)->{
       try{activity.startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+activity.getPackageName())),INSTALL_PERMISSION_REQUEST);}
-      catch(Exception e){installPending=false;Toast.makeText(activity,"Não foi possível abrir a autorização.",Toast.LENGTH_LONG).show();}
-     }).setNegativeButton("Depois",(d,w)->installPending=false).setOnCancelListener(d->installPending=false).show();
+      catch(Exception e){installPending=false;retryOrExit("Não foi possível abrir a autorização.",()->{installPending=true;requestInstall();});}
+     }).setNegativeButton("Sair do jogo",(d,w)->{installPending=false;exitGame();}).show();
     return;
    }
    File apk=new File(activity.getCacheDir(),"canarinho-update.apk");
@@ -236,15 +249,15 @@ final class GameUpdater {
    intent.setClipData(ClipData.newRawUri("Canarinho",uri));
    intent.putExtra(Intent.EXTRA_RETURN_RESULT,true);
    activity.startActivityForResult(intent,INSTALL_REQUEST);
-  }catch(Exception e){installPending=false;Log.w("CanarinhoUpdate","Instalador indisponível",e);Toast.makeText(activity,"Não foi possível abrir o instalador do Android.",Toast.LENGTH_LONG).show();}
+  }catch(Exception e){installPending=false;Log.w("CanarinhoUpdate","Instalador indisponível",e);retryOrExit("Não foi possível abrir o instalador do Android.",()->{installPending=true;requestInstall();});}
  }
  void onActivityResult(int request,int result){
   if(request==INSTALL_PERMISSION_REQUEST){
    if(installPending&&Build.VERSION.SDK_INT>=26&&activity.getPackageManager().canRequestPackageInstalls())requestInstall();
-   else {installPending=false;Toast.makeText(activity,"Atualização adiada.",Toast.LENGTH_SHORT).show();}
+   else {installPending=false;exitGame();}
   }else if(request==INSTALL_REQUEST){
    installPending=false;
-   if(result!=Activity.RESULT_OK)Toast.makeText(activity,"Instalação não concluída. Você pode tentar novamente ao reabrir o jogo.",Toast.LENGTH_LONG).show();
+   exitGame();
   }
  }
 }
