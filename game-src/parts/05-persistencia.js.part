@@ -1,0 +1,154 @@
+/* BEGIN CAREER_AUTOSAVE_52 */
+const CAREER_IDS52=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function validCareerId52(id){return typeof id==='string'&&CAREER_IDS52.test(id)}
+function uuid52(){if(crypto.randomUUID)return crypto.randomUUID();let a=crypto.getRandomValues(new Uint8Array(16));a[6]=a[6]&15|64;a[8]=a[8]&63|128;let h=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+function parse52(raw){try{let x=JSON.parse(raw);return x&&Number.isInteger(x.club)&&x.club>=0&&x.club<clubs.length&&Array.isArray(x.players)&&Array.isArray(x.teams)&&Number.isInteger(x.round)?x:null}catch(e){return null}}
+function bridge52(){return window.CanarinhoCloud}
+function owner52(){let a=window.account51;return a?.signedIn&&validCareerId52(a.userId)?a.userId:''}
+function archiveWrite52(x){try{if(bridge52()?.archiveCareer)return !!bridge52().archiveCareer(x._career52,JSON.stringify(x));return store52('cfm61_browser_'+x._career52,x)}catch(e){return false}}
+function readArchive52(id){try{return bridge52()?.readCareer?parse52(bridge52().readCareer(id)):stored52('cfm61_browser_'+id)}catch(e){return null}}
+function ids52(){try{if(bridge52()?.archiveIds)return JSON.parse(bridge52().archiveIds()).filter(validCareerId52);return Object.keys(localStorage).filter(k=>k.startsWith('cfm61_browser_')).map(k=>k.slice(14)).filter(validCareerId52)}catch(e){return []}}
+function stored52(key){try{return parse52(localStorage.getItem(key))}catch(e){return null}}
+function storeRaw69(key,raw){try{localStorage.setItem(key,raw);return localStorage.getItem(key)===raw}catch(e){return false}}
+function store52(key,x){try{return storeRaw69(key,JSON.stringify(x))}catch(e){return false}}
+function archiveRaw69(x,raw){try{if(bridge52()?.archiveCareer)return !!bridge52().archiveCareer(x._career52,raw);return storeRaw69('cfm61_browser_'+x._career52,raw)}catch(e){return false}}
+function normalize52(x){
+ if(!validCareerId52(x._career52))x._career52=uuid52();
+ if(!validCareerId52(x._checkpoint52)){x._checkpoint52=uuid52();x._saved52=Date.now()}
+ if(!x._owner52&&owner52())x._owner52=owner52();
+ return x;
+}
+function meta52(id,owner){try{return JSON.parse(localStorage.getItem('cfm52_sync_'+owner+'_'+id)||'{}')}catch(e){return {}}}
+function writeMeta52(id,owner,m){try{localStorage.setItem('cfm52_sync_'+owner+'_'+id,JSON.stringify(m))}catch(e){}}
+let syncTimer52=null,syncBusy52=false,syncNote52='',lastLocalError52=false;
+function syncLabel52(t){
+ syncNote52=t;
+ for(let id of ['sync-status52','careers-status52']){let el=document.getElementById(id);if(el)el.textContent=t}
+}
+function queueSync52(){if(!owner52()||syncTimer52!==null)return;syncTimer52=setTimeout(()=>{syncTimer52=null;syncAll52()},2500)}
+window.queueSync52=queueSync52;
+function archiveExisting52(key){
+ let x=stored52(key);if(!x&&key==='cfm13')x=stored52('cfm12');if(!x)return true;
+ normalize52(x);
+ let archived=readArchive52(x._career52);
+ if(archived&&Number(archived._saved52||0)>Number(x._saved52||0))x=archived;
+ let local=store52(key,x),native=archiveWrite52(x);
+ if(s&&s._career52===x._career52&&x._owner52&&!s._owner52)s._owner52=x._owner52;
+ queueSync52();return bridge52()&&typeof bridge52().archiveCareer==='function'?native:local;
+}
+function preserveActive52(){if(s){if(!save())return false;return archiveExisting52('cfm13')}return archiveExisting52('cfm13')}
+let finishDepth69=0,finishSaveRequested69=false;
+function persistCareer69(){
+ if(!s)return false;
+ let previous=validCareerId52(s._career52)?readArchive52(s._career52):null;previous=previous||stored52('cfm13');normalize52(s);
+ let raw=JSON.stringify(s);
+ if(!previous||JSON.stringify(previous)!==raw){
+  s._checkpoint52=uuid52();s._saved52=Date.now();raw=JSON.stringify(s);
+ }
+ let local=storeRaw69('cfm13',raw),native=archiveRaw69(s,raw);
+ if(!local&&!native){lastLocalError52=true;syncLabel52('Falha ao salvar no aparelho. Exporte a carreira antes de sair.');return false}
+ if(!native&&bridge52()&&typeof bridge52().archiveCareer==='function'){lastLocalError52=true;syncLabel52('Salvo no aparelho; arquivo de carreiras indisponível. Exporte uma cópia.')}
+ else{lastLocalError52=false;syncLabel52(owner52()?'Salvo no aparelho • sincronização pendente':'Salvo no aparelho')}
+ queueSync52();return bridge52()&&typeof bridge52().archiveCareer==='function'?native:local;
+}
+save=function(){if(finishDepth69){finishSaveRequested69=true;return true}return persistCareer69()};
+function claimArchive52(x,owner){
+ if(x._owner52&&x._owner52!==owner)return null;
+ if(!x._owner52){
+  x._owner52=owner;
+  if(!archiveWrite52(x))return null;
+  for(let key of ['cfm13','cfm13_previous_career']){let z=stored52(key);if(z?._career52===x._career52&&z._checkpoint52===x._checkpoint52)store52(key,x)}
+  if(s?._career52===x._career52&&!s._owner52)s._owner52=owner;
+ }
+ return x;
+}
+async function syncAll52(){
+ const owner=owner52();if(!owner||syncBusy52||!window.cloudRequest52)return;
+ syncBusy52=true;
+ try{
+  let pending=0,conflicts=0,failed=false,other=0;
+  for(const id of ids52()){
+   if(owner52()!==owner)break;
+   let x=readArchive52(id);if(!x)continue;
+   if(x._owner52&&x._owner52!==owner){other++;continue}
+   x=claimArchive52(x,owner);if(!x){failed=true;continue}
+   let m=meta52(id,owner);if(m.ack===x._checkpoint52)continue;
+   if(m.conflict){conflicts++;continue}
+   if(pending>=5){failed=true;break}
+   pending++;
+   let r=await window.cloudRequest52('slot_put',{owner,id,career:x,revision:Number.isInteger(m.rev)?m.rev:0});
+   if(r.ok&&r.checkpoint===x._checkpoint52){writeMeta52(id,owner,{ack:r.checkpoint,rev:r.revision});if(readArchive52(id)?._checkpoint52!==r.checkpoint)failed=true;}
+   else if(r.conflict){writeMeta52(id,owner,{...m,conflict:true});conflicts++}
+   else{failed=true;break}
+  }
+  if(owner52()===owner&&!lastLocalError52)syncLabel52(conflicts?'Conflito na nuvem • cópias locais preservadas':failed?'Salvo no aparelho • nuvem pendente':other?'Carreiras desta conta sincronizadas; outras contas preservadas':'Sincronizado com a nuvem');
+ }catch(e){if(!lastLocalError52)syncLabel52('Salvo no aparelho • nuvem pendente')}
+ finally{syncBusy52=false}
+}
+window.syncNow52=async function(){if(!owner52()){syncLabel52('Entre na conta para sincronizar.');return}archiveExisting52('cfm13');archiveExisting52('cfm13_previous_career');await syncAll52();if(document.getElementById('careers52')?.open)await drawCareers52()};
+function careerLabel52(x){return (clubs[Number(x.club)]||'Clube')+' • '+(x.year??x.season??'?')+' • Rodada '+(x.round??0)+' • Evento '+(x.cursor??0)}
+function appendCareer52(root,label,sub,action){
+ let sec=document.createElement('section'),title=document.createElement('strong'),detail=document.createElement('small'),btn=document.createElement('button');title.textContent=label;detail.textContent=sub;btn.textContent='Abrir';btn.onclick=action;sec.append(title,detail,btn);root.append(sec);
+}
+function openLocalCareer52(x){
+ if(m||wm||fastRunning||!x)return;
+ if(!preserveActive52()){alert('Não foi possível preservar a carreira atual.');return}
+ if(s?._career52!==x._career52&&!confirm('Abrir '+careerLabel52(x)+'? Seu progresso atual será mantido.'))return;
+ try{restore(JSON.parse(JSON.stringify(x)));save();document.getElementById('careers52')?.close();document.getElementById('cloud-panel50')?.close()}
+ catch(e){alert('Não foi possível abrir esta carreira. Os arquivos locais foram preservados.')}
+}
+async function drawCareers52(){
+ let root=document.getElementById('careers-list52');if(!root)return;root.textContent='';
+ let ids=ids52(),owner=owner52(),locals=new Map();
+ for(let id of ids){let x=readArchive52(id);if(x)locals.set(id,x)}
+ for(let x of Array.from(locals.values()).sort((a,b)=>(b._saved52||0)-(a._saved52||0))){
+  let m=owner?meta52(x._career52,owner):{},st=x._owner52&&x._owner52!==owner&&owner?'Outra conta':m.conflict?'Conflito: local preservado':m.ack===x._checkpoint52?'Sincronizada':'No aparelho';
+  appendCareer52(root,careerLabel52(x),st+' • '+new Date(x._saved52||0).toLocaleString('pt-BR'),()=>openLocalCareer52(readArchive52(x._career52)||x));
+ }
+ if(!owner||!window.cloudRequest52){if(!locals.size)root.textContent='Nenhuma carreira arquivada neste aparelho.';return}
+ const r=await window.cloudRequest52('slot_list',{owner});if(owner52()!==owner||!document.getElementById('careers52')?.open)return;
+ if(!r.ok){syncLabel52('Não foi possível consultar a nuvem. Carreiras locais disponíveis.');return}
+ for(const row of r.slots||[]){
+  let x=locals.get(row.career_id);if(x?._checkpoint52===row.checkpoint)continue;
+  appendCareer52(root,careerLabel52(row),'Nuvem • '+new Date(row.updated_at).toLocaleString('pt-BR'),()=>openRemoteCareer52(row.career_id,owner));
+ }
+ if(!root.childElementCount)root.textContent='Nenhuma carreira salva.';
+}
+async function openRemoteCareer52(id,owner){
+ if(owner52()!==owner||m||wm||fastRunning)return;
+ const r=await window.cloudRequest52('slot_get',{owner,id});if(owner52()!==owner||!r.ok||!r.save){alert(r.message||'Backup indisponível.');return}
+ let x=parse52(JSON.stringify(r.save.career));if(!x||x._career52!==id||x._owner52!==owner){alert('Backup inválido.');return}
+ if(!preserveActive52()){alert('Não foi possível preservar o progresso atual.');return}
+ let local=readArchive52(id),meta=meta52(id,owner);
+ if(local&&local._checkpoint52!==x._checkpoint52&&(meta.ack!==local._checkpoint52||Number(meta.rev||0)>r.save.revision)){
+  if(!confirm('Existe progresso local diferente. Abrir a versão da nuvem como uma NOVA cópia, sem sobrescrever a local?'))return;
+  x._career52=uuid52();x._checkpoint52=uuid52();x._saved52=Date.now();
+ }else{
+  if(!confirm('Abrir a carreira da nuvem? A carreira atual ficará preservada.'))return;
+  writeMeta52(id,owner,{ack:r.save.checkpoint,rev:r.save.revision});
+ }
+ if(!archiveWrite52(x)){alert('Não foi possível guardar a carreira no aparelho.');return}
+ openLocalCareer52(x);
+}
+window.openCareers52=function(){
+ if(m||wm||fastRunning){alert('Finalize a partida antes de trocar de carreira.');return}
+ if(!preserveActive52()){alert('Não foi possível preservar o progresso atual.');return}
+ archiveExisting52('cfm13_previous_career');
+ let dialog=document.getElementById('careers52');if(!dialog.open)dialog.showModal();syncLabel52(syncNote52||'Carreiras salvas neste aparelho');drawCareers52();queueSync52();
+};
+const finish52Base=finish;finish=function(){finish52Base();save()};
+const worldFinish52Base=worldFinish;worldFinish=function(){worldFinish52Base();save()};
+const restore52Base=restore;restore=function(data){restore52Base(data);save()};
+const load52Base=load;load=function(){
+ let x=stored52('cfm13')||stored52('cfm12');
+ if(x&&validCareerId52(x._career52)){let a=readArchive52(x._career52);if(a&&Number(a._saved52||0)>Number(x._saved52||0)){restore(a);return}}
+ load52Base();
+};
+function initAutosave52(){
+ archiveExisting52('cfm13');archiveExisting52('cfm13_previous_career');
+ setInterval(()=>{if(s&&!m&&!wm&&!fastRunning){let old=stored52('cfm13');if(!old||JSON.stringify(old)!==JSON.stringify(s))save()}queueSync52()},30000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&s&&(!m||m.done)&&(!wm||wm.done)&&!fastRunning)save();queueSync52()});
+}
+/* END CAREER_AUTOSAVE_52 */
+
+

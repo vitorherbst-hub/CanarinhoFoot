@@ -67,6 +67,7 @@ jobs:
           assert 'Conta e configurações' in html
           assert 'window.initAccount51()' in html
           PY
+          python3 scripts/build_game.py --check
           node --check /tmp/canarinho-check.js
           node scripts/test_career_autosave.js
           node scripts/test_multiplayer_ui.js
@@ -99,7 +100,8 @@ jobs:
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
-      github.event_name == 'workflow_dispatch' && inputs.publish }}
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.5 - v69 Rev07 estrutura e publicar v69')) }}
     needs: build
     permissions:
       contents: write

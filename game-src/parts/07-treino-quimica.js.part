@@ -1,0 +1,220 @@
+/* CANARINHO 6.0 LAB — Centro de treinamento individual. */
+const CAMP61=Object.freeze({
+ technical:{name:'Técnica individual',matches:2,cost:120,skill:1,morale:0,desc:'Fundamentos, domínio e precisão.'},
+ tactical:{name:'Inteligência tática',matches:3,cost:180,skill:1,morale:8,desc:'Leitura de jogo e confiança.'},
+ intensive:{name:'Desenvolvimento intensivo',matches:4,cost:240,skill:2,morale:0,desc:'Evolução técnica de longo prazo.'}
+});
+const CAMP_SLOTS61=3;
+let trainingFilter61='all',trainingPlan61='technical',trainingSelected61=new Set();
+function inCamp61(p){return !!p&&Number.isInteger(p._camp61?.left)&&p._camp61.left>0&&Object.hasOwn(CAMP61,p._camp61.kind)}
+function available61(p){return !!p&&!p.inj&&!inCamp61(p)}
+function campPlayers61(){return s.players.filter(inCamp61)}
+function skillLimit61(p){return Math.max(Number(p.skill)||0,Math.min(99,Number(p.potential)||Number(p.skill)||0))}
+function expectedGain61(p,kind){return expectedGain86(p,kind)}
+function canCamp61(p,kind){return available61(p)&&!!CAMP61[kind]&&(skillLimit61(p)>p.skill&&trainXP85(p,kind)>0||CAMP61[kind].morale>0&&Number(p.morale??70)<100)}
+function beginCamp61(ids,kind){
+ if(!s||m||wm||fastRunning||s.fired||!nextEvent())return {ok:false,message:'O treino só pode ser iniciado entre partidas do clube.'};
+ const plan=CAMP61[kind],unique=[...new Set(ids)];
+ if(!plan||!unique.length)return {ok:false,message:'Selecione o atleta e o programa.'};
+ let players=unique.map(id=>s.players.find(p=>p.uid===id));
+ if(players.some(p=>!canCamp61(p,kind)))return {ok:false,message:'Algum atleta não está disponível ou já atingiu o limite de evolução.'};
+ if(campPlayers61().length+players.length>CAMP_SLOTS61)return {ok:false,message:'O CT possui apenas três vagas de treinamento individual.'};
+ let remaining=s.players.filter(p=>available61(p)&&!unique.includes(p.uid));
+ if(remaining.length<14||!remaining.some(p=>p.pos==='GOL'))return {ok:false,message:'Mantenha pelo menos 14 atletas disponíveis, incluindo um goleiro.'};
+ let cost=plan.cost*players.length;
+ if(s.cash<cost)return {ok:false,message:'Caixa insuficiente para o programa escolhido.'};
+ let snapshot=JSON.stringify(s);
+ cash64('Treinamento',-cost,'Sessão de treinamento');
+ for(const p of players){p._camp61={kind,left:plan.matches,total:plan.matches,startYear:s.year,startCursor:s.cursor};news('Treinamento individual',p.name+' ficará fora por '+plan.matches+' partidas do clube.','Elenco')}
+ // Do not leave a previously chosen unavailable athlete in the starting lineup or on the bench.
+ delete s.lineup23;auto();
+ if(!save()){s=JSON.parse(snapshot);save();return {ok:false,message:'Não foi possível salvar o treino. Nenhum treino foi confirmado.'}}
+ return {ok:true};
+}
+function completeCampMatch61(){
+ // Called only from the club's completed-match path, after the calendar cursor advances.
+ const key=s.year+'/'+s.club+'/'+s.cursor;
+ if(s._lastCampMatch61===key)return;
+ s._lastCampMatch61=key;
+ for(const p of s.players){
+  if(!inCamp61(p))continue;
+  let camp=p._camp61;camp.left--;
+  if(camp.left>0)continue;
+  const plan=CAMP61[camp.kind],before=p.skill;
+  const earnedXP85=trainXP85(p,camp.kind);grantXP85(p,earnedXP85,s.year,'train');
+  p.morale=clamp(Number(p.morale??70)+plan.morale,0,100);
+  delete p._camp61;
+  p._lastCamp61={kind:camp.kind,year:s.year,skill:p.skill-before,xp:earnedXP85};
+  news('Atleta voltou do treino',p.name+' concluiu '+plan.name+' e está de volta com '+earnedXP85+' XP'+(p.skill>before?' e +'+(p.skill-before)+' de habilidade':'')+'.','Elenco');
+ }
+}
+function cancelCamp61(j){
+ if(!s||m||wm||fastRunning)return;
+ const p=s.players[j];if(!inCamp61(p)||!confirm('Interromper o treino de '+p.name+'? Sem bônus e sem reembolso.'))return;
+ const previous=p._camp61;delete p._camp61;delete s.lineup23;auto();
+ if(!save()){p._camp61=previous;delete s.lineup23;auto();save();alert('Não foi possível salvar a alteração.');return}
+ render();
+}
+function filterTraining61(f){if(!['all','available','training','youth'].includes(f))return;trainingFilter61=f;render()}
+function chooseTraining61(k){if(!Object.hasOwn(CAMP61,k))return;trainingPlan61=k;for(const id of [...trainingSelected61])if(!s.players.some(p=>p.uid===id&&canCamp61(p,k)))trainingSelected61.delete(id);render()}
+function selectTraining61(j,on){let y=window.scrollY;let p=s.players[j];if(!canCamp61(p,trainingPlan61))return;if(on){if(trainingSelected61.size>=Math.max(0,CAMP_SLOTS61-campPlayers61().length)){alert('Não há mais vagas para treino.');render();return}trainingSelected61.add(p.uid)}else trainingSelected61.delete(p.uid);render();window.scrollTo(0,y)}
+function submitCamp61(){
+ let plan=CAMP61[trainingPlan61],ids=[...trainingSelected61],cost=plan.cost*ids.length;
+ if(!ids.length)return;
+ if(!confirm('Enviar '+ids.length+' atleta(s) para '+plan.name+'? Ficarão fora por '+plan.matches+' jogos. Investimento: '+money(cost)+'.'))return;
+ let r=beginCamp61(ids,trainingPlan61);if(!r.ok){alert(r.message);return}
+ trainingSelected61.clear();render();window.scrollTo(0,0)
+}
+function resetCampSelection61(){trainingSelected61.clear();trainingFilter61='all';trainingPlan61='technical'}
+const oldNewCareer61=newCareer60;newCareer60=function(){resetCampSelection61();oldNewCareer61()};
+const oldOpenLocal61=openLocalCareer52;openLocalCareer52=function(x){resetCampSelection61();oldOpenLocal61(x)};
+const oldRestore61=restore;restore=function(x){resetCampSelection61();oldRestore61(x)};
+function bar61(v,label){let n=Math.max(0,Math.min(100,Math.round(Number(v)||0)));return `<div class="lab-meter61"><span>${esc(label)}</span><strong>${n}</strong><i><b style="width:${n}%"></b></i></div>`}
+function training61HTML(){
+ let active=campPlayers61(),available=s.players.filter(available61),slots=CAMP_SLOTS61-active.length;
+ for(let id of [...trainingSelected61])if(!s.players.some(p=>p.uid===id&&canCamp61(p,trainingPlan61)))trainingSelected61.delete(id);
+ let list=s.players.map((p,j)=>({p,j})).filter(({p})=>trainingFilter61==='all'||trainingFilter61==='available'&&available61(p)||trainingFilter61==='training'&&inCamp61(p)||trainingFilter61==='youth'&&(p.youth||p.age<=23));
+ list.sort((a,b)=>Number(inCamp61(b.p))-Number(inCamp61(a.p))||['GOL','DEF','MEI','ATA'].indexOf(a.p.pos)-['GOL','DEF','MEI','ATA'].indexOf(b.p.pos)||b.p.skill-a.p.skill);
+ let plan=CAMP61[trainingPlan61],selected=[...trainingSelected61],cost=selected.length*plan.cost;
+ return `<div class="lab-title61"><div><span class="lab-kicker61">GESTÃO DO ELENCO</span><h2>Centro de treinamento</h2><p>Invista na evolução. Planeje a ausência.</p></div><button class="lab-light61" onclick="thumbTab('Início')">Voltar</button></div>
+ <div class="lab-stats61"><div><small>Disponíveis</small><strong>${available.length}</strong></div><div><small>Em treinamento</small><strong class="gold61">${active.length}/${CAMP_SLOTS61}</strong></div><div><small>Lesionados</small><strong>${s.players.filter(p=>p.inj).length}</strong></div></div>
+ <div class="lab-training61"><section class="lab-card61"><div class="lab-section61"><h3>Elenco</h3><small>${list.length} atletas</small></div><div class="lab-filters61">${[['all','Todos'],['available','Disponíveis'],['training','Em treino'],['youth','Base / jovens']].map(([id,name])=>`<button class="${trainingFilter61===id?'on61':''}" onclick="filterTraining61('${id}')">${name}</button>`).join('')}</div>
+ <div class="lab-playerlist61">${list.length?list.map(({p,j})=>{let camp=inCamp61(p),sel=trainingSelected61.has(p.uid),eligible=canCamp61(p,trainingPlan61),progress=camp?Math.round((p._camp61.total-p._camp61.left)/p._camp61.total*100):0;return `<article class="lab-player61 ${camp?'camp61':''} ${sel?'selected61':''}"><div class="lab-person61"><span class="lab-pos61 pos-${esc(p.pos)}">${esc(p.pos)}</span><div><strong>${esc(p.name)}</strong><small>${p.age} anos · Potencial ${Math.round(skillLimit61(p))}</small></div>${camp?'<span class="lab-tag61">EM TREINO</span>':p.inj?'<span class="lab-tag61 hurt61">LESÃO</span>':`<label class="lab-choice61"><input type="checkbox" aria-label="Selecionar ${esc(p.name)}" ${sel?'checked':''} ${!eligible?'disabled':''} onchange="selectTraining61(${j},this.checked)"><span>${sel?'Selecionado':'Treinar'}</span></label>`}</div><div class="lab-meters61">${bar61(p.skill,'Habilidade')}${bar61(p.fit,'Físico')}${bar61(p.morale??70,'Moral')}</div>${growthHTML85(p)}${camp?`<div class="lab-progress61"><div><b>${esc(CAMP61[p._camp61.kind].name)}</b><span>Faltam ${p._camp61.left} jogo(s)</span></div><progress max="100" value="${progress}"></progress><button onclick="cancelCamp61(${j})">Interromper</button></div>`:p._lastCamp61?`<small class="lab-done61">Último treino: ${p._lastCamp61.xp!=null?p._lastCamp61.xp+' XP · ':''}+${p._lastCamp61.skill} habilidade</small>`:''}</article>`}).join(''):'<p class="lab-empty61">Nenhum atleta nesta categoria.</p>'}</div></section>
+ <aside class="lab-card61 lab-program61"><div class="lab-section61"><h3>Programas de treino</h3><small>${slots} vaga(s) livres</small></div>${Object.entries(CAMP61).map(([k,p])=>`<button class="lab-plan61 ${k===trainingPlan61?'on61':''}" onclick="chooseTraining61('${k}')"><span><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></span><span class="lab-plan-info61"><strong>${p.matches} jogos</strong><small>${p.skill===2?'Treino duplo':'Treino individual'} · XP por idade${p.morale?' · +'+p.morale+' moral':''}</small><b>${money(p.cost)}</b></span></button>`).join('')}<p class="lab-hint61">Escolha o atleta e toque em um dos programas acima. A seleção permanece ao trocar o programa se o atleta continuar apto. O atleta não joga durante o treino. A evolução é creditada na conclusão, respeitando idade e potencial. Cada nível exige 100–300 XP; jovens ganham mais XP. Jogar também gera XP proporcional aos minutos. Só contam partidas do clube.</p><div class="lab-summary61"><span>Selecionados <b>${selected.length}</b></span><span>Investimento <b>${money(cost)}</b></span><span>Caixa atual <b>${money(s.cash)}</b></span></div><button class="lab-primary61 lab-start61" ${!selected.length||slots<selected.length||cost>s.cash?'disabled':''} onclick="submitCamp61()">INICIAR TREINAMENTO</button><details class="lab-details61"><summary>Preparação coletiva</summary>${trainingHTML30()}</details></aside></div>`;
+}
+function dashTile61(title,tab,metric,sub,icon){return `<button class="lab-tile61" onclick="thumbTab('${tab}')"><div class="lab-tile-head61"><span>${esc(title)}</span>${icon21(icon||tab)}</div><strong>${esc(metric)}</strong><small>${esc(sub)}</small><span class="lab-arrow61">›</span></button>`}
+function dashboard61(){
+ let next=upcoming23(),g=next&&futurePairs65(next).find(x=>x.includes(s.club)),table=rank(),pos=table.findIndex(t=>t.n===clubs[s.club])+1,active=campPlayers61(),avail=s.players.filter(available61),last=s.history[0],st=stadiumData31(s.club),n=next?draft23(next).ids.filter(Boolean).length:0;
+ let rows=table.slice(0,4);if(pos>4)rows.push(table[pos-1]);
+ return `<div class="lab-title61"><div><span class="lab-kicker61">CENTRAL DO CLUBE</span><h2>Visão geral</h2><p>Seu elenco, seus próximos desafios.</p></div><button class="lab-light61" onclick="openCareers52()">Carreiras</button></div>
+ <div class="lab-stats61"><div><small>Caixa</small><strong class="gold61">${money(s.cash)}</strong></div><div><small>Classificação</small><strong>${pos||'–'}º</strong></div><div><small>Diretoria</small><strong>${s.board}%</strong></div></div>
+ <div class="lab-dashboard61"><section class="lab-card61 lab-next61"><div class="lab-section61"><h3>Próximo compromisso</h3><small>${worldDue()?'SELEÇÃO':'TEMPORADA '+s.year}</small></div><h4>${worldDue()?'Copa do Mundo':next?esc(eventLabel(next)):'Fim de temporada'}</h4>${g&&!worldDue()?`<div class="lab-match61"><div>${badgeHTML(g[0])}<b>${esc(clubs[g[0]])}</b></div><span>×</span><div>${badgeHTML(g[1])}<b>${esc(clubs[g[1]])}</b></div></div>`:'<p>Consulte o calendário para avançar.</p>'}<button class="lab-primary61" onclick="thumbAdvance()">${esc(thumbActionLabel().replace('▶',''))} ›</button><button class="lab-light61" onclick="thumbTab('Táticas')">Escalação ${n}/11</button>${last?`<p class="lab-last61">Último jogo · ${esc(clubs[last.a])} ${last.x} × ${last.y} ${esc(clubs[last.b])}</p>`:''}</section>
+ <section class="lab-card61 lab-notice61"><div class="lab-section61"><h3>Caixa de entrada</h3><small>${s.offers.length} oferta(s)</small></div>${(s.news||[]).slice(0,3).map(x=>`<div class="lab-news61"><span>•</span>${esc(x.title)}</div>`).join('')||'<p>Sem notícias recentes.</p>'}<button class="lab-light61" onclick="thumbTab('Gazeta')">Ver notícias</button></section>
+ <div class="lab-tiles61">${dashTile61('Elenco','Elenco',avail.length+' disponíveis',s.players.length+' atletas no clube')}${dashTile61('Táticas','Táticas',n+'/11 titulares',s.formation)}${dashTile61('Treinamento','Treino',active.length+'/'+CAMP_SLOTS61+' em treino',active.length?active.map(p=>p.name.split(' ')[0]+' '+p._camp61.left+'j').join(' · '):'Evoluir atletas')}${dashTile61('Mercado','Mercado',s.offers.length+' propostas','Transferências')}${dashTile61('Estádio','Estádio',st.capacity.toLocaleString('pt-BR')+' lugares',stadium(s.club))}${dashTile61('Treinador','Técnico',s.rep+'/100 prestígio',(s.coachTrophies32||[]).length+' títulos')}</div>
+ <section class="lab-card61 lab-table61"><div class="lab-section61"><h3>Classificação</h3><small>${esc(leagueName())}</small></div><table><thead><tr><th>#</th><th>Clube</th><th>J</th><th>Pts</th></tr></thead><tbody>${rows.filter(Boolean).map(t=>`<tr class="${t.n===clubs[s.club]?'mine':''}"><td>${table.indexOf(t)+1}</td><td>${esc(t.n)}</td><td>${t.j}</td><td>${t.p}</td></tr>`).join('')}</tbody></table><button class="lab-light61" onclick="thumbTab('Tabela')">Tabela completa</button></section>
+ <div class="lab-tiles61 lab-secondary61">${dashTile61('Calendário','Calendário',s.cursor+'/'+s.calendar.length,'Agenda da temporada')}${dashTile61('Finanças','Finanças',money(s.cash),'Patrocínio e caixa')}${dashTile61('Departamento médico','Médico',s.players.filter(p=>p.inj).length+' lesionados','Acompanhar recuperação')}${dashTile61('Troféus','Troféus',(s.coachTrophies32||[]).length+' títulos','Histórico e conquistas')}</div>
+ </div><details class="lab-details61 lab-card61"><summary>Configurações da partida e rodízio</summary>${g&&!s.fired&&!worldDue()?rotationHTML(next)+matchModeHTML():''}</details>`;
+}
+icons21.Treino='<path d="M4 10v4m4-7v10m8-10v10m4-7v4M8 12h8" stroke-linecap="round"/>';
+const renderLab61Base=render;
+render=function(){renderLab61Base();if(!s||m||wm)return;let b=document.getElementById('body');if(!b)return;if(tab==='Início'){app.querySelector('.cash22')?.remove();b.innerHTML=dashboard61()}else if(tab==='Treino'){app.querySelector('.cash22')?.remove();b.innerHTML=training61HTML();let main=app.querySelector('.thumb-career .thumb-main');if(main){let count=trainingSelected61.size;if(count){main.textContent='INICIAR TREINO · '+count+' atleta(s)';main.onclick=submitCamp61;main.disabled=count>CAMP_SLOTS61-campPlayers61().length||count*CAMP61[trainingPlan61].cost>s.cash}else{main.textContent='VOLTAR À TELA ANTERIOR';main.onclick=goBack62}}}else if(tab==='Elenco'||tab==='Táticas'){b.insertAdjacentHTML('afterbegin','<button class="lab-light61 lab-quick61" onclick="thumbTab(\'Treino\')">Centro de treinamento · '+campPlayers61().length+'/3 vagas ocupadas ›</button>')}syncThumbDock()};
+
+/* LAB 6.0 — navigation history: never rewinds career or match state. */
+let navTrail62=[],navLast62=null,navCareer62=null,navBack62=false,navMatch62=false,navAccountFromCenter62=false;
+function route62(){return {tab,viewComp:tab==='Tabela'?viewComp:null,market:tab==='Mercado'?marketPage22:null,slots:tab==='Táticas'?slotsOpen23:null,scroll:window.scrollY||0}}
+function routeKey62(r){return JSON.stringify([r.tab,r.viewComp,r.market,r.slots])}
+function resetNav62(){navTrail62=[];navLast62=null;navCareer62=s?._career52||null;navMatch62=false}
+function goBack62(){
+ if(m||wm||fastRunning)return;
+ if(!s){openCareers52();return}
+ let prev=navTrail62.pop();if(!prev&&tab!=='Início')prev={tab:'Início',viewComp:null,market:null,slots:null,scroll:0};
+ if(!prev)return;
+ navBack62=true;
+ try{tab=prev.tab;if(tab==='Tabela')viewComp=prev.viewComp;if(tab==='Mercado'&&prev.market)marketPage22=prev.market;if(tab==='Táticas')slotsOpen23=!!prev.slots;render();window.scrollTo(0,prev.scroll||0)}finally{navBack62=false}
+}
+const renderNav62Base=render;
+render=function(){
+ const career=s?._career52||null;
+ if(career!==navCareer62||!s)resetNav62();
+ if(m||wm||fastRunning){navMatch62=true;return renderNav62Base()}
+ if(navMatch62){resetNav62()}
+ if(s){const next=route62();if(navLast62&&routeKey62(navLast62)!==routeKey62(next)&&!navBack62){navLast62.scroll=window.scrollY||0;navTrail62.push(navLast62);if(navTrail62.length>40)navTrail62.shift()}navLast62=next}
+ renderNav62Base();
+ if(s){
+  let body=document.getElementById('body');if(body&&(navTrail62.length||tab!=='Início')){
+   const row=document.createElement('div');row.className='lab-backrow62';const button=document.createElement('button');button.type='button';button.className='lab-back62';button.textContent='‹ Voltar'+(navTrail62.length?' · '+navTrail62[navTrail62.length-1].tab:' · Início');button.onclick=goBack62;row.append(button);body.prepend(row)
+  }
+ }else if(creating60){let card=app.querySelector('.start-card');if(card){const b=document.createElement('button');b.type='button';b.className='lab-back62';b.textContent='‹ Voltar às minhas carreiras';b.onclick=()=>{creating60=false;render();openCareers52()};card.prepend(b)}}
+};
+// Preserve the central dialog as the previous screen when visiting account settings.
+const centerAccount62Base=centerAccount60;
+centerAccount60=function(){navAccountFromCenter62=true;centerAccount62Base()};
+document.getElementById('cloud-panel50')?.addEventListener('close',()=>{if(navAccountFromCenter62){navAccountFromCenter62=false;if(!m&&!wm&&!creating60&&!document.getElementById('careers52')?.open)openCareers52()}});
+
+/* LAB 4 — chemistry: persistent collective strength, distinct from individual morale. */
+const CHEM_START63=60,CHEM_COST63=150;
+const CHEM_PLANS65={light:{name:'Leve',gain:3,cost:75},medium:{name:'Intermediário',gain:6,cost:150},intense:{name:'Intensivo',gain:10,cost:250}};
+function chemLog65(c,before,reason){c.lastDelta=c.score-before;c.history65??=[];c.history65.unshift({year:s.year,round:s.round,before,after:c.score,delta:c.lastDelta,reason});c.history65=c.history65.slice(0,30)}
+function chemistryRoster63(){return [...new Set(s.players.map(p=>p.uid).filter(Boolean))].sort()}
+function chemistryState63(){
+ let c=s._chem63;
+ if(!c||c.club!==s.club||!Number.isFinite(c.score)){
+  c={club:s.club,score:CHEM_START63,roster:chemistryRoster63(),lastXI:[],lastMatch:null,session:null,lastDelta:0};s._chem63=c;
+ }
+ c.score=clamp(Math.round(c.score),0,100);
+ if(!Array.isArray(c.roster))c.roster=chemistryRoster63();
+ if(!Array.isArray(c.lastXI))c.lastXI=[];
+ return c;
+}
+function chemistryRosterTick63(){
+ const c=chemistryState63(),now=chemistryRoster63(),old=new Set(c.roster),next=new Set(now);
+ const added=now.filter(id=>!old.has(id)).length,removed=c.roster.filter(id=>!next.has(id)).length;
+ if(added||removed){let before=c.score;c.score=clamp(c.score-Math.min(15,added*2+removed),0,100);chemLog65(c,before,'Elenco: '+added+' chegada(s), '+removed+' saída(s)');c.roster=now}
+ return c;
+}
+function chemistryFactor63(score){return score<=30?.90:score<=50?.95:score<=70?1:score<=85?1.05:1.10}
+function chemistryXI63(indices){return [...new Set((indices||[]).map(i=>s.players[i]?.uid).filter(Boolean))]}
+function chemistryPreviewXI63(){
+ if(m?.own&&!m.done)return chemistryXI63(m.initialLine||s.line);
+ let e=upcoming23();return e?draft23(e).ids.filter(Boolean):chemistryXI63(s.line);
+}
+function chemistryInfo63(ids){
+ const c=chemistryState63(),xi=ids||chemistryPreviewXI63();
+ let changes=c.lastXI.length===11&&xi.length===11?xi.filter(id=>!c.lastXI.includes(id)).length:0;
+ let penalty=Math.min(8,changes),score=clamp(c.score-penalty,0,100),factor=chemistryFactor63(score);
+ return {base:c.score,score,factor,changes,penalty,delta:c.lastDelta||0};
+}
+function chemistryMatch63(){
+ if(!m?.own)return;
+ let c=chemistryState63(),key=s.year+'/'+s.club+'/'+s.cursor;
+ if(c.lastMatch===key)return;
+ let xi=chemistryXI63(m.initialLine||s.line);
+ if(xi.length!==11)return;
+ const info=chemistryInfo63(xi),gain=info.changes<=1?3:info.changes<=5?2:1,old=c.score;
+ c.score=clamp(c.score+gain,0,100);chemLog65(c,old,'Partida disputada: '+info.changes+' mudanças nos titulares');c.lastXI=xi;c.lastMatch=key;
+}
+function chemistrySessionKey63(){return s.year+'/'+s.club+'/'+s.history.length}
+function chemistryUsed63(){return chemistryState63().session===chemistrySessionKey63()||!!s.training30?.[s.year+'/'+s.club+'/'+s.cursor]}
+const saveChem63Base=save;
+save=function(){if(s)chemistryRosterTick63();return saveChem63Base()};
+const strengthChem63Base=strength;
+strength=function(i){let result=strengthChem63Base(i);if(i!==s.club)return result;
+ // Same starting XI used for preview and live play; tactical substitutions do not incur a second penalty.
+ let info=m?.own?(m._chemMatch63??=(chemistryInfo63(chemistryXI63(m.initialLine||s.line)))):chemistryInfo63(chemistryXI63(s.line));
+ for(let k of ['attack','midfield','defense'])result[k]*=info.factor;
+ return result;
+};
+const trainChem63Base=training30;
+training30=function(kind){
+ if(!s||m||wm||fastRunning||s.fired||!upcoming23()||chemistryUsed63())return;
+ let c=chemistryState63();
+ if(kind!=='morale'&&!Object.prototype.hasOwnProperty.call(CHEM_PLANS65,kind)){
+  // Keep the existing recovery/youth actions and share the collective-session limit.
+  let key=s.year+'/'+s.club+'/'+s.cursor;
+  trainChem63Base(kind);
+  if(s.training30?.[key]){c.session=chemistrySessionKey63();save();render()}
+  return;
+ }
+ const plan=CHEM_PLANS65[kind==='morale'?'medium':kind];if(!plan)return;
+ if(s.cash<plan.cost){alert('Caixa insuficiente.');return}
+ if(c.score>=100){alert('O entrosamento já está no máximo.');return}
+ let before=JSON.stringify(s),old=c.score;
+ c.score=Math.min(100,c.score+plan.gain);chemLog65(c,old,'Treino '+plan.name);c.session=chemistrySessionKey63();cash64('Treinamento',-plan.cost,'Entrosamento '+plan.name);
+ s.training30??={};s.training30[s.year+'/'+s.club+'/'+s.cursor]='morale:'+kind;
+ news('Treino coletivo concluído','Entrosamento: '+old+'% → '+c.score+'%.','Elenco');
+ if(!save()){s=JSON.parse(before);save();alert('Não foi possível salvar o treino.');return}
+ render();
+};
+function chemistryEffect63(f){let n=Math.round((f-1)*100);return n>0?'+'+n+'%':n<0?'−'+Math.abs(n)+'%':'Neutro'}
+function chemistryHTML63(){
+ let info=chemistryInfo63(),c=chemistryState63(),used=chemistryUsed63(),disabled=used||s.fired||!upcoming23(),effect=chemistryEffect63(info.factor);
+ const plans=Object.entries(CHEM_PLANS65).map(([id,p])=>`<button class="lab-light61" style="width:100%;margin:4px 0;text-align:left" ${disabled||s.cash<p.cost||info.base>=100?'disabled':''} onclick="training30('${id}')"><b>${p.name} · +${Math.min(p.gain,100-info.base)} pontos</b><br>${money(p.cost)} · Base prevista: ${Math.min(100,info.base+p.gain)}%</button>`).join('');
+ const history=(c.history65||[]).slice(0,10).map(x=>`<p>${esc(x.reason)} · ${x.before}% → ${x.after}% (${x.delta>0?'+':''}${x.delta})</p>`).join('');
+ return `<section class="lab-card61 chem63"><div class="chem-head63"><div><small>FORÇA COLETIVA</small><h3>Entrosamento</h3></div><strong class="chem-score63">${info.score}%</strong></div><div class="chem-track63" role="progressbar" aria-label="Entrosamento da escalação" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.score}"><i style="width:${info.score}%"></i></div><div class="chem-impact63"><span>Impacto em ataque, meio e defesa</span><b>${effect}</b></div><p><b>Base permanente do elenco: ${info.base}%</b><br>Escalação atual: ${info.score}%${info.penalty?' · '+info.changes+' mudanças (−'+info.penalty+' pontos temporários)':''}.</p><p>${used?'Sessão coletiva já utilizada nesta partida.':info.base>=100?'Base no máximo.':'Escolha e aplique diretamente um treinamento:'}</p>${plans}<small>Ganho imediato, sem afastamento · uma sessão coletiva por partida do clube, compartilhada com recuperação e desenvolvimento.</small><details><summary>Histórico de ganhos e perdas</summary>${history||'<p>Sem registros nesta atualização.</p>'}</details><details><summary>Como funciona</summary><p>0–30%: −10% · 31–50%: −5% · 51–70%: neutro · 71–85%: +5% · 86–100%: +10%.</p><p>Jogos juntos acrescentam 1 a 3 pontos à base. Rodízio reduz apenas a força da escalação naquele jogo, em até 8 pontos. Contratações: −2; saídas: −1. Ao assumir outro clube, a base reinicia em 60%.</p></details></section>`;
+}
+trainingHTML30=function(){let used=chemistryUsed63(),disabled=used||s.fired||!upcoming23();return `<div class="home-card"><h3>Preparação coletiva</h3><p>${used?'Sessão concluída.':'Uma sessão por partida do clube.'}</p><div class="tactical-grid30"><button ${disabled||s.cash<110?'disabled':''} onclick="training30('recovery')">Recuperação · R$ 110 mil</button><button ${disabled||s.cash<150?'disabled':''} onclick="training30('youth')">Desenvolver base · R$ 150 mil</button></div></div>`};
+const dashChem63Base=dashboard61;
+dashboard61=function(){let info=chemistryInfo63();return dashChem63Base().replace('<div class="lab-dashboard61">',`<section class="lab-card61 chem63 chem-mini63"><div><small>ENTROSAMENTO DA ESCALAÇÃO</small><strong>${info.score}% <em>${chemistryEffect63(info.factor)}</em></strong></div><div class="chem-track63"><i style="width:${info.score}%"></i></div><button class="lab-light61" onclick="thumbTab('Treino')">Treino coletivo ›</button></section><div class="lab-dashboard61">`)};
+const renderChem63Base=render;
+render=function(){renderChem63Base();if(!s||m||wm)return;let body=document.getElementById('body');if(!body)return;if(tab==='Treino'||tab==='Táticas'){let anchor=body.querySelector('.lab-training61')||body.querySelector('.home-card')||body.firstChild;if(anchor)anchor.before(Object.assign(document.createElement('div'),{innerHTML:chemistryHTML63()}));else body.insertAdjacentHTML('beforeend',chemistryHTML63())}};
+

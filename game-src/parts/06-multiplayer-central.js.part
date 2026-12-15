@@ -1,0 +1,240 @@
+/* BEGIN MULTIPLAYER_60 */
+const mpClub60=i=>clubs[Number(i)]||'Clube';
+const mpTactics60={balanced:'Equilibrado',attack:'Ofensivo',defense:'Defensivo',counter:'Contra-ataque'};
+const mpState60={lobby:'Aguardando jogadores',running:'Em andamento',finished:'Encerrada'};
+let mpBusy60=false,mpProfile60=null;
+function mpEl60(id){return document.getElementById(id)}
+function mpMsg60(t){mpEl60('mp-status60').textContent=t||''}
+function mpNode60(tag,text,cls){let node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node}
+function mpButton60(label,action,primary=false){let b=mpNode60('button',label,primary?'mp-primary60':'');b.type='button';b.onclick=action;return b}
+function mpRoot60(){const root=mpEl60('mp-body60');root.textContent='';return root}
+function mpCard60(root,title){let c=mpNode60('section',undefined,'mp-card60');if(title)c.append(mpNode60('h3',title));root.append(c);return c}
+function mpField60(parent,label,id,type,limit,value=''){let l=mpNode60('label',label),i=mpNode60('input');i.id=id;i.type=type;if(limit)i.maxLength=limit;i.value=value;l.append(i);parent.append(l);return i}
+function mpSelect60(parent,label,id,options,selected=''){let l=mpNode60('label',label),s=mpNode60('select');s.id=id;for(let [v,n] of options){let o=mpNode60('option',n);o.value=v;if(v===selected)o.selected=true;s.append(o)}l.append(s);parent.append(l);return s}
+function mpClubOptions60(){return [['','Escolha seu clube'],...clubs.slice(0,20).map((n,i)=>[String(i),n])]}
+function mpTable60(parent,head,rows){let wrap=mpNode60('div',undefined,'mp-table60'),t=mpNode60('table'),h=mpNode60('thead'),tr=mpNode60('tr'),body=mpNode60('tbody');head.forEach(x=>tr.append(mpNode60('th',x)));h.append(tr);t.append(h);rows.forEach(row=>{let tr=mpNode60('tr');row.forEach(x=>tr.append(mpNode60('td',String(x??'—'))));body.append(tr)});t.append(body);wrap.append(t);parent.append(wrap)}
+async function mpRequest60(action,data={}){
+ const owner=owner52();if(!owner||!window.cloudRequest52)return {ok:false,message:'Entre na sua conta para jogar online.'};
+ let r=await window.cloudRequest52('multiplayer',{owner,action,data});
+ if(owner52()!==owner)return {ok:false,message:'Conta alterada.'};return r;
+}
+async function mpTask60(fn){
+ if(mpBusy60)return;mpBusy60=true;let dlg=mpEl60('mp60');
+ dlg.querySelectorAll('button').forEach(b=>b.disabled=true);mpMsg60('Conectando ao servidor…');
+ try{await fn()}catch(e){mpMsg60('Não foi possível acessar o multiplayer. Tente novamente.')}
+ finally{mpBusy60=false;dlg.querySelectorAll('button').forEach(b=>b.disabled=b.dataset.locked==='true')}
+}
+function mpRequire60(r){if(!r||!r.ok){mpMsg60(r?.message||'Serviço indisponível.');return false}mpMsg60('');return true}
+window.openMP60=function(page='list'){
+ if(m||wm||fastRunning){alert('Finalize a partida individual antes de abrir o multiplayer.');return}
+ if(!owner52()){openCloud50();return}
+ const dlg=mpEl60('mp60');if(!dlg.open)dlg.showModal();mpPage60(page)
+};
+window.openRanking60=function(){openMP60('ranking')};
+window.closeMP60=function(){if(!mpBusy60)mpEl60('mp60').close()};
+window.mpPage60=function(page){mpTask60(async()=>{
+ if(page==='profile'){await mpProfilePage60();return}
+ if(page==='ranking'){await mpRanking60();return}
+ let r=await mpRequest60('profile');if(!mpRequire60(r))return;mpProfile60=r.profile;
+ if(!mpProfile60){await mpProfilePage60();mpMsg60('Cadastre seu apelido para começar.');return}
+ if(page==='create'){mpCreate60();return}
+ if(page==='join'){mpJoin60();return}
+ await mpList60()
+})};
+async function mpProfilePage60(){
+ let r=await mpRequest60('profile');if(!mpRequire60(r))return;mpProfile60=r.profile;
+ let root=mpRoot60(),c=mpCard60(root,'Perfil de treinador');
+ c.append(mpNode60('p','Seu apelido aparece nas ligas em que você participa. Seu e-mail não aparece no ranking.','mp-muted60'));
+ let alias=mpField60(c,'Apelido','mp-alias60','text',24,mpProfile60?.alias||'');
+ let lab=mpNode60('label'),check=mpNode60('input');check.type='checkbox';check.checked=!!mpProfile60?.ranked;lab.append(check,document.createTextNode('Participar do ranking mundial (opcional)'));c.append(lab);
+ c.append(mpButton60('Salvar perfil',()=>mpTask60(async()=>{let r=await mpRequest60('profile',{alias:alias.value.trim(),ranked:check.checked});if(!mpRequire60(r))return;mpProfile60=r.profile;await mpList60()}),true));
+}
+async function mpList60(){
+ let r=await mpRequest60('list');if(!mpRequire60(r))return;let root=mpRoot60(),list=r.leagues||[];
+ if(!list.length){let c=mpCard60(root,'Sua primeira liga');c.append(mpNode60('p','Crie uma liga e convide seus amigos ou entre com o código que recebeu.'),mpButton60('Criar liga',()=>mpPage60('create'),true),mpButton60('Entrar por convite',()=>mpPage60('join')));return}
+ for(let x of list){let c=mpCard60(root,x.name);c.append(mpNode60('p',mpClub60(x.club)+' · '+(mpState60[x.state]||x.state)+(x.total?' · Rodada '+x.round+'/'+x.total:''),'mp-muted60'),mpButton60('Abrir liga',()=>mpTask60(()=>mpView60(x.id)),true))}
+ root.append(mpButton60('Atualizar lista',()=>mpPage60('list')));
+}
+function mpCreate60(){
+ let c=mpCard60(mpRoot60(),'Criar campeonato privado'),name=mpField60(c,'Nome da liga','mp-name60','text',40,'');
+ let size=mpSelect60(c,'Máximo de treinadores','mp-cap60',Array.from({length:19},(_,i)=>[String(i+2),String(i+2)]),'8'),club=mpSelect60(c,'Seu clube','mp-club60',mpClubOptions60());
+ c.append(mpNode60('p','A liga começa com pelo menos dois participantes. Apenas os clubes escolhidos disputam turno e returno.','mp-muted60'));
+ c.append(mpButton60('Criar liga',()=>mpTask60(async()=>{if(club.value===''){mpMsg60('Escolha seu clube.');return}let r=await mpRequest60('create',{name:name.value.trim(),capacity:Number(size.value),club:Number(club.value)});if(mpRequire60(r))await mpView60(r.id)}),true));
+}
+function mpJoin60(){
+ let c=mpCard60(mpRoot60(),'Entrar com código de convite'),code=mpField60(c,'Código da liga','mp-code60','text',12,''),club=mpSelect60(c,'Seu clube','mp-joinclub60',mpClubOptions60());
+ c.append(mpButton60('Entrar na liga',()=>mpTask60(async()=>{if(club.value===''){mpMsg60('Escolha seu clube.');return}let r=await mpRequest60('join',{code:code.value.trim().toUpperCase(),club:Number(club.value)});if(mpRequire60(r))await mpView60(r.id)}),true));
+}
+async function mpView60(id){
+ let r=await mpRequest60('view',{id});if(!mpRequire60(r))return;let l=r.league,mem=r.members||[],matches=r.matches||[];
+ let root=mpRoot60(),c=mpCard60(root,l.name);
+ c.append(mpNode60('p',mpClub60(l.club)+' · '+mpState60[l.state]+(l.total?' · Rodada '+l.round+'/'+l.total:'')),mpButton60('Atualizar liga',()=>mpTask60(()=>mpView60(id))));
+ if(l.state==='lobby'){
+  c.append(mpNode60('p','Código de convite: '+l.code));
+  c.append(mpButton60('Compartilhar código',()=>{try{if(window.CanarinhoAndroid?.shareInvite)CanarinhoAndroid.shareInvite(l.name,l.code);else if(navigator.clipboard)navigator.clipboard.writeText(l.code).then(()=>mpMsg60('Código copiado.')).catch(()=>mpMsg60('Código: '+l.code));else mpMsg60('Código: '+l.code)}catch(e){mpMsg60('Código: '+l.code)}}));
+  c.append(mpNode60('p',mem.length+'/'+l.capacity+' treinadores','mp-muted60'));
+  mem.forEach(x=>c.append(mpNode60('p',mpClub60(x.club)+' — '+x.alias)));
+  if(l.host){let b=mpButton60('Iniciar campeonato',()=>mpTask60(async()=>{if(!confirm('Iniciar campeonato? Novos participantes não poderão entrar.')){mpMsg60('');return}let r=await mpRequest60('start',{id});if(mpRequire60(r))await mpView60(id)}),true);if(mem.length<2){b.disabled=true;b.dataset.locked='true'}c.append(b)}
+  c.append(mpButton60(l.host?'Encerrar sala vazia':'Sair da liga',()=>mpTask60(async()=>{if(!confirm('Confirma sair desta sala?')){mpMsg60('');return}let r=await mpRequest60('leave',{id});if(mpRequire60(r))await mpList60()})));return
+ }
+ let standings=mpCard60(root,'Classificação');
+ mpTable60(standings,['Clube / técnico','P','J','V','E','D','SG'],mem.map((x,i)=>[(i+1)+'. '+mpClub60(x.club)+' · '+x.alias,x.points,x.played,x.wins,x.draws,x.losses,x.gf-x.ga]));
+ if(l.state==='finished'){let winner=mem[0];if(winner)c.append(mpNode60('h3','Campeão: '+mpClub60(winner.club)+' · '+winner.alias))}
+ if(l.state==='running'){
+  let tc=mpCard60(root,'Preparação da rodada '+l.round),select=mpSelect60(tc,'Estilo de jogo','mp-tactic60',Object.entries(mpTactics60),l.tactic);
+  tc.append(mpNode60('p',l.ready?'Você confirmou esta rodada.':'Escolha a tática e confirme quando estiver pronto.','mp-muted60'));
+  tc.append(mpButton60('Confirmar tática e ficar pronto',()=>mpTask60(async()=>{let r=await mpRequest60('tactic',{id,round:l.round,tactic:select.value,ready:true});if(mpRequire60(r))await mpView60(id)}),true));
+  if(l.ready)tc.append(mpButton60('Alterar preparação',()=>mpTask60(async()=>{let r=await mpRequest60('tactic',{id,round:l.round,tactic:select.value,ready:false});if(mpRequire60(r))await mpView60(id)})));
+  let ready=mem.filter(x=>x.ready).length;tc.append(mpNode60('p',ready+'/'+mem.length+' treinadores prontos.','mp-muted60'));
+  mem.forEach(x=>tc.append(mpNode60('p',(x.ready?'Pronto · ':'Pendente · ')+mpClub60(x.club)+' — '+x.alias,'mp-muted60')));
+  if(l.host){let b=mpButton60('Simular rodada no servidor',()=>mpTask60(async()=>{let r=await mpRequest60('advance',{id,round:l.round});if(mpRequire60(r))await mpView60(id)}),true);if(ready!==mem.length){b.disabled=true;b.dataset.locked='true'}tc.append(b)}
+ }
+ let fixtures=mpCard60(root,'Agenda e resultados recentes');if(!matches.length)fixtures.append(mpNode60('p','Nenhuma partida disponível.'));
+ for(let f of matches)fixtures.append(mpNode60('p','R'+f.round+' · '+mpClub60(f.home)+' '+(f.hg===null?'×':f.hg+' × '+f.ag)+' '+mpClub60(f.away)));
+}
+async function mpRanking60(){
+ let r=await mpRequest60('ranking');if(!mpRequire60(r))return;let c=mpCard60(mpRoot60(),'Ranking mundial');
+ c.append(mpNode60('p','Títulos, pontos e vitórias em campeonatos online. Só aparecem treinadores que ativaram o ranking em seu perfil.','mp-muted60'));
+ let a=r.ranking||[];if(!a.length)c.append(mpNode60('p','Ainda não há resultados online registrados.'));else mpTable60(c,['Treinador','Títulos','Pontos','Vitórias'],a.map((x,i)=>[(i+1)+'. '+x.alias,x.titles,x.points,x.wins]));
+ c.append(mpButton60('Editar meu perfil',()=>mpPage60('profile')));
+}
+/* END MULTIPLAYER_60 */
+
+
+/* BEGIN CENTER_60 */
+let creating60=false,filter60='active',centerEpoch60=0,centerBusy60=false;
+function status60(x){let st=x?._status60||x?.career_status;return ['archived','trash'].includes(st)?st:'active'}
+function visibleCareer60(x){let owner=owner52();return !!x&&(!x._owner52||x._owner52===owner)}
+function title60(x){return String(x._name60||x.career_name||clubs[Number(x.club)]||'Carreira').slice(0,40)}
+function refreshCenterAccount60(){let el=document.getElementById('center-account60');if(el)el.textContent=owner52()?'Conta conectada • Suas carreiras':'Modo visitante • Carreiras neste aparelho'}
+window.refreshCenterAccount60=refreshCenterAccount60;
+function closeCenter60(){document.getElementById('careers52').close()}
+function centerAccount60(){closeCenter60();openCloud50()}
+function centerMP60(){closeCenter60();openMP60()}
+function centerRanking60(){closeCenter60();openRanking60()}
+function centerFilter60(f){filter60=f;drawCareers52()}
+function newCareer60(){
+ if(m||wm||fastRunning)return;
+ if(!preserveActive52()){alert('Não foi possível guardar a carreira atual.');return}
+ creating60=true;document.getElementById('careers52')?.close();document.getElementById('cloud-panel50')?.close();s=null;tab='Início';viewComp=null;render();window.scrollTo(0,0)
+}
+function mutateCareer60(x,name,state){
+ if(!visibleCareer60(x))return false;
+ let previous=readArchive52(x._career52);
+ if(previous&&previous._checkpoint52!==x._checkpoint52)x=previous;
+ let next={...x,_name60:name,_status60:state,_checkpoint52:uuid52(),_saved52:Date.now()};
+ if(!archiveWrite52(next))return false;
+ for(const key of ['cfm13','cfm12','cfm13_previous_career']){
+  let current=stored52(key);
+  if(current?._career52===next._career52){if(state==='active')store52(key,next);else localStorage.removeItem(key)}
+ }
+ if(s?._career52===next._career52){if(state==='active')s=next;else{s=null;render()}}
+ queueSync52();return true
+}
+function localCareerAction60(id,action){
+ if(centerBusy60||m||wm||fastRunning)return;
+ let x=readArchive52(id);if(!visibleCareer60(x))return;
+ if(s?._career52===id){if(!preserveActive52()){alert('Falha ao salvar.');return}x=readArchive52(id)||x}
+ let name=title60(x),state=status60(x);
+ if(action==='rename'){let v=prompt('Nome da carreira',name);if(v===null)return;name=v.trim().slice(0,40);if(!name)return}
+ if(action==='archive')state='archived';
+ if(action==='trash'){if(!confirm('Mover '+name+' para a lixeira? Você poderá restaurar depois.'))return;state='trash'}
+ if(action==='restore')state='active';
+ if(!mutateCareer60(x,name,state)){alert('Não foi possível atualizar a carreira.');return}
+ drawCareers52()
+}
+function exportCareer60(x){
+ if(!visibleCareer60(x))return;
+ let raw=JSON.stringify(x),name='Canarinho_'+(clubs[x.club]||'clube').replace(/[^a-zA-Z0-9_-]/g,'_')+'_'+x.year+'.json';
+ if(window.CanarinhoAndroid?.saveBackup){CanarinhoAndroid.saveBackup(raw,name);return}
+ let url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function centerCard60(root,x,sub,remote=false){
+ let sec=document.createElement('section');sec.className='center-card60';
+ let info=document.createElement('div');info.className='center-meta60';let strong=document.createElement('strong');strong.textContent=title60(x);let detail=document.createElement('small');detail.textContent=(clubs[Number(x.club)]||'Clube')+' · '+(x.year??x.season??'?')+' · Rodada '+(x.round??0)+' · Evento '+(x.cursor??0);let status=document.createElement('small');status.textContent=sub;info.append(strong,detail,status);sec.append(info);
+ const button=(label,fn,primary=false)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(primary)b.className='center-primary60';sec.append(b)};
+ let id=x._career52||x.career_id,state=status60(x);
+ if(state==='active')button(s?._career52===id&&!remote?'Continuar carreira':'Jogar',()=>remote?openRemoteCareer52(id,owner52()):openLocalCareer52(readArchive52(id)||x),true);
+ if(!remote){
+  if(state==='active'){button('Renomear',()=>localCareerAction60(id,'rename'));button('Arquivar',()=>localCareerAction60(id,'archive'));button('Excluir',()=>localCareerAction60(id,'trash'))}
+  if(state==='archived'){button('Reativar',()=>localCareerAction60(id,'restore'));button('Excluir',()=>localCareerAction60(id,'trash'))}
+  if(state==='trash')button('Restaurar da lixeira',()=>localCareerAction60(id,'restore'),true);
+  button('Exportar',()=>exportCareer60(readArchive52(id)||x))
+ }else if(state!=='active')button('Recuperar no aparelho',()=>fetchRemoteInactive60(id),true);
+ root.append(sec)
+}
+async function fetchRemoteInactive60(id){
+ if(centerBusy60)return;centerBusy60=true;
+ try{
+  let owner=owner52(),r=await window.cloudRequest52('slot_get',{owner,id});
+  if(owner!==owner52()||!r.ok||!r.save)throw Error('cloud');
+  let x=parse52(JSON.stringify(r.save.career));if(!x||x._owner52!==owner||x._career52!==id)throw Error('invalid');
+  let current=readArchive52(id);
+  if(current&&current._checkpoint52!==x._checkpoint52){alert('Há uma versão diferente no aparelho. Ela foi preservada.');return}
+  if(!archiveWrite52(x))throw Error('local');
+  writeMeta52(id,owner,{rev:r.save.revision,ack:r.save.checkpoint});
+  if(confirm('Reativar esta carreira?'))mutateCareer60(x,title60(x),'active');
+  drawCareers52()
+ }catch(e){alert('Não foi possível recuperar esta carreira.')}
+ finally{centerBusy60=false}
+}
+const openLocal60Base=openLocalCareer52;
+openLocalCareer52=function(x){
+ if(!visibleCareer60(x)||status60(x)!=='active'){alert('Esta carreira não está ativa nesta conta.');return}
+ if(s?._career52===x._career52){closeCenter60();return}
+ openLocal60Base(x);if(s)creating60=false
+};
+openRemoteCareer52=async function(id,owner){
+ if(centerBusy60)return;centerBusy60=true;
+ try{
+  if(owner!==owner52()||!preserveActive52())return;
+  const r=await window.cloudRequest52('slot_get',{owner,id});
+  if(owner!==owner52()||!r.ok||!r.save)throw Error('cloud');
+  let x=parse52(JSON.stringify(r.save.career));if(!x||x._owner52!==owner||x._career52!==id||status60(x)!=='active')throw Error('invalid');
+  let local=readArchive52(id),meta=meta52(id,owner);
+  if(local&&local._checkpoint52!==x._checkpoint52&&(meta.ack!==local._checkpoint52||Number(meta.rev||0)>r.save.revision)){
+   if(!confirm('Há progresso local diferente. Abrir a versão da nuvem como outra carreira?'))return;
+   x._career52=uuid52();x._checkpoint52=uuid52();x._saved52=Date.now();
+  }else{
+   if(!confirm('Abrir a versão da nuvem?'))return;
+   writeMeta52(id,owner,{ack:r.save.checkpoint,rev:r.save.revision})
+  }
+  if(!archiveWrite52(x))throw Error('local');
+  s=null;restore(x);creating60=false;closeCenter60();document.getElementById('cloud-panel50')?.close()
+ }catch(e){alert('Não foi possível abrir a carreira da nuvem. As cópias locais foram preservadas.')}
+ finally{centerBusy60=false}
+};
+drawCareers52=async function(){
+ const epoch=++centerEpoch60,root=document.getElementById('careers-list52'),owner=owner52();if(!root)return;root.textContent='';refreshCenterAccount60();
+ let locals=new Map();
+ for(const id of ids52()){let x=readArchive52(id);if(visibleCareer60(x))locals.set(id,x)}
+ for(const x of [...locals.values()].sort((a,b)=>(b._saved52||0)-(a._saved52||0))){
+  if(status60(x)!==filter60)continue;
+  let meta=owner?meta52(x._career52,owner):{},sub=meta.conflict?'Conflito • local preservado':meta.ack===x._checkpoint52?'Sincronizada':'Salva no aparelho';
+  if(s?._career52===x._career52)sub='Em jogo · '+sub;
+  centerCard60(root,x,sub+' · '+new Date(x._saved52||0).toLocaleString('pt-BR'))
+ }
+ if(owner&&window.cloudRequest52){
+  const r=await window.cloudRequest52('slot_list',{owner});if(epoch!==centerEpoch60||owner!==owner52()||!document.getElementById('careers52')?.open)return;
+  if(r.ok){for(const row of r.slots||[]){
+   if(status60(row)!==filter60)continue;
+   let local=locals.get(row.career_id),meta=meta52(row.career_id,owner);
+   if(local&&(local._checkpoint52===row.checkpoint||(!meta.conflict&&Number(meta.rev||0)>=row.revision)))continue;
+   centerCard60(root,row,'Nuvem · '+new Date(row.updated_at).toLocaleString('pt-BR'),true)
+  }}else syncLabel52('Nuvem indisponível. Seus arquivos locais continuam disponíveis.')
+ }
+ if(!root.childElementCount)root.textContent=filter60==='active'?'Nenhuma carreira ativa. Crie uma nova!':filter60==='archived'?'Nenhuma carreira arquivada.':'A lixeira está vazia.'
+};
+window.openCareers52=function(){
+ if(m||wm||fastRunning){alert('Finalize a partida antes de trocar de carreira.');return}
+ if(!preserveActive52()){alert('Não foi possível preservar o progresso atual.');return}
+ archiveExisting52('cfm13_previous_career');creating60=false;
+ let dlg=document.getElementById('careers52');if(!dlg.open)dlg.showModal();syncLabel52(syncNote52||'Carreiras salvas no aparelho');drawCareers52();queueSync52()
+};
+const load60Base=load;
+load=function(){let x=stored52('cfm13')||stored52('cfm12');if(!visibleCareer60(x)||status60(x)!=='active'){openCareers52();return}load60Base()};
+const renderCenter60Base=render;
+render=function(){renderCenter60Base();if(s||m||wm)return;let old=app.querySelector('.start-card'),dock=app.querySelector('.startup-dock');if(!creating60){if(old)old.hidden=true;if(dock)dock.hidden=true;let panel=app.querySelector('#cloud-access51');if(panel&&!panel.querySelector('.center-launch60')){let b=document.createElement('button');b.textContent='CENTRAL DO TREINADOR';b.className='center-launch60 cloud-primary51';b.style.cssText='width:100%;min-height:46px';b.onclick=()=>openCareers52();panel.prepend(b)}}else{if(old)old.hidden=false;if(dock)dock.hidden=false}syncThumbDock()};
+function bootCenter60(){if(!bridge52()?.configured()){openCareers52();return}setTimeout(()=>{if(!s&&!creating60&&!document.querySelector('dialog[open]'))openCareers52()},1200)}
+/* END CENTER_60 */
+

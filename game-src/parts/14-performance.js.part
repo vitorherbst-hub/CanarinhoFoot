@@ -1,0 +1,60 @@
+/* BEGIN PERFORMANCE_69 */
+const actualFinish69=finish;
+finish=function(){
+ if(finishDepth69)return actualFinish69();
+ const t=performance.now();let success=false;finishDepth69++;finishSaveRequested69=false;
+ try{const result=actualFinish69();success=true;return result}
+ finally{finishDepth69--;const requested=finishSaveRequested69;finishSaveRequested69=false;
+  const simulationMs=performance.now()-t,saveStart=performance.now();let saved=null;
+  if(success&&requested){saved=persistCareer69();offlineSave76={last:saved?Date.now():offlineSave76.last,failed:!saved};offlineDrawStatus76()}
+  const sample={simulationMs:Math.round(simulationMs),saveMs:Math.round(performance.now()-saveStart),totalMs:Math.round(performance.now()-t),saved};
+  performanceSamples69.push(sample);if(performanceSamples69.length>60)performanceSamples69.shift();
+ }
+};
+const performanceSamples69=[];
+// Read-only diagnostic, kept in memory and never added to a career or sent to the server.
+window.canarinhoPerformance69=()=>performanceSamples69.map(x=>({...x}));
+function matchSummary69(g){
+ const d=g?.detail;if(!d)return '<p>Súmula detalhada não registrada. O placar foi preservado.</p>';
+ const events=[];
+ for(const x of d.goals||[])events.push([x[1],'Gol',x[2],x[0]]);
+ for(const x of d.cards||[])events.push([x[1],cardLabel88(x[3]),x[2],x[0]]);
+ for(const x of d.subs||[])events.push([x[1],'Substituição',x[3]+' entrou · '+x[2]+' saiu',x[0]]);
+ for(const x of d.injuries||[])events.push([x[1],'Lesão',x[2]+' · '+x[3]+' · '+x[4]+' jogo(s) fora',x[0]]);
+ events.sort((a,b)=>a[0]-b[0]);
+ const stars=[...(d.home||[]).map(([p])=>({p,team:g.a})),...(d.away||[]).map(([p])=>({p,team:g.b}))].filter(x=>Number.isFinite(x.p[2])&&x.p[3]>0).sort((a,b)=>b.p[2]-a.p[2]||b.p[4]-a.p[4]);const best=stars[0];
+ return `<h3>Principais acontecimentos</h3>${events.length?events.map(x=>`<p class="lab-player61"><b>${x[0]}′ · ${esc(x[1])}</b><br>${esc(x[2])} · ${esc(clubs[x[3]?g.b:g.a])}</p>`).join(''):'<p>Sem acontecimentos registrados.</p>'}${best?`<h3>Melhor nota da partida</h3><p><b>${esc(best.p[0])} · ${esc(clubs[best.team])} · ${best.p[2].toFixed(1)}</b></p>`:''}<h3>Estatísticas</h3>${statPair87('Posse simulada',d.stats?.possession,'%')}${statPair87('Finalizações',d.stats?.shots)}${statPair87('No gol',d.stats?.target)}${d.stats?.possession||d.stats?.shots||d.stats?.target?'':'<p>Estatísticas não registradas.</p>'}<details><summary>Escalações e notas dos jogadores</summary><div class="report-columns87"><div>${reportLine87(d.home,g.a)}</div><div>${reportLine87(d.away,g.b)}</div></div></details>`;
+}
+function openMatchFinance69(btn){const target=btn.nextElementSibling;if(!target)return;const open=target.hidden;target.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open&&!target.dataset.loaded){target.innerHTML=matchFinanceHTML81()||'<p>Resultado financeiro não registrado.</p>';target.dataset.loaded='1'}}
+const livePerformanceBase69=live;
+live=function(){
+ // Avoid repeated reconstruction after a completed game, unless the shell was recreated.
+ if(m?.done&&m.own&&!fastRunning&&document.getElementById('match-summary69'))return;
+ livePerformanceBase69();if(!m?.done||!m.own||fastRunning)return;
+ const el=document.getElementById('retro-score');if(!el||document.getElementById('match-summary69'))return;
+ document.getElementById('retro-shell')?.classList.add('postgame69');const narration=document.querySelector('.match-feed .retrobar');if(narration)narration.textContent='NARRAÇÃO DA PARTIDA';
+ const g=m._finalReport69||{...m.own,detail:null};
+ const finance=s?._lastFinance81?.cursor===s.cursor?'<button type="button" class="lab-light61" aria-expanded="false" onclick="openMatchFinance69(this)">Consultar resultado financeiro</button><div hidden></div>':'';
+ el.insertAdjacentHTML('afterend',`<section id="match-summary69" class="lab-card61 report87"><h2>Resumo da partida</h2>${matchSummary69(g)}${finance}</section>`);
+};
+// The online mode uses server-provided scores, and opens the existing detailed report on demand.
+function onlineLastOwn69(r){let best;for(const f of r.matches||[]){if(!Number.isInteger(f.hg)||!Number.isInteger(f.ag)||(f.home!==r.league.club&&f.away!==r.league.club))continue;if(!best||f.season>best.season||f.season===best.season&&f.round>best.round)best=f}return best}
+async function onlineOpenLast69(){const r=onlineData72,f=r&&onlineLastOwn69(r);if(!f)return;const st=onlineContext87(r);if(st.busy)return;st.season=f.season;st.round=f.round;st.data=null;st.error='';st.match=null;onlineGo72('Calendário');await onlineLoadRound87();if(onlineData72?.league.id!==r.league.id||onlineTab72!=='Calendário'||st!==onlineRoundState87||st.season!==f.season||st.round!==f.round)return;const i=onlineGames87(r,st).findIndex(g=>g.a===f.home&&g.b===f.away);st.match=i<0?null:i;onlineRender72()}
+let onlineFinal69={key:'',status:'idle',game:null};
+function onlineFinalKey69(r,f){return [owner52(),r.league.id,f.season,f.round,f.home,f.away,f.hg,f.ag].join('|')}
+function onlineFinalLoad69(r,f,retry=false){
+ const key=onlineFinalKey69(r,f);if(onlineFinal69.key===key&&!retry)return;
+ const state=onlineFinal69={key,status:'loading',game:null};
+ setTimeout(async()=>{try{
+  if(onlineFinal69!==state||!onlineData72||onlineData72.league.id!==r.league.id||onlineFinalKey69(r,f)!==key||onlineTab72!=='Ao vivo'){if(onlineFinal69===state)onlineFinal69={key:'',status:'idle',game:null};return}
+  const a=await mpRequest60('calendar87',{id:r.league.id,season:f.season,round:f.round});
+  if(onlineFinal69!==state)return;
+  state.game=a?.ok?(a.games||[]).find(g=>g.a===f.home&&g.b===f.away)||null:null;state.status=state.game?'ready':'failed';
+ }catch(e){state.status='failed'}finally{const current=onlineData72,last=current&&onlineLastOwn69(current);if(onlineFinal69===state&&last&&onlineFinalKey69(current,last)===key&&!current.live&&onlineTab72==='Ao vivo'&&mpEl60('mp60')?.open){const scroll=mpEl60('mp60').scrollTop;onlineRender72();mpEl60('mp60').scrollTop=scroll}}},0);
+}
+function onlineRetryFinal69(){const r=onlineData72,f=r&&onlineLastOwn69(r);if(f&&onlineFinal69.status!=='loading'){onlineFinalLoad69(r,f,true);onlineRender72()}}
+function onlineLiveSignature69(r){const l=r.league;return JSON.stringify([l.id,l.club,l.state,l.paused,l.host,l.season,l.round,l.due,r.live,(r.matches||[]).filter(f=>f.season===l.season&&f.round===l.round).map(f=>[f.home,f.away,f.hg,f.ag]),onlineLastOwn69(r)])}
+const onlineLiveBase69=onlineLiveHTML73;
+onlineLiveHTML73=function(r){const original=onlineLiveBase69(r);if(r.live)return original;const f=onlineLastOwn69(r);if(!f)return original;onlineFinalLoad69(r,f);const state=onlineFinal69;return `<section class="lab-card61"><h3>Fim de jogo · Rodada ${f.round}</h3><div class="lab-match61"><div>${badgeHTML(f.home)}<b>${esc(clubs[f.home])}</b></div><span>${f.hg} × ${f.ag}</span><div>${badgeHTML(f.away)}<b>${esc(clubs[f.away])}</b></div></div>${state.status==='ready'?matchSummary69(state.game):state.status==='failed'?'<p>Não foi possível consultar os detalhes.</p><button class="lab-light61" onclick="onlineRetryFinal69()">Tentar novamente</button>':'<p>Consultando súmula…</p>'}<button class="lab-primary61" onclick="onlineOpenLast69()">Ver súmula completa</button></section>`+original};
+/* END PERFORMANCE_69 */
+

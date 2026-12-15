@@ -1,0 +1,132 @@
+/* BEGIN ECONOMY_64 — all cash units are thousands of BRL */
+function salary64(p){let q=clamp(Number(p.skill)||50,45,99),d=Math.max(0,q-50);return Math.round((10+d+.025*d**2+.075*Math.max(0,q-85)**2)*(p.legend?1.15:1))}
+function value64(p){let q=clamp(Number(p.skill)||50,45,99),age=Number(p.age)||26;let ageFactor=age<=21?1.18:age<=27?1:age<=30?.85:age<=33?.65:.45;return Math.max(150,Math.round((250+2.5*Math.max(0,q-50)**2+75*Math.max(0,q-80)**2)*ageFactor*(p.legend?1.35:1)))}
+function payroll64(){return s.players.reduce((a,p)=>a+salary64(p),0)}
+function admin64(){return division(s.club)==='B'?45:75}
+function media64(){let base=stadiumData31(s.club).base;return division(s.club)==='B'?330+Math.round(120*clamp((base-14000)/26000,0,1)):700+Math.round(150*clamp((base-18000)/47000,0,1))}
+// v60: amounts in R$ thousands; TV, wages and admin remain league-only.
+function matchOperatingCost83(home){return home?205:455}
+function matchSupport83(e){return e.id==='liga'?Math.max(0,wageRound64()+admin64()+matchOperatingCost83(false)-media64()+100-1950):0}
+function visitor81(e){return e.id==='liga'?1950+matchSupport83(e):1455}
+function homeMinimum83(e){return e.id==='liga'?2700+matchSupport83(e):2205}
+function wageRound64(){return Math.round(payroll64()*12/38)}
+function reserve64(){return 2*(wageRound64()+admin64())}
+function fee64(price){return Math.ceil(price*.08)}
+function canBuy64(p,price){return s.cash>=price+fee64(price)+reserve64()+Math.ceil(salary64(p)*24/38)}
+function account64(){s.economy64??={periods:{},ledger:[]};let eco=s.economy64,key=s.year+'/'+s.club;return eco.periods[key]??={year:s.year,club:s.club,opening:s.cash,totals:{},lastRound:-1}}
+function cash64(kind,amount,label){if(!Number.isFinite(amount)||!amount)return;amount=Math.round(amount);let p=account64();p.totals[kind]=(p.totals[kind]||0)+amount;s.cash+=amount;s.economy64.ledger.unshift({year:s.year,club:s.club,cursor:s.cursor,kind,amount,label});s.economy64.ledger=s.economy64.ledger.slice(0,160)}
+function operating64(g,e,gate,win){
+ let home=g.a===s.club,cost=matchOperatingCost83(home);
+ cash64('Bilheteria / visitante',home?gate.gross:visitor81(e),home?'Bilheteria bruta':'Cota visitante');
+ if(home)cash64('Cota de mandante',Math.max(0,homeMinimum83(e)-gate.gross),'Complemento de receita do mandante');
+ if(win)cash64('Prêmios por jogo',45+(e.id==='liga'?0:30),'Bônus por vitória');
+ cash64('Operação e viagens',-cost,home?'Operação do estádio':'Deslocamento');
+ if(e.id==='liga'){
+  let p=account64();if(p.lastRound===s.round)return;p.lastRound=s.round;
+  cash64('Direitos de TV',media64(),'Cota da rodada');
+  cash64('Folha salarial',-wageRound64(),'Salários de todo o elenco');
+  cash64('Administração / CT',-admin64(),'Manutenção e estrutura');
+ }
+}
+function pricePool64(){for(let p of s.players)p.price=value64(p);for(let p of s.aiPool)p.price=value64(p);for(let p of s.market){let source=s.aiPool.find(q=>q.uid===p.uid);if(source){p.price=quote22(source);p.skill=source.skill;p.age=source.age;p.fit=source.fit;p.potential=source.potential;p._legend86=source._legend86;p._xp85=source._xp85}} }
+const refreshMarket64Base=refreshMarket;
+refreshMarket=function(){for(let p of s.aiPool)p.price=value64(p);refreshMarket64Base();for(let p of s.market){let source=s.aiPool.find(q=>q.uid===p.uid);if(source){p.price=quote22(source);p.skill=source.skill;p.age=source.age;p.fit=source.fit;p.potential=source.potential;p._legend86=source._legend86;p._xp85=source._xp85}}};
+const upgrade64Base=upgradeCareer;
+upgradeCareer=function(){upgrade64Base();account64();pricePool64()};
+const quote64Base=quote22;
+quote22=function(p){let base=value64(p),stock=s.aiPool.filter(q=>q.from===p.from&&q.pos===p.pos).length;return Math.ceil(base*(p.from===-1?1.12:stock<=({GOL:2,DEF:5,MEI:5,ATA:3}[p.pos])?1.45:1.12))};
+function offerCap64(p){return Math.floor(value64(p)*.93)}
+function normalizeOffers64(){s.offers=(s.offers||[]).filter(o=>{let p=s.players.find(q=>q.uid===o.uid);return p&&o.price<=offerCap64(p)&&o.price<=budget22(o.club)})}
+const save64Base=save;
+save=function(){if(s){account64();for(let p of s.players)p.price=value64(p);normalizeOffers64()}return save64Base()};
+const makeOffers64Base=makeOffers;
+makeOffers=function(n=2){makeOffers64Base(n);normalizeOffers64()};
+const finance64Base=finance22;
+finance22=function(){
+ let p=account64(),rows=Object.entries(p.totals),income=rows.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0),expense=-rows.filter(x=>x[1]<0).reduce((a,x)=>a+x[1],0),balance=income-expense;
+ let forecast=payroll64()*12,available=Math.max(0,s.cash-reserve64());
+ return `<section class="lab-card61 econ64"><div class="lab-section61"><h3>Controle financeiro</h3><small>${s.year} • ${division(s.club)==='B'?'Série B':'Série A'}</small></div><div class="econ-grid64"><div><small>Receitas registradas</small><strong class="econ-pos64">${money(income)}</strong></div><div><small>Despesas registradas</small><strong class="econ-neg64">${money(expense)}</strong></div><div><small>Resultado do período</small><strong class="${balance>=0?'econ-pos64':'econ-neg64'}">${money(balance)}</strong></div><div><small>Caixa livre após reserva</small><strong>${money(available)}</strong></div><div><small>Folha mensal</small><strong>${money(payroll64())}</strong></div><div><small>Folha anual estimada</small><strong>${money(forecast)}</strong></div></div><p>Reserva para duas rodadas: ${money(reserve64())}. TV: ${money(media64())} por rodada. Salários e estrutura são pagos nas 38 rodadas do Brasileiro, inclusive com jogadores em treino.</p>${s.cash<0?'<p class="econ-neg64">Caixa negativo: negociações e investimentos ficam limitados até recuperar o saldo.</p>':''}<h3>Demonstrativo da temporada</h3><p>Saldo de abertura do controle: ${money(p.opening)}. Registros iniciados nesta versão; sem recalcular temporadas passadas.</p><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v>=0?'econ-pos64':'econ-neg64'}">${money(v)}</td></tr>`).join('')||'<tr><td colspan="2">Sem movimentações registradas.</td></tr>'}<tr><th>Resultado</th><th>${money(balance)}</th></tr></table><details><summary>Extrato recente</summary><table>${s.economy64.ledger.filter(x=>x.club===s.club).slice(0,30).map(x=>`<tr><td>${x.year} · ${esc(x.label||x.kind)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></details><details><summary>Salários do elenco</summary><table>${[...s.players].sort((a,b)=>salary64(b)-salary64(a)).map(x=>`<tr><td>${esc(x.name)} · ${x.skill}</td><td>${money(salary64(x))}/mês</td></tr>`).join('')}</table></details></section>`+finance64Base();
+};
+/* END ECONOMY_64 */
+
+
+/* BEGIN MATCH_AND_CUP_65 — LAB, compatible with existing careers */
+function penaltyRate65(p,keeper){return clamp(.73+((p.skill??70)-keeper)/300+((p.fit??100)-85)/500+((p.morale??70)-70)/500,.45,.91)}
+function penaltyCandidates65(){return s.line.filter(j=>available61(s.players[j])).sort((a,b)=>penaltyRate65(s.players[b],m.penalty65.keeper)-penaltyRate65(s.players[a],m.penalty65.keeper))}
+function resolvePenalty65(g,side,team,p,keeper,j=null){
+ const ok=Math.random()<penaltyRate65(p,keeper);matchCounter87(g).shots[side]++;m.shots[side]++;if(ok||Math.random()<.65){matchCounter87(g).target[side]++;m.onTarget[side]++;}
+ if(ok){if(side===0)g.x++;else g.y++;g.lastGoal=m.minute;g.lastTeam=team;(g.goals??=[]).push({team,minute:m.minute,name:p.name,player:j,score:[g.x,g.y]});if(!fastRunning)goalSound()}
+ log(p.name+' — '+(ok?'GOL DE PÊNALTI! '+g.x+' × '+g.y:'PERDEU O PÊNALTI!'),ok?'goal':'drama');
+}
+function awardPenalty65(g,side,team,keeper){
+ if(team===s.club&&s.line.some(j=>available61(s.players[j]))){m.penalty65={side,team,keeper,resumeFast:fastRunning||s.matchMode==='instant'};m.paused=true;log('PÊNALTI A FAVOR! Escolha o batedor.','drama');return}
+ const p=[...opponentXI(team)].sort((a,b)=>penaltyRate65(b,keeper)-penaltyRate65(a,keeper))[0]||{name:clubs[team],skill:70};
+ log('Pênalti para '+clubs[team]+'!','drama');resolvePenalty65(g,side,team,p,keeper);
+}
+function choosePenalty65(j){
+ if(!m?.penalty65||!penaltyCandidates65().includes(j))return;
+ const p=m.penalty65;delete m.penalty65;document.getElementById('penalty-choice65')?.remove();
+ resolvePenalty65(m.own,p.side,p.team,s.players[j],p.keeper,j);m.paused=false;
+ if(p.resumeFast)fastFinish();else{live();run()}
+}
+function penaltyGoals83(career,match,j,comp){
+ const p=career.players[j];if(!p)return 0;
+ const id=statKey30(p,career.club),rows=career.season30?.year===career.year?Object.values(career.season30.players||{}):[];
+ const past=rows.filter(r=>r.comp===comp&&r.id===id&&(p.uid||r.club===career.club)).reduce((n,r)=>n+Math.max(0,Number(r.g)||0),0);
+ const liveGoals=match.done?0:(match.own?.goals||[]).filter(x=>x.team===career.club&&(Number.isInteger(x.player)?x.player===j:x.name===p.name)).length;
+ return past+liveGoals;
+}
+function penaltyChoiceHTML65(){
+ return penaltyChoice84();
+}
+function penaltyChoiceLegacy84(){
+ const p=m.penalty65,comp=comp30(m.event,m.own);
+ return `<div role="dialog" aria-modal="true" aria-labelledby="penalty-title65" style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px"><section class="lab-card61" style="width:min(100%,440px);max-height:90vh;overflow:auto;background:#12362d;padding:20px;color:white"><h2 id="penalty-title65">⚽ PÊNALTI A FAVOR!</h2><p>Escolha um jogador em campo. Gols em ${esc(comp)} nesta temporada, incluindo esta partida. Habilidade, condição física e moral influenciam a cobrança.</p><label>Batedor<select id="penalty-player65" style="width:100%;margin:10px 0">${penaltyCandidates65().map(j=>{let a=s.players[j];return `<option value="${j}">${esc(a.name)} • ${penaltyGoals83(s,m,j,comp)} gol(s) • ${esc(a.pos)} • HAB ${a.skill} • COND ${a.fit}% • ${Math.round(penaltyRate65(a,p.keeper)*100)}% chance</option>`}).join('')}</select></label><button class="lab-primary61" style="width:100%" onclick="choosePenalty65(+document.getElementById('penalty-player65').value)">CONFIRMAR BATEDOR</button></section></div>`;
+}
+function futurePairs65(e){
+ const c=s.comps[e.id];
+ if(e.id==='liga'||e.phase==='Grupos')return eventGames(e);
+ if(!c||c.pending||c.champion!=null)return [];
+ const idx=s.calendar.indexOf(e);
+ if(s.calendar.slice(s.cursor,idx).some(x=>x.id===e.id))return [];
+ return eventGames(e);
+}
+function nextMatchText65(){
+ if(!s||s.fired||worldDue())return '';
+ const e=upcoming23();if(!e)return '';
+ const g=futurePairs65(e).find(x=>x.includes(s.club));
+ if(!g)return esc(eventLabel(e))+' · Adversário a definir';
+ const away=g[1]===s.club,opp=away?g[0]:g[1];
+ return esc(eventLabel(e))+' · '+esc(clubs[opp])+' · '+(away?'Fora':'Casa');
+}
+function nextMatchCaption65(){const label=nextMatchText65();return label?`<small class="next-fixture65" style="display:block;text-align:center;padding:3px 8px;font-size:11px;line-height:1.3;grid-column:1/-1;color:inherit">${label}</small>`:''}
+const dock65Base=thumbCareerDock;
+thumbCareerDock=function(){return dock65Base().replace(/(<button class="thumb-main" onclick="thumbAdvance\(\)">[\s\S]*?<\/button>)/,'$1'+nextMatchCaption65())};
+const dashboard65Base=dashboard61;
+dashboard61=function(){return dashboard65Base().replace('</button><button class="lab-light61" onclick="thumbTab(\'Táticas\')">Escalação','</button>'+nextMatchCaption65()+'<button class="lab-light61" onclick="thumbTab(\'Táticas\')">Escalação')};
+const live65Base=live;
+live=function(){
+ live65Base();if(!m?.own||fastRunning)return;
+ const ctrl=document.getElementById('retro-controls');
+ if(m.done&&ctrl&&!ctrl.querySelector('.next-fixture65')){const btn=ctrl.querySelector('#next-match');if(btn)btn.insertAdjacentHTML('afterend',nextMatchCaption65())}
+ const overlay=document.getElementById('penalty-choice65');
+ if(m.penalty65&&!overlay){const el=document.createElement('div');el.id='penalty-choice65';el.innerHTML=penaltyChoiceHTML65();app.appendChild(el)}
+ if(!m.penalty65&&overlay)overlay.remove();
+};
+function cupBracket65(c){
+ const id=Object.keys(s.comps).find(k=>s.comps[k]===c);if(!id)return '';
+ const rounds=s.calendar.filter(e=>e.id===id&&e.phase!=='Grupos');
+ if(!rounds.length)return '';
+ const match=(a,b,score='×',winner=null)=>`<tr class="${a===s.club||b===s.club?'mine':''}"><td>${a==null?'A definir':clubHTML(a)}${a!=null&&a===winner?' ✓':''}</td><td>${score}</td><td>${b==null?'A definir':clubHTML(b)}${b!=null&&b===winner?' ✓':''}</td></tr>`;
+ return '<section class="lab-card61"><h3>Chaveamento do mata-mata</h3><p>Confrontos confirmados e próximas fases. Oponentes indefinidos aparecem somente quando classificados.</p>'+rounds.map((e,i)=>{
+ const r=c.results.find(x=>x.phase===e.phase&&x.stage===e.stage);
+ if(r)return `<h4>${esc(e.phase)} · concluída</h4><table>${r.games.map(g=>match(g.a,g.b,g.x+' × '+g.y+(g.pen?' (P '+g.pen.join(' × ')+')':''),g.w)).join('')}</table>`;
+ const pairs=futurePairs65(e);let count=e.phase==='Final'?1:e.phase==='Semifinal'?2:e.phase==='Quartas'?4:e.phase==='Oitavas'?8:e.phase==='16 avos'?16:1;
+ return `<h4>${esc(e.phase)} · ${pairs.length?'confrontos definidos':'aguardando classificação'}</h4><table>${pairs.length?pairs.map(([a,b])=>match(a,b)).join(''):Array.from({length:count},()=>match(null,null)).join('')}</table>`;
+ }).join('')+'</section>';
+}
+const cup65Base=cupHTML;
+cupHTML=function(c){return cupBracket65(c)+cup65Base(c)};
+/* END MATCH_AND_CUP_65 */
+
+

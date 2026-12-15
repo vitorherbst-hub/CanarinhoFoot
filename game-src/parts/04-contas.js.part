@@ -1,0 +1,202 @@
+/* Canarinho 5.0 cloud account: opt-in, explicit backup/restore, offline unchanged. */
+(function(){
+ let seq=0,busy=false,session=false,remote=null,handlers=new Map();
+ window.account51={signedIn:false,ready:false,userId:""};
+ const el=id=>document.getElementById(id);
+ const bridge=()=>window.CanarinhoCloud;
+ window.CanarinhoCloudResult=(id,raw)=>{let cb=handlers.get(id);if(!cb)return;handlers.delete(id);try{cb(JSON.parse(raw))}catch(e){cb({ok:false,message:'Resposta inválida.'})}};
+ function request(op,payload={}){
+  return new Promise(resolve=>{
+   let id=String(++seq);
+   let timer=setTimeout(()=>{handlers.delete(id);resolve({ok:false,message:'Conexão demorada. Consulte a nuvem antes de repetir.'})},45000);
+   handlers.set(id,r=>{clearTimeout(timer);resolve(r)});
+   try{bridge().request(id,op,JSON.stringify(payload))}catch(e){clearTimeout(timer);handlers.delete(id);resolve({ok:false,message:'Serviço online indisponível.'})}
+  });
+ }
+ window.cloudRequest52=request;
+ function message(t){el('cloud-msg50').textContent=t||''}
+ function draw(){
+  el('cloud-login50').hidden=session;el('cloud-account50').hidden=!session;
+  el('cloud-remote50').textContent=remote?'Backup na nuvem: '+new Date(remote.updated_at).toLocaleString('pt-BR'):'Nenhum backup consultado.';
+ }
+ async function run(fn){
+  if(busy)return;busy=true;
+  for(let b of el('cloud-panel50').querySelectorAll('button'))b.disabled=true;
+  try{await fn()}catch(e){message('Não foi possível concluir. O jogo local continua disponível.')}
+  finally{busy=false;for(let b of el('cloud-panel50').querySelectorAll('button'))b.disabled=false;}
+ }
+ function apply(r){
+  if(!r.ok){if(r.code==="email_not_confirmed")authMode60("verify_signup");message(r.message);return false}
+  session=!!r.signedIn;window.account51={signedIn:session,ready:true,offline:!!r.offline,userId:r.userId||""};
+  if(session)window.queueSync52?.();
+  window.refreshCenterAccount60?.();
+  if(document.getElementById('careers52')?.open)drawCareers52();
+  el('cloud-email50').textContent=r.email||'';remote=null;draw();message(r.message||'');
+  document.querySelectorAll('[data-account51]').forEach(b=>b.textContent=session?'Minha conta • Conectada':'Entrar / Criar conta');
+  return true;
+ }
+ async function query(){
+  let r=await request('get');if(!r.ok){message(r.message);return false}
+  remote=r.save;draw();return true;
+ }
+ window.openCloud50=function(mode='login'){
+  if(m||wm){alert('Finalize a partida antes de acessar a conta.');return}
+  if(el('cloud-panel50').open)return;
+  authMode60(mode==='signup'?'signup':'login');
+  el('cloud-panel50').showModal();
+  if(!bridge()||!bridge().configured()){el('cloud-login50').hidden=true;el('cloud-account50').hidden=true;message('Modo offline. A integração online ainda está em configuração.');return}
+  run(async()=>{let r=await request('status');if(apply(r)&&session&&!r.offline)await query()});
+ };
+ window.closeCloud50=function(){if(!busy){el('cloud-panel50').close();if(!s&&!creating60)openCareers52()}};
+ window.initAccount51=function(){
+  if(!bridge()||!bridge().configured())return;
+  request('status').then(r=>{if(!busy&&!el('cloud-panel50').open){apply(r);if(!s&&!creating60&&!document.querySelector('dialog[open]'))openCareers52()}});
+ };
+
+ let mode60='login';
+ window.authMode60=function(mode){
+  mode60=mode;let signup=mode==='signup',verify=mode==='verify_signup',recoverStart=mode==='recover_start',recoverFinish=mode==='recover_finish';
+  el('cloud-title51').textContent=signup?'Criar conta':verify?'Confirme seu e-mail':recoverStart?'Recuperar senha':recoverFinish?'Escolha nova senha':'Bem-vindo, treinador!';
+  el('auth-password60').hidden=verify||recoverStart;el('auth-repeat60').hidden=!(signup||recoverFinish);el('auth-code60').hidden=!(verify||recoverFinish);el('auth-tabs60').hidden=verify||recoverStart||recoverFinish;el('auth-extra60').hidden=mode!=='login';el('auth-resend60').hidden=!(verify||recoverFinish);el('auth-back60').hidden=mode==='login';
+  el('cloud-pass50').type='password';el('cloud-pass50').autocomplete=signup||recoverFinish?'new-password':'current-password';
+  el('auth-submit60').textContent=signup?'Criar minha conta':verify?'Confirmar código':recoverStart?'Enviar recuperação':recoverFinish?'Alterar senha':'Entrar';
+  el('auth-help60').textContent=signup?'Use uma senha com pelo menos 8 caracteres.':verify?'Digite o código recebido. Se o e-mail tiver apenas um link, confirme pelo link e volte para Entrar.':recoverStart?'Enviaremos instruções para seu e-mail cadastrado.':recoverFinish?'Digite o código e uma nova senha de pelo menos 8 caracteres.':'Você também pode jogar sem conta.';
+ };
+ window.togglePass60=function(b){let input=el('cloud-pass50');input.type=input.type==='password'?'text':'password';b.textContent=input.type==='password'?'Mostrar senha':'Ocultar senha'};
+ window.submitAuth60=function(){run(async()=>{
+  let mode=mode60,email=el('cloud-input50').value.trim(),password=el('cloud-pass50').value,token=el('auth-code-input60').value.trim();
+  if(!email||!el('cloud-input50').checkValidity()){message('Informe um e-mail válido.');return}
+  if(['signup','recover_finish'].includes(mode)&&(password.length<8||password!==el('auth-repeat-input60').value)){message('Use pelo menos 8 caracteres e confirme a mesma senha.');return}
+  if(mode==='login'&&!password){message('Digite sua senha.');return}
+  if(['verify_signup','recover_finish'].includes(mode)&&!/^[0-9]{6,10}$/.test(token)){message('Digite o código numérico recebido.');return}
+  let r=await request(mode,{email,password,token});
+  el('cloud-pass50').value='';el('auth-repeat-input60').value='';el('auth-code-input60').value='';
+  if(!apply(r))return;
+  if(mode==='signup'&&!session){authMode60('verify_signup');message(r.message||'Confira seu e-mail.');return}
+  if(mode==='recover_start'){authMode60('recover_finish');message(r.message);return}
+  if(mode==='recover_finish'){authMode60('login');message(r.message);return}
+  if(session){el('cloud-title51').textContent='Minha conta';el('cloud-panel50').close();window.openCareers52?.();queueSync52()}
+ })};
+ window.resendAuth60=function(){run(async()=>{let email=el('cloud-input50').value.trim();if(!email||!el('cloud-input50').checkValidity()){message('Informe um e-mail válido.');return}let r=await request(mode60==='recover_finish'?'recover_start':'resend_signup',{email});message(r.message||'Confira seu e-mail.');})};
+ window.logoutCloud50=function(){run(async()=>{if(s&&!preserveActive52()){message('Não foi possível salvar a carreira atual.');return}apply(await request('logout'));if(s){s=null;render()}authMode60('login');message('Você saiu da conta. Suas carreiras continuam preservadas.');})};
+ window.refreshCloud50=function(){run(async()=>{if(await query())message(remote?'Backup encontrado.':'Ainda não existe backup na sua conta.')})};
+ window.uploadCloud50=function(){run(async()=>{
+  if(m||wm){message('Finalize a partida antes de salvar.');return}
+  let career=s?JSON.parse(JSON.stringify(s)):JSON.parse(localStorage.getItem('cfm13')||localStorage.getItem('cfm12')||'null');
+  if(!career){message('Inicie ou carregue uma carreira local primeiro.');return}
+  if(!await query())return;
+  if(!confirm(remote?'Substituir o backup da sua conta pela carreira deste aparelho?':'Criar backup da carreira na sua conta?'))return;
+  let r=await request('put',{career,revision:remote?remote.revision:0});
+  if(!r.ok){message(r.message);return}await query();message('Backup online salvo.');
+ })};
+ window.restoreCloud50=function(){run(async()=>{
+  if(m||wm){message('Finalize a partida antes de restaurar.');return}
+  if(!await query())return;if(!remote){message('Nenhum backup encontrado.');return}
+  if(!confirm('Abrir o backup antigo como outra carreira? A carreira atual será preservada no aparelho.'))return;
+  if(!preserveActive52()){message('Não foi possível preservar a carreira atual.');return}
+  let old=localStorage.getItem('cfm13');
+  if(old!==null)localStorage.setItem('cfm13_before_cloud_restore',old);
+  let career=remote.career;
+  if(!career||!Number.isInteger(career.club)||career.club<0||career.club>=clubs.length||!Array.isArray(career.players)||!Array.isArray(career.teams)||!Number.isInteger(career.round)){message('Backup inválido. A carreira local foi mantida.');return}
+  let previous=s;
+  try{let copy=JSON.parse(JSON.stringify(career));delete copy._career52;delete copy._checkpoint52;delete copy._owner52;delete copy._saved52;restore(copy);save();el('cloud-panel50').close();}
+  catch(e){s=previous;if(old===null)localStorage.removeItem('cfm13');else localStorage.setItem('cfm13',old);render();message('Falha na restauração. Carreira local recuperada.')}
+ })};
+})();
+
+
+/* 5.1: account is separate from the career. */
+function hasPrevious51(){try{return !!localStorage.getItem('cfm13_previous_career')}catch(e){return false}}
+const renderCloud51Base=render;
+render=function(){
+ renderCloud51Base();
+ if(s||m||wm)return;
+ const panel=document.createElement('section');
+ panel.id='cloud-access51';panel.className='cloud-access51';
+ panel.innerHTML='<div class="cloud-buttons51"><button data-account51 onclick="openCloud50()">'+(window.account51?.signedIn?'Minha conta • Conectada':'Entrar / Criar conta')+'</button><button onclick="openCareers52()">Minhas carreiras</button><button onclick="checkUpdates51()">Atualizações</button></div>';
+ const anchor=app.querySelector('.brand-hero');
+ if(anchor)anchor.after(panel);else app.prepend(panel);
+};
+window.checkUpdates51=function(){
+ if(m||wm){alert('Finalize a partida antes de atualizar.');return}
+ if(window.CanarinhoAndroid&&typeof CanarinhoAndroid.checkUpdates==='function')CanarinhoAndroid.checkUpdates();
+ else alert('Verificação disponível na versão Android.');
+};
+
+
+/* 5.0.2 — change career explicitly, preserve the previous local save. */
+const PREVIOUS_CAREER502='cfm13_previous_career';
+function selectClub502(){
+ const select=document.getElementById('club'),preview=document.getElementById('club-preview'),button=document.getElementById('start-career502');
+ if(!select||!preview||!button)return;
+ const valid=select.value!==''&&Number.isInteger(Number(select.value))&&Number(select.value)>=0&&Number(select.value)<clubs.length;
+ button.disabled=!valid;
+ preview.innerHTML=valid?clubHTML(Number(select.value)):'Escolha o clube que deseja comandar.';
+}
+function currentCareer502(){
+ return s?JSON.stringify(s):(localStorage.getItem('cfm13')||localStorage.getItem('cfm12'));
+}
+function careerMenu502(){
+ if(m||wm||fastRunning){alert('Finalize a partida antes de trocar de carreira.');return}
+ if(!preserveActive52()){alert("Não foi possível preservar a carreira atual. Exporte um backup antes de continuar.");return}
+ s=null;tab='Início';viewComp=null;render();window.scrollTo(0,0);
+}
+function startSelected502(){
+ if(m||wm||fastRunning)return;
+ const select=document.getElementById('club');
+ if(!select||select.value===''){alert('Escolha o clube antes de começar.');return}
+ const club=Number(select.value);
+ if(!Number.isInteger(club)||club<0||club>=clubs.length||!Array.from(select.options).some(o=>!o.disabled&&o.value===select.value)){alert('Clube inválido.');return}
+ let old;
+ try{
+  old=currentCareer502();
+  // New career does not replace an archived career.
+  if(old&&!archiveExisting52('cfm13'))throw Error('backup');
+ }catch(e){alert('Não foi possível preservar a carreira anterior. Nenhuma substituição foi realizada.');return}
+ tab='Início';viewComp=null;
+ try{
+  start(club);
+  if(!save())throw Error('save');creating60=false;
+ }catch(e){
+  try{if(old)localStorage.setItem('cfm13',old);else localStorage.removeItem('cfm13');}catch(ignored){}
+  s=null;render();alert('Não foi possível iniciar e salvar a nova carreira. A cópia anterior foi preservada, quando disponível.');
+ }
+ window.scrollTo(0,0);
+}
+function restorePrevious502(){
+ if(m||wm||fastRunning)return;
+ let previous,old,parsed;
+ try{
+  previous=localStorage.getItem(PREVIOUS_CAREER502);
+  if(!previous){alert('Não há uma carreira anterior neste aparelho.');return}
+  parsed=JSON.parse(previous);if(validCareerId52(parsed._career52)){const newer=readArchive52(parsed._career52);if(newer)parsed=newer;}old=currentCareer502();
+  if(!parsed||!Number.isInteger(parsed.club)||parsed.club<0||parsed.club>=clubs.length||!Array.isArray(parsed.players)||!Array.isArray(parsed.teams)||!Number.isInteger(parsed.round))throw Error('invalid');
+  if(!confirm('Voltar para a carreira anterior ('+clubs[parsed.club]+')? A carreira atual ficará guardada como anterior.'))return;
+  if(!preserveActive52())throw Error('backup');
+  if(old)localStorage.setItem(PREVIOUS_CAREER502,old);
+  else localStorage.removeItem(PREVIOUS_CAREER502);
+  restore(parsed);
+  if(!save())throw Error('save');
+ }catch(e){
+  try{if(previous)localStorage.setItem(PREVIOUS_CAREER502,previous);if(old)localStorage.setItem('cfm13',old);}catch(ignored){}
+  s=null;render();alert('Não foi possível restaurar a carreira. As cópias disponíveis foram preservadas.');
+ }
+ window.scrollTo(0,0);
+}
+const renderCareer502Base=render;
+render=function(){
+ renderCareer502Base();
+ if(m||wm||fastRunning)return;
+ const panel=app.querySelector('#cloud-access51');
+ if(!panel)return;
+ const controls=document.createElement('div');
+ controls.className='cloud-buttons51';
+ if(s)controls.innerHTML='<button class="cloud-primary51" onclick="careerMenu502()">Nova carreira / Trocar clube</button>';
+ let previous=false;
+ try{previous=!!localStorage.getItem(PREVIOUS_CAREER502);}catch(e){}
+ // Previous careers are accessible in the center.
+ if(controls.childElementCount)panel.append(controls);
+ if(!s)selectClub502();
+};
+
+

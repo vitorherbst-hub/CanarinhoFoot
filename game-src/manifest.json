@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "output": "app/src/main/assets/index.html",
+  "parts": [
+    "parts/01-interface-estilos.html.part",
+    "parts/02-motor-carreira.js.part",
+    "parts/03-competicoes-navegacao.js.part",
+    "parts/04-contas.js.part",
+    "parts/05-persistencia.js.part",
+    "parts/06-multiplayer-central.js.part",
+    "parts/07-treino-quimica.js.part",
+    "parts/08-economia-partidas.js.part",
+    "parts/09-online.js.part",
+    "parts/10-gestao-patrocinio.js.part",
+    "parts/11-evolucao-atletas.js.part",
+    "parts/12-sumulas-disciplina-medico.js.part",
+    "parts/13-ia.js.part",
+    "parts/14-performance.js.part",
+    "parts/15-abertura-inicio.js.part",
+    "parts/16-abertura.gif.b64",
+    "parts/17-abertura-final.js.part"
+  ]
+}

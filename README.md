@@ -1,1 +1,13 @@
-# CanarinhoFoot
+# Canarinho Foot Manager
+
+## Código-fonte do jogo
+
+A partir da v69 Rev07, editar os fragmentos ordenados em `game-src/parts/`. O manifesto `game-src/manifest.json` define a ordem de montagem. O HTML em `app/src/main/assets/index.html` é o artefato gerado, preservado no Git para compatibilidade com Android, testes e distribuição offline. Não editar apenas o HTML gerado.
+
+```sh
+python3 scripts/build_game.py
+python3 scripts/build_game.py --check
+for test in scripts/test_*.js; do node "$test" || exit 1; done
+```
+
+Os fragmentos são partes de um único documento, não módulos ES executáveis isoladamente. Preservar a ordem: o código legado contém redefinições intencionais e capturas de funções anteriores. O GIF Base64 fica em fragmento próprio; continua incorporado no HTML gerado. A CI verifica a equivalência antes de compilar e publicar. Consultar `docs/estrutura-v69.md` para arquitetura e próximos passos.
