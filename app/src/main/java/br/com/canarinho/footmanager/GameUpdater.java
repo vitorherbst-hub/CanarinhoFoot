@@ -37,6 +37,7 @@ final class GameUpdater {
  private AlertDialog updateDialog;
  private boolean installPending;
  private int requiredVersion;
+ private void defer(Runnable action){((MainActivity)activity).deferUpdateUntilSafe(action);}
  private void block(){((MainActivity)activity).setUpdateGate(false);}
  private void allow(){((MainActivity)activity).setUpdateGate(true);}
  private void exitGame(){activity.finishAndRemoveTask();}
@@ -134,7 +135,8 @@ final class GameUpdater {
  private void status(String message){activity.runOnUiThread(()->{if(alive())Toast.makeText(activity,message,Toast.LENGTH_LONG).show();});}
  void check(boolean manual){
   if(!alive())return;
-  if(key==null||endpoint==null){if(BuildConfig.DEBUG){allow();return;} if(updateDialog==null)retryOrExit("Canal de atualizações indisponível. Não é possível validar a versão.",()->check(true));return;}
+  if(((MainActivity)activity).hasPendingBoundary()){((MainActivity)activity).pumpUpdateBoundary();return;}
+  if(key==null||endpoint==null){if(BuildConfig.DEBUG){allow();return;} if(updateDialog==null)defer(()->retryOrExit("Canal de atualizações indisponível. Não é possível validar a versão.",()->check(true)));return;}
   if(checking||downloading||installPending||(updateDialog!=null&&updateDialog.isShowing())){if(manual)status("Já existe uma atualização em andamento.");return;}
   checking=true;
   if(manual)status("Verificando atualizações…");
@@ -146,7 +148,7 @@ final class GameUpdater {
     if(minimum<1||latest<minimum)throw new SecurityException("Versões inválidas");
     if(latest>APK_CODE){
      URL apk=https(m.getString("apk_url"));String hash=m.optString("apk_sha256","");
-     activity.runOnUiThread(()->{requiredVersion=Math.max(requiredVersion,latest);block();notifyApk(apk,m.optString("notes",""),true,latest,hash);});
+     activity.runOnUiThread(()->{requiredVersion=Math.max(requiredVersion,latest);defer(()->{block();notifyApk(apk,m.optString("notes",""),true,latest,hash);});});
      return;
     }
     if(requiredVersion>APK_CODE)throw new SecurityException("Manifesto anterior à atualização obrigatória");
@@ -158,7 +160,7 @@ final class GameUpdater {
     activity.runOnUiThread(()->{if(alive())allow();});
    }catch(Exception e){
     Log.i("CanarinhoUpdate","Falha ao consultar atualização",e);
-    activity.runOnUiThread(()->{if(alive())retryOrExit("Não foi possível validar a versão. Verifique a conexão para continuar.",()->check(true));});
+    activity.runOnUiThread(()->{if(alive())defer(()->retryOrExit("Não foi possível validar a versão. Verifique a conexão para continuar.",()->check(true)));});
    }finally{activity.runOnUiThread(()->checking=false);}
   },"CanarinhoUpdate").start();
  }

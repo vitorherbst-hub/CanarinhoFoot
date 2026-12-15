@@ -20,7 +20,38 @@ public class MainActivity extends Activity {
  private byte[] gameHtml;
  private JSONObject legacySave;
  private int stage=0;
- private boolean gateOpen=false, started=false;
+ private boolean gateOpen=false, started=false, resumed=false, gameReady=false;
+ private Runnable pendingBoundary;
+ private boolean boundaryInFlight=false, boundaryForce=false, boundarySaveWarned=false;
+ private final Runnable boundaryPoll=()->pumpUpdateBoundary();
+ // Main-thread only: the JS handshake freezes new actions before the native dialog is shown.
+ boolean hasPendingBoundary(){return pendingBoundary!=null;}
+ void deferUpdateUntilSafe(Runnable action){
+  if(isFinishing()||isDestroyed())return;
+  pendingBoundary=action;boundaryForce=false;boundarySaveWarned=false;
+  pumpUpdateBoundary();
+ }
+ void pumpUpdateBoundary(){
+  updateHandler.removeCallbacks(boundaryPoll);
+  if(!resumed||pendingBoundary==null||boundaryInFlight||isFinishing()||isDestroyed())return;
+  // Startup or already blocked (retry/install path): no game can be running.
+  if(!started||!gateOpen||!gameReady){applyUpdateBoundary();return;}
+  boundaryInFlight=true;
+  web.evaluateJavascript("(function(){try{return typeof window.prepareUpdate71==='function'?window.prepareUpdate71("+boundaryForce+"): 'waiting'}catch(e){return 'waiting'}})()",value->{
+   boundaryInFlight=false;
+   if(!resumed||pendingBoundary==null||isFinishing()||isDestroyed())return;
+   if("\"ready\"".equals(value)){applyUpdateBoundary();return;}
+   if("\"save_failed\"".equals(value)&&!boundarySaveWarned){
+    boundarySaveWarned=true;
+    Toast.makeText(this,"Atualização pendente. Não foi possível salvar a carreira; faça um backup e tente novamente.",Toast.LENGTH_LONG).show();
+   }
+   updateHandler.postDelayed(boundaryPoll,1000L);
+  });
+ }
+ private void applyUpdateBoundary(){
+  Runnable action=pendingBoundary;pendingBoundary=null;boundaryForce=false;boundarySaveWarned=false;
+  if(action!=null)action.run();
+ }
  private final android.os.Handler updateHandler=new android.os.Handler(android.os.Looper.getMainLooper());
  private final Runnable periodicCheck=new Runnable(){public void run(){if(updater!=null)updater.check();updateHandler.postDelayed(this,15*60*1000L);}};
  void setUpdateGate(boolean open){
@@ -28,6 +59,7 @@ public class MainActivity extends Activity {
   gateOpen=open;
   if(!open){web.setVisibility(View.INVISIBLE);web.onPause();return;}
   web.onResume();
+  if(gameReady)web.evaluateJavascript("if(typeof window.clearUpdateBoundary71==='function')window.clearUpdateBoundary71()",null);
   if(!started){started=true;startGame();}
   else if(stage==5||stage==-1)web.setVisibility(View.VISIBLE);
  }
@@ -76,7 +108,9 @@ public class MainActivity extends Activity {
      });return;
     }
     if(!(stage==5&&GAME.equals(url))&&!(stage==-1&&OLD.equals(url)))return;
+    gameReady=true;
     v.setVisibility(gateOpen?View.VISIBLE:View.INVISIBLE);
+    if(pendingBoundary!=null)pumpUpdateBoundary();
     v.evaluateJavascript("if(typeof exportBackup==='function'){exportBackup=function(){CanarinhoAndroid.saveBackup(JSON.stringify(s),'Canarinho_'+s.year+'_carreira.json')}}",null);
    }
   });
@@ -99,15 +133,16 @@ public class MainActivity extends Activity {
   stage=-1;web.loadUrl(OLD);web.setVisibility(gateOpen?View.VISIBLE:View.INVISIBLE);
   Toast.makeText(this,"Carreira mantida na versao integrada.",Toast.LENGTH_LONG).show();
  }
- @Override protected void onResume(){super.onResume();if(updater!=null)updater.check();updateHandler.removeCallbacks(periodicCheck);updateHandler.postDelayed(periodicCheck,15*60*1000L);}
- @Override protected void onPause(){updateHandler.removeCallbacks(periodicCheck);super.onPause();}
- @Override protected void onDestroy(){updateHandler.removeCallbacks(periodicCheck);super.onDestroy();}
+ @Override protected void onResume(){super.onResume();resumed=true;if(pendingBoundary!=null)pumpUpdateBoundary();else if(updater!=null)updater.check();updateHandler.removeCallbacks(periodicCheck);updateHandler.postDelayed(periodicCheck,15*60*1000L);}
+ @Override protected void onPause(){resumed=false;updateHandler.removeCallbacks(periodicCheck);updateHandler.removeCallbacks(boundaryPoll);super.onPause();}
+ @Override protected void onDestroy(){updateHandler.removeCallbacks(periodicCheck);updateHandler.removeCallbacks(boundaryPoll);pendingBoundary=null;super.onDestroy();}
  public class BackupBridge {
   @JavascriptInterface public void shareInvite(String name,String code){
    if(code==null||!code.matches("[A-F0-9]{12}"))return;
    String title=name==null?"Canarinho":name.substring(0,Math.min(40,name.length()));
    runOnUiThread(()->{Intent send=new Intent(Intent.ACTION_SEND);send.setType("text/plain");send.putExtra(Intent.EXTRA_TEXT,"Venha jogar a liga "+title+" no Canarinho Foot Manager! Código: "+code+"\nAbra Multiplayer > Entrar.");startActivity(Intent.createChooser(send,"Compartilhar convite"));});
   }
+  @JavascriptInterface public void updateBoundary(){runOnUiThread(()->{if(pendingBoundary!=null){boundaryForce=true;boundarySaveWarned=false;pumpUpdateBoundary();}});}
   @JavascriptInterface public void checkUpdates(){runOnUiThread(()->{if((stage==5||stage==-1)&&updater!=null)updater.check(true);});}
   @JavascriptInterface public void saveBackup(String content,String name){
    runOnUiThread(()->{pendingBackup=content;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);i.putExtra(Intent.EXTRA_TITLE,name);startActivityForResult(i,11);});

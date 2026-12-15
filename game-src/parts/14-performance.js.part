@@ -65,3 +65,47 @@ const onlineLiveBase69=onlineLiveHTML73;
 onlineLiveHTML73=function(r){const original=onlineLiveBase69(r);if(r.live)return original;const f=onlineLastOwn69(r);if(!f)return original;onlineFinalLoad69(r,f);const state=onlineFinal69;return `<section class="lab-card61"><h3>Fim de jogo · Rodada ${f.round}</h3><div class="lab-match61"><div>${badgeHTML(f.home)}<b>${esc(clubs[f.home])}</b></div><span>${f.hg} × ${f.ag}</span><div>${badgeHTML(f.away)}<b>${esc(clubs[f.away])}</b></div></div>${state.status==='ready'?matchSummary69(state.game):state.status==='failed'?'<p>Não foi possível consultar os detalhes.</p><button class="lab-light61" onclick="onlineRetryFinal69()">Tentar novamente</button>':'<p>Consultando súmula…</p>'}<button class="lab-primary61" onclick="onlineOpenLast69()">Ver súmula completa</button></section>`+original};
 /* END PERFORMANCE_69 */
 
+/* BEGIN UPDATE_BOUNDARY_71 */
+let updatePending71=false,updateLocked71=false,updateSaveRetry71=0;
+function onlineMatchActive71(){
+ const r=onlineData72,l=r?.league;
+ if(!l||!mpEl60('mp60')?.open)return false;
+ // A server-confirmed live round, or the live time window while awaiting its next poll.
+ const now=Date.now()+(Number(r.clockOffset)||0),due=Date.parse(l.due);
+ return !!r.live||(!l.paused&&l.state==='running'&&Number.isFinite(due)&&now>=due&&now<due+1800000);
+}
+function matchActive71(){return !!(fastRunning||finishDepth69||(m&&!m.done)||(wm&&!wm.done)||onlineMatchActive71())}
+function updateBanner71(message){
+ let el=document.getElementById('update-pending71');
+ if(!el){el=document.createElement('div');el.id='update-pending71';el.setAttribute('role','status');el.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483645;background:#293a30;color:#ffe585;font:600 12px system-ui;text-align:center;padding:5px;pointer-events:none';document.body.appendChild(el)}
+ if(el.textContent!==message)el.textContent=message;
+}
+window.prepareUpdate71=function(force=false){
+ updatePending71=true;
+ if(updateLocked71)return 'ready';
+ if(matchActive71()||mpBusy60){updateBanner71('Atualização pendente • termine a partida normalmente');return 'busy'}
+ if(!force&&(m?.done||wm?.done)){updateBanner71('Atualização pendente • obrigatória antes da próxima partida');return 'summary'}
+ if(s){
+  if(Date.now()<updateSaveRetry71)return 'save_failed';
+  let ok=false;try{ok=save()===true}catch(e){}
+  if(!ok){updateSaveRetry71=Date.now()+5000;updateBanner71('Falha ao salvar • faça um backup antes de atualizar');return 'save_failed'}
+ }
+ // JS and native callbacks are asynchronous. Lock synchronously in JS before replying ready.
+ updateLocked71=true;
+ const el=document.createElement('div');el.id='update-lock71';el.setAttribute('role','status');el.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#102c25;display:grid;place-items:center;color:#fff;font:600 15px system-ui';el.textContent='Preparando atualização…';document.body.appendChild(el);
+ return 'ready';
+};
+window.clearUpdateBoundary71=function(){updatePending71=false;updateLocked71=false;updateSaveRetry71=0;document.getElementById('update-pending71')?.remove();document.getElementById('update-lock71')?.remove()};
+function allowNextMatch71(){
+ if(!updatePending71&&!updateLocked71)return true;
+ if(!matchActive71()){updateSaveRetry71=0;try{window.CanarinhoAndroid?.updateBoundary()}catch(e){}}
+ return false;
+}
+const beginBoundary71=begin;begin=function(){if(allowNextMatch71())return beginBoundary71.apply(this,arguments)};
+const nextBoundary71=nextDirect;nextDirect=function(){if(allowNextMatch71())return nextBoundary71.apply(this,arguments)};
+const advanceBoundary71=thumbAdvance;thumbAdvance=function(){if(allowNextMatch71())return advanceBoundary71.apply(this,arguments)};
+const worldBoundary71=worldPlay;worldPlay=function(){if(allowNextMatch71())return worldBoundary71.apply(this,arguments)};
+const seasonBoundary71=newYear;newYear=function(){if(allowNextMatch71())return seasonBoundary71.apply(this,arguments)};
+// Block the short handshake interval, including keyboard-triggered buttons.
+for(const type of ['click','keydown','submit','touchstart'])document.addEventListener(type,e=>{if(updateLocked71){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+/* END UPDATE_BOUNDARY_71 */
