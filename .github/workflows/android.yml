@@ -77,6 +77,7 @@ jobs:
           node scripts/test_offline_economy81.js
           node scripts/test_offline_scorers82.js
           node scripts/test_development86.js
+          node scripts/test_reports_discipline88.js
       - name: Compilar APK de teste
         run: gradle assembleDebug --no-daemon
       - name: Verificar assinatura e preparar APK
