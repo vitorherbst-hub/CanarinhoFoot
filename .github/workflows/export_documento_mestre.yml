@@ -1,0 +1,24 @@
+name: Exportar fonte v65 para documento mestre
+on:
+  push:
+    branches: [backup/documento-mestre-v65]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bc1282407528de0108c21bc483a148988f6f08bf
+          persist-credentials: false
+      - name: Exportar somente arquivos rastreados do commit v65
+        run: |
+          git rev-parse HEAD
+          git archive --format=zip --prefix=CanarinhoFoot-v65/ -o CanarinhoFoot-v65-fonte.zip HEAD
+          sha256sum CanarinhoFoot-v65-fonte.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CanarinhoFoot-v65-fonte
+          path: CanarinhoFoot-v65-fonte.zip
+          retention-days: 7
