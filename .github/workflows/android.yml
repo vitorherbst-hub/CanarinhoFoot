@@ -109,8 +109,8 @@ jobs:
     if: >-
       ${{ github.ref == 'refs/heads/release/v111' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.before == '6abff3c8d53ec25783e6944a60e1c21502fdf523' &&
-      github.event.head_commit.message == 'PUBLICAR V111 REV48 - autorizado 2026-12-16')) }}
+      (github.event_name == 'push' && github.event.before == 'ddde890d0baba9a2ff91b93420d0739ac2cd6a08' &&
+      github.event.head_commit.message == 'PUBLICAR V111 REV48 - corrigir dependencias Gradle')) }}
     needs: build
     permissions:
       contents: write
@@ -178,7 +178,7 @@ jobs:
       - name: Compilar APK release (lint obrigatório)
         run: |
           for attempt in 1 2 3; do
-            if gradle assembleRelease --no-daemon; then exit 0; fi
+            if gradle assembleRelease --no-daemon --refresh-dependencies; then exit 0; fi
             if [ "$attempt" = 3 ]; then exit 1; fi
             sleep $((attempt * 20))
           done
