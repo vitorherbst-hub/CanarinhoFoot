@@ -4,3 +4,6 @@
 - Online: trigger privado registra `highlight_scene76` para novas finalizações; o resultado oficial permanece em `kind`. Todos os clientes recebem a mesma cena. A classificação é narrativa (inclusive pênalti ilustrativo, não um motor de cobrança autônomo); eventos anteriores sem metadado têm destaque genérico. Nenhuma alteração nos resultados, sorteios, escalações, saldos, lesões ou suspensões. Somente gols/defesas/chances já gerados podem ser exibidos.
 - Modo visual: SVG leve sem download; botão pular; proteção para atualização de aplicativo durante destaque; animação respeita redução de movimento. Sem atribuir trave, barreira ou corte como fatos quando o motor não distingue esses resultados.
 - Testes automatizados e homologação do navegador; confirmação da distribuição e aparelho físico separadas.
+
+## Rev14A / V77 (8.12.1)
+Correção do primeiro quadro da animação: progresso limitado a [0,1], evitando índice negativo quando o timestamp de requestAnimationFrame precede performance.now(). Validação em Chromium com viewport móvel: inicialização, placar antes/depois, fechamento automático, pular e ausência de erro JavaScript. A numeração técnica foi incrementada para evitar colisão com o build V76 já disparado. Nenhuma alteração no servidor em relação à Rev14.

@@ -108,19 +108,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.12-melhores-momentos-expandidos-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.12.1-melhores-momentos-expandidos-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.12-melhores-momentos-expandidos-beta-teste-APK
-          path: Canarinho-8.12-melhores-momentos-expandidos-beta-teste.apk
+          name: Canarinho-8.12.1-melhores-momentos-expandidos-beta-teste-APK
+          path: Canarinho-8.12.1-melhores-momentos-expandidos-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.12 - v76 Rev14 melhores momentos expandidos e publicar v76')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.12.1 - v77 Rev14A correcao animacao e publicar v77')) }}
     needs: build
     permissions:
       contents: write
@@ -233,7 +233,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.12 Melhores Momentos Expandidos Beta" --notes "Escanteio, falta, cruzamento e cara a cara; configuracoes e placar revelado com suspense; V74 preservada." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.12.1 Melhores Momentos Expandidos Beta" --notes "Escanteio, falta, cruzamento e cara a cara; configuracoes e placar revelado com suspense; V74 preservada." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
