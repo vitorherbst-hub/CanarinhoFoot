@@ -1,5 +1,5 @@
 # Canarinho Foot Manager — Base mestre de desenvolvimento
-**Referência atual:** V84 / Revisão 21 / 8.13.4 Interface e Desempenho Beta. Continuidade de V83 Rev20. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
+**Referência atual:** V85 / Revisão 22 / 8.13.5 Próxima Partida Beta. Continuidade de V84 Rev21. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
 
 ## Regra permanente — Carreira e Online
 A Carreira é a referência visual e funcional. Toda revisão deve verificar os dois modos na mesma entrega, preferir renderizadores compartilhados e adaptadores de dados separados. Nenhum efeito Online pode ser inventado ou calculado pelo cliente quando o servidor é a autoridade. Se o motor Online ainda não oferece a operação, registrar a lacuna com requisito de servidor, em vez de simular um botão funcional. Não afirmar equivalência integral sem teste real. Manter a experiência simples, jogável com uma mão e com o mínimo de escolhas desnecessárias.
@@ -15,6 +15,8 @@ A Carreira é a referência visual e funcional. Toda revisão deve verificar os 
 - V83: Jogos em Tabela/Copas navega uma rodada ou fase por vez (anterior, próxima, seleção direta e rodada atual). Consulta somente: não avança partida, calendário ou save. Carreira usa agenda e súmulas da temporada; futuros confrontos indefinidos não são inventados. Online usa janela já carregada e RPC autorizada `calendar87` somente sob demanda para outras rodadas da temporada, sem ampliar consultas periódicas. Estados separados por conta/carreira, competição e temporada.
 
 - V84: Tabela inicia com banner do próximo confronto (competição/fase, clubes e posições na classificação pertinente; mata-mata sem posição fictícia e confronto indefinido sinalizado). Mercado exibe HAB nas propostas e negociações, Carreira e Online, sem inventar habilidade ausente. Otimizar consultas: carregar confrontos apenas da rodada selecionada, normalizar busca uma vez, indexar atletas/propostas e clubes humanos por renderização. Sem alterar probabilidades, saves, polling ou regras esportivas.
+
+- V85: botão de próxima partida/rodada (dock, início, pós-jogo) exibe campeonato e fase dentro do botão, em segunda linha: rodada do Brasileiro, fase de grupos e rodada, mata-mata e fase, final, Copa do Mundo. Online usa rodada real e preserva ação Ao vivo e pausa. Nenhuma informação de adversário no botão; banner da Tabela mantém confrontos e posições. Não alterar escalação, rodízio, ação original, bloqueios ou saves.
 
 ## Matriz de continuidade
 | Setor | Carreira | Online | Pendência |

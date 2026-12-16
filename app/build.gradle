@@ -7,7 +7,7 @@ android {
   applicationId 'br.com.canarinho.footmanager'
   minSdk 23
   targetSdk 35
-  versionCode 84
-  versionName '8.13.4-interface-desempenho-beta'
+  versionCode 85
+  versionName '8.13.5-proxima-partida-beta'
  }
 }

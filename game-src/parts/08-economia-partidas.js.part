@@ -91,24 +91,29 @@ function futurePairs65(e){
  if(s.calendar.slice(s.cursor,idx).some(x=>x.id===e.id))return [];
  return eventGames(e);
 }
-function nextMatchText65(){
- if(!s||s.fired||worldDue())return '';
- const e=upcoming23();if(!e)return '';
- const g=futurePairs65(e).find(x=>x.includes(s.club));
- if(!g)return esc(eventLabel(e))+' · Adversário a definir';
- const away=g[1]===s.club,opp=away?g[0]:g[1];
- return esc(eventLabel(e))+' · '+esc(clubs[opp])+' · '+(away?'Fora':'Casa');
+/* BEGIN NEXT_ACTION_85 */
+// Read-only context; match actions and lineup remain unchanged.
+function phaseText85(phase,stage){
+ const raw=String(phase||'');
+ if(raw==='Grupos')return 'Fase de grupos · Rodada '+(Number(stage)+1);
+ const group=raw.match(/^Grupos (\d+)$/);if(group)return 'Fase de grupos · Rodada '+group[1];
+ const names={'16 avos':'16 avos de final','Oitavas':'Oitavas de final','Quartas':'Quartas de final','Semifinal':'Semifinal','Final':'Final'};
+ return names[raw]?(raw==='Final'?'Final':'Mata-mata · '+names[raw]):raw;
 }
-function nextMatchCaption65(){const label=nextMatchText65();return label?`<small class="next-fixture65" style="display:block;text-align:center;padding:3px 8px;font-size:11px;line-height:1.3;grid-column:1/-1;color:inherit">${label}</small>`:''}
+function careerNextContext85(){
+ if(!s||s.fired)return '';
+ if(worldDue()){const w=s.worlds?.[s.year];return 'Copa do Mundo · '+(w?.decided&&!w.done?phaseText85(wcPhases[w.round],w.round):'Convites / preparação');}
+ const e=upcoming23();if(!e)return '';
+ return e.id==='liga'?leagueName()+' · Rodada '+(Number(e.stage)+1):competitionName(e.id)+' · '+phaseText85(e.phase,e.stage);
+}
+function onlineNextContext85(l){return l?.state==='running'&&Number.isInteger(l.round)&&l.round>=1&&l.round<=38?'Brasileirão · Rodada '+l.round:''}
+function nextActionHTML85(action,context){return context?`<span class="next-action85-title">${esc(action)}</span><span class="next-action85-context">${esc(context)}</span>`:esc(action)}
+/* END NEXT_ACTION_85 */
 const dock65Base=thumbCareerDock;
-thumbCareerDock=function(){return dock65Base().replace(/(<button class="thumb-main" onclick="thumbAdvance\(\)">[\s\S]*?<\/button>)/,'$1'+nextMatchCaption65())};
-const dashboard65Base=dashboard61;
-dashboard61=function(){return dashboard65Base().replace('</button><button class="lab-light61" onclick="thumbTab(\'Táticas\')">Escalação','</button>'+nextMatchCaption65()+'<button class="lab-light61" onclick="thumbTab(\'Táticas\')">Escalação')};
+thumbCareerDock=function(){return dock65Base().replace(/(<button class="thumb-main" onclick="thumbAdvance\(\)">)[\s\S]*?(<\/button>)/,(_,a,b)=>a+nextActionHTML85(thumbActionLabel(),careerNextContext85())+b)};
 const live65Base=live;
 live=function(){
  live65Base();if(!m?.own||fastRunning)return;
- const ctrl=document.getElementById('retro-controls');
- if(m.done&&ctrl&&!ctrl.querySelector('.next-fixture65')){const btn=ctrl.querySelector('#next-match');if(btn)btn.insertAdjacentHTML('afterend',nextMatchCaption65())}
  const overlay=document.getElementById('penalty-choice65');
  if(m.penalty65&&!overlay){const el=document.createElement('div');el.id='penalty-choice65';el.innerHTML=penaltyChoiceHTML65();app.appendChild(el)}
  if(!m.penalty65&&overlay)overlay.remove();
