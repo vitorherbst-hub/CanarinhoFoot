@@ -1,13 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: ['homologacao/v99']
-  workflow_dispatch:
-    inputs:
-      sign_candidate:
-        description: 'Gerar APK de homologação assinado (sem release e sem atualização automática)'
-        type: boolean
-        default: false
+    branches: ['release/v100']
 permissions:
   contents: read
 jobs:
@@ -75,27 +69,26 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.14.9-homologacao-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.15.0-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.14.9-homologacao-beta-teste-APK
-          path: Canarinho-8.14.9-homologacao-beta-teste.apk
+          name: Canarinho-8.15.0-beta-teste-APK
+          path: Canarinho-8.15.0-beta-teste.apk
           if-no-files-found: error
 
-  sign_candidate:
+  publish:
     if: >-
-      ${{ github.ref == 'refs/heads/homologacao/v99' &&
-      (github.event_name == 'workflow_dispatch' && inputs.sign_candidate) &&
-      vars.CANARINHO_V99_SIGN_APPROVED == 'true' }}
+      ${{ github.ref == 'refs/heads/release/v100' &&
+      github.event_name == 'push' &&
+      github.event.head_commit.message == 'Canarinho V100: publicar atualizacao autorizada' }}
     needs: build
     permissions:
-      contents: read
+      contents: write
     runs-on: ubuntu-24.04
     concurrency:
-      group: canarinho-homologation
+      group: canarinho-production
       cancel-in-progress: false
-    environment: canarinho-homologation
     env:
       DIST_REPO: ${{ github.repository }}
       PUBLIC_URL: https://github.com/${{ github.repository }}/releases
@@ -129,21 +122,20 @@ jobs:
           MASTER: ${{ secrets.CANARINHO_MASTER_KEY }}
           CANARINHO_VAULT_READ_ONLY: '1'
         run: bash scripts/signing_vault.sh
-      - name: Configurar ambiente isolado e desativar feed oficial
+      - name: Configurar nuvem existente e feed oficial
         env:
-          STAGING_URL: ${{ vars.CANARINHO_STAGING_SUPABASE_URL }}
-          STAGING_KEY: ${{ vars.CANARINHO_STAGING_SUPABASE_PUBLISHABLE_KEY }}
-          PROD_URL: ${{ vars.CANARINHO_SUPABASE_URL }}
+          SUPABASE_URL: ${{ vars.CANARINHO_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.CANARINHO_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
-          [[ "$STAGING_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]]
-          [[ "$STAGING_KEY" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]]
-          BUNDLED=$(sed -n 's/^project_url=//p' app/src/main/assets/cloud.properties)
-          test -n "$BUNDLED"
-          test "$STAGING_URL" != "$BUNDLED"
-          test "$STAGING_URL" != "$PROD_URL"
-          printf 'project_url=%s\npublishable_key=%s\n' "$STAGING_URL" "$STAGING_KEY" > app/src/main/assets/cloud.properties
-          printf 'feed_url=\npublic_key_der_base64=\n' > app/src/main/assets/updates.properties
+          URL="${SUPABASE_URL:-$(sed -n 's/^project_url=//p' app/src/main/assets/cloud.properties)}"
+          KEY="${SUPABASE_KEY:-$(sed -n 's/^publishable_key=//p' app/src/main/assets/cloud.properties)}"
+          test "$URL" = 'https://qqbvfvpnejewutmopjfw.supabase.co'
+          [[ "$KEY" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]]
+          printf 'project_url=%s\npublishable_key=%s\n' "$URL" "$KEY" > app/src/main/assets/cloud.properties
+          PUB=$(openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -outform DER | openssl base64 -A)
+          test -n "$PUB"
+          printf 'feed_url=%s/latest/download/updates.json\npublic_key_der_base64=%s\n' "$PUBLIC_URL" "$PUB" > app/src/main/assets/updates.properties
       - name: Recuperar pacote de escudos validado no build
         uses: actions/download-artifact@v4
         with:
@@ -168,35 +160,34 @@ jobs:
           "$TOOLS/apksigner" sign --ks "$CANARINHO_VAULT_DIR/canarinho.p12" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
           rm -f public/*.idsig
-      - name: Verificar continuidade e gerar evidência
+      - name: Verificar continuidade e criar manifesto assinado
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
+          test "$CODE" = 100
           DIST="$RUNNER_TEMP/distribution"
           test -s "$DIST/updates.json"
           openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -out "$RUNNER_TEMP/update-pub.pem"
           python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk" > public/certificado.txt
-          (cd public && sha256sum "Canarinho-$CODE.apk" > SHA256SUMS.txt)
-          printf 'APK de homologacao; instalar somente em dispositivo e conta de teste. Sem feed oficial.\n' > public/LEIA-ME.txt
-      - name: Criptografar pacote de homologação (repositório público)
-        env:
-          ARTIFACT_KEY: ${{ secrets.CANARINHO_HOMOLOGATION_ARTIFACT_KEY }}
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ "$ARTIFACT_KEY" =~ ^[a-fA-F0-9]{64}$ ]]
-          tar -cf "$RUNNER_TEMP/candidate.tar" -C public .
-          printf '%s\n' "$ARTIFACT_KEY" | gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 --s2k-mode 3 --s2k-count 65011712 --output "$RUNNER_TEMP/Canarinho-V99-homologacao.tar.gpg" "$RUNNER_TEMP/candidate.tar"
-          rm -f "$RUNNER_TEMP/candidate.tar"
-          rm -rf public
-      - name: Disponibilizar somente artefato criptografado de homologação
+          MIN=$(python3 -c 'import base64,json,sys; print(int(json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["min_apk"]))' "$DIST/updates.json")
+          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V100: melhorias de Carreira e Online, interface, elenco, clube, partidas, estatisticas, competicoes e seguranca de atualizacao. Recursos Online novos dependem de capacidade do servidor."
+      - name: Disponibilizar APK assinado
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-V99-homologacao-assinada
-          path: ${{ runner.temp }}/Canarinho-V99-homologacao.tar.gpg
+          name: Canarinho-V100-distribuicao-assinada
+          path: public/
           if-no-files-found: error
-          retention-days: 7
+      - name: Publicar release no proprio CanarinhoFoot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CODE=100
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.15.0 Beta (V100)" --notes "Publicacao direta autorizada pelo proprietario; melhorias V86-V99. Sem migracoes no Supabase de producao. Homologacao manual dispensada. Atualizacao opcional; preserve o aplicativo instalado." --latest
+          curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
+          cmp public/updates.json "$RUNNER_TEMP/published.json"
+          curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
+          cmp "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/published.apk"
       - name: Remover material de assinatura do runner
         if: always()
-        run: rm -rf "$RUNNER_TEMP/canarinho-signing" "$RUNNER_TEMP/canarinho-vault.tar.gpg" "$RUNNER_TEMP/candidate.tar" "$RUNNER_TEMP/aligned.apk" public
+        run: rm -rf "$RUNNER_TEMP/canarinho-signing" "$RUNNER_TEMP/canarinho-vault.tar.gpg" "$RUNNER_TEMP/aligned.apk" public
