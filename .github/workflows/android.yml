@@ -1,7 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: [main, 'feature/atualizador-3.4', 'feature/canarinho-5.0']
+    branches: ['homologacao/v99']
   workflow_dispatch:
     inputs:
       sign_candidate:
