@@ -2311,6 +2311,86 @@ const seasonBoundary71=newYear;newYear=function(){if(allowNextMatch71())return s
 // Block the short handshake interval, including keyboard-triggered buttons.
 for(const type of ['click','keydown','submit','touchstart'])document.addEventListener(type,e=>{if(updateLocked71){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
 /* END UPDATE_BOUNDARY_71 */
+
+/* BEGIN HIGHLIGHTS_75 */
+// Presentation only: never draw another random number or alter a result.
+function highlightOutcome75(before,after,targetBefore,targetAfter){return after>before?'goal':targetAfter>targetBefore?'save':'miss'}
+function highlightStyle75(minute,team,who){return ((minute+Number(team||0)+String(who||'').length)%4===0)?'header':'shot'}
+function highlightOnlineKind75(kind){return ({goal:'goal',save:'save',chance:'miss'})[kind]||null}
+function highlightKey75(e){return JSON.stringify([e.id??null,e.home,e.club,e.minute,e.kind,e.athlete??e.player_name])}
+function highlightOutcomeText75(outcome){return ({goal:'GOOOOOL!',save:'DEFENDEU O GOLEIRO!',miss:'NÃO FOI GOL!'})[outcome]||''}
+function highlightIntro75(type){return ({penalty:['PÊNALTI!','O jogador se prepara para a cobrança…'],shootout:['DISPUTA DE PÊNALTIS','A torcida prende a respiração…'],header:['CRUZAMENTO NA ÁREA','Subiu para cabecear…'],shot:['GRANDE CHANCE!','Preparou a finalização…']})[type]||['MELHOR MOMENTO','A bola vai em direção ao gol…']}
+let highlightActive75=null,highlightQueue75=[],highlightSeen75={key:'',seen:new Set()},highlightGeneration75=0;
+function highlightCareerEnabled75(g){return !!(m&&g===m.own&&!fastRunning&&s?.matchMode!=='instant'&&!m.done)}
+function highlightValid75(e){
+ if(e.mode==='career')return m===e.match&&!fastRunning&&s?.matchMode!=='instant';
+ const r=onlineData72,l=r?.league;
+ return !!(l&&mpEl60('mp60')?.open&&onlineTab72==='Ao vivo'&&r.live&&e.context===[owner52(),l.id,l.season,l.round,highlightSelected75(r)].join('|'));
+}
+function highlightSelected75(r){const l=r.league,fs=(r.matches||[]).filter(f=>f.season===l.season&&f.round===l.round);return (fs.find(f=>f.home===onlineSelectedHome73)||fs.find(f=>f.home===l.club||f.away===l.club)||fs[0])?.home}
+function highlightClose75(next=true){highlightGeneration75++;const a=highlightActive75;highlightActive75=null;if(a){clearTimeout(a.reveal);clearTimeout(a.close);try{a.el.close()}catch(_){}a.el.remove()}if(next)highlightPump75()}
+function highlightPump75(){
+ if(highlightActive75||typeof document==='undefined')return;
+ while(highlightQueue75.length){
+  const e=highlightQueue75.shift();if(!highlightValid75(e))continue;
+  const el=document.createElement('dialog'),gen=++highlightGeneration75;
+  el.id='highlight75';el.setAttribute('aria-label','Melhor momento da partida');
+  el.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-width:92vw;max-height:90vh;box-sizing:border-box;border:1px solid #547b64;border-radius:20px;background:#102d24;color:white;padding:18px;z-index:2147483644;text-align:center;box-shadow:0 12px 60px #000b;';
+  const [title,lead]=highlightIntro75(e.type);
+  el.innerHTML='<style>#highlight75::backdrop{background:#000b}#highlight75 .hl-ball75{animation:hlKick75 1.15s ease-in-out forwards}@keyframes hlKick75{0%{transform:translate(0,0)}100%{transform:translate(110px,-54px)}}@media(prefers-reduced-motion:reduce){#highlight75 .hl-ball75{animation:none}}</style>'+
+  '<small style="color:#b4dfba;letter-spacing:1px">MELHORES MOMENTOS · '+esc(e.minute)+'′ · 1×</small><h2 style="margin:12px 0;color:#ffdf70">'+esc(title)+'</h2>'+
+  '<div style="display:flex;justify-content:center;align-items:center;gap:12px">'+badgeHTML(e.team)+'<strong>'+esc(clubs[e.team]||'Clube')+'</strong></div><p style="font-size:19px;font-weight:700;margin:10px 0">'+esc(e.who||'')+'</p>'+
+  '<svg viewBox="0 0 260 120" role="img" aria-label="Ilustração da finalização" style="width:100%;max-height:120px;border-radius:10px;background:#206941"><path d="M0 90H260M130 0V120M170 14H250V90H170Z" stroke="#bce8bf" fill="none" stroke-width="2"/><path d="M210 18H252V65H210Z M224 18V65 M238 18V65 M210 32H252 M210 48H252" fill="none" stroke="white" stroke-width="2"/><g class="hl-ball75"><circle cx="100" cy="95" r="8" fill="white"/><path d="m100 91 4 3-2 4h-4l-2-4z" fill="#183529"/></g></svg>'+
+  '<p id="highlight-lead75" style="min-height:48px;font-size:17px">'+esc(lead)+'</p><strong id="highlight-result75" aria-live="polite" style="display:block;min-height:35px;font-size:24px"></strong><button type="button" id="highlight-skip75" class="lab-light61" style="width:100%;margin-top:12px">Pular lance ›</button>';
+  document.body.appendChild(el);
+  const a=highlightActive75={el,event:e,reveal:null,close:null};
+  el.addEventListener('cancel',ev=>{ev.preventDefault();highlightClose75()});
+  el.querySelector('#highlight-skip75').onclick=()=>highlightClose75();
+  try{if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','')}catch(_){el.setAttribute('open','')}
+  a.reveal=setTimeout(()=>{if(highlightGeneration75!==gen||!highlightValid75(e)){if(highlightActive75===a)highlightClose75();return}const out=el.querySelector('#highlight-result75');out.textContent=highlightOutcomeText75(e.outcome);out.style.color=e.outcome==='goal'?'#ffdf70':'#e1efe6';el.querySelector('#highlight-lead75').textContent=e.score?e.score.join(' × '):'Lance confirmado';if(e.mode==='career'&&e.outcome==='goal')goalSound();},1250);
+  a.close=setTimeout(()=>{if(highlightActive75===a)highlightClose75()},2750);return;
+ }
+}
+function highlightEnqueue75(e){if(!highlightValid75(e))return;highlightQueue75.push(e);if(highlightQueue75.length>3)highlightQueue75.shift();highlightPump75()}
+function highlightWithQuietGoal75(fn){const sound=goalSound;goalSound=()=>{};try{return fn()}finally{goalSound=sound}}
+const highlightChanceBase75=resolveChance;
+resolveChance=function(g,p){
+ if(!highlightCareerEnabled75(g))return highlightChanceBase75(g,p);
+ const before=g.x+g.y,target=m.onTarget[p.side],type=highlightStyle75(m.minute,p.team,p.who);
+ const result=highlightWithQuietGoal75(()=>highlightChanceBase75(g,p));
+ const outcome=highlightOutcome75(before,g.x+g.y,target,m.onTarget[p.side]);
+ if(outcome==='goal'||outcome==='save'||type==='header')highlightEnqueue75({mode:'career',match:m,minute:m.minute,team:p.team,who:p.who,type,outcome,score:[g.x,g.y]});
+ return result;
+};
+const highlightPenaltyBase75=resolvePenalty65;
+resolvePenalty65=function(g,side,team,p,keeper,j=null){
+ if(!highlightCareerEnabled75(g))return highlightPenaltyBase75(g,side,team,p,keeper,j);
+ const before=g.x+g.y,target=m.onTarget[side],result=highlightWithQuietGoal75(()=>highlightPenaltyBase75(g,side,team,p,keeper,j));
+ highlightEnqueue75({mode:'career',match:m,minute:m.minute,team,who:p.name,type:'penalty',outcome:g.x+g.y>before?'goal':'miss',score:[g.x,g.y]});return result;
+};
+const highlightShootoutBase75=penaltyTick;
+penaltyTick=function(){
+ const shoot=m?.shootout,k=shoot?.kicks[shoot.i],g=m?.own,show=k&&highlightCareerEnabled75(g);
+ const result=highlightShootoutBase75();
+ if(show)highlightEnqueue75({mode:'career',match:m,minute:90,team:k.side===0?g.a:g.b,who:'Cobrança decisiva',type:'shootout',outcome:k.ok?'goal':'miss',score:[shoot.a,shoot.b]});
+ return result;
+};
+const highlightTickBase75=tick;
+tick=function(){if(highlightActive75?.event.mode==='career'){if(!highlightValid75(highlightActive75.event))highlightClose75(false);else if(!fastRunning)return}return highlightTickBase75()};
+const highlightFastBase75=fastFinish;
+fastFinish=function(){highlightQueue75=highlightQueue75.filter(e=>e.mode!=='career');if(highlightActive75?.event.mode==='career')highlightClose75(false);return highlightFastBase75()};
+function highlightOnlineObserve75(r){
+ const l=r?.league,home=l&&highlightSelected75(r);
+ if(!l||!r.live||home==null||onlineTab72!=='Ao vivo'||!mpEl60('mp60')?.open){highlightSeen75={key:'',seen:new Set()};if(highlightActive75?.event.mode==='online')highlightClose75(false);highlightQueue75=highlightQueue75.filter(e=>e.mode!=='online');return}
+ const key=[owner52(),l.id,l.season,l.round,home].join('|'),events=(r.live.events||[]).filter(e=>e.home===home);
+ if(highlightSeen75.key!==key){highlightSeen75={key,seen:new Set(events.map(highlightKey75))};highlightQueue75=highlightQueue75.filter(e=>e.mode!=='online');if(highlightActive75?.event.mode==='online')highlightClose75(false);return}
+ for(const e of events){const id=highlightKey75(e);if(highlightSeen75.seen.has(id))continue;highlightSeen75.seen.add(id);const outcome=highlightOnlineKind75(e.kind);if(outcome&&Number(e.minute)>=Number(r.live.minute)-2)highlightEnqueue75({mode:'online',context:key,minute:e.minute,team:e.club,who:e.player_name,type:'shot',outcome})}
+}
+const highlightRenderBase75=onlineRender72;
+onlineRender72=function(){const result=highlightRenderBase75();highlightOnlineObserve75(onlineData72);return result};
+const highlightCloseMPBase75=window.closeMP60;
+window.closeMP60=function(){highlightQueue75=highlightQueue75.filter(e=>e.mode!=='online');if(highlightActive75?.event.mode==='online')highlightClose75(false);highlightSeen75={key:'',seen:new Set()};return highlightCloseMPBase75()};
+/* END HIGHLIGHTS_75 */
 /* BEGIN OPENING_68 */
 function showOpening68(){
  let overlay=null, timer=0, finished=false;

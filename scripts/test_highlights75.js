@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
+const block=html.split('/* BEGIN HIGHLIGHTS_75 */')[1].split('/* END HIGHLIGHTS_75 */')[0];
+const ctx={window:{closeMP60(){}},resolveChance(){},resolvePenalty65(){},penaltyTick(){},tick(){},fastFinish(){},onlineRender72(){},goalSound(){},m:null,s:null,fastRunning:false};
+vm.createContext(ctx);vm.runInContext(block,ctx);
+assert.equal(ctx.highlightOutcome75(1,2,0,1),'goal');assert.equal(ctx.highlightOutcome75(1,1,0,1),'save');assert.equal(ctx.highlightOutcome75(1,1,1,1),'miss');
+assert.equal(ctx.highlightOnlineKind75('goal'),'goal');assert.equal(ctx.highlightOnlineKind75('save'),'save');assert.equal(ctx.highlightOnlineKind75('chance'),'miss');assert.equal(ctx.highlightOnlineKind75('red'),null);
+assert.equal(ctx.highlightStyle75(1,0,'abc'),'header');assert.equal(ctx.highlightStyle75(2,0,'abc'),'shot');
+assert.equal(ctx.highlightKey75({home:1,club:2,minute:3,kind:'goal',player_name:'X'}),ctx.highlightKey75({home:1,club:2,minute:3,kind:'goal',player_name:'X'}));
+ctx.m={own:{},done:false};ctx.s={matchMode:'full'};assert(ctx.highlightCareerEnabled75(ctx.m.own));ctx.fastRunning=true;assert(!ctx.highlightCareerEnabled75(ctx.m.own));ctx.fastRunning=false;ctx.s.matchMode='instant';assert(!ctx.highlightCareerEnabled75(ctx.m.own));
+assert(block.includes('1250')&&block.includes('2750'));assert(!block.includes('Math.random'));
+console.log('PASS: highlights outcome, deterministic narrative, event identity, instant bypass; no extra random draws');

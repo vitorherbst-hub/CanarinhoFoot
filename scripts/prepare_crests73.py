@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepare embedded club crests from a pinned source, never at runtime."""
-import argparse,base64,concurrent.futures,hashlib,json,re,time,urllib.parse,urllib.request,xml.etree.ElementTree as ET
+import argparse,os,base64,concurrent.futures,hashlib,json,re,time,urllib.parse,urllib.request,xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CONFIG=json.loads((ROOT/'game-src/crests73.json').read_text())
@@ -12,7 +12,10 @@ MAX_SVG=2*1024*1024  # Sevilla has a verified 1,347,524-byte source SVG.
 def fetch(url,limit):
     for n in range(3):
         try:
-            req=urllib.request.Request(url,headers={'User-Agent':'Canarinho-Crest-Build/73','Accept':'*/*'})
+            headers={'User-Agent':'Canarinho-Crest-Build/73','Accept':'*/*'}
+            if urllib.parse.urlsplit(url).netloc=='api.github.com' and os.environ.get('GH_TOKEN'):
+                headers['Authorization']='Bearer '+os.environ['GH_TOKEN']
+            req=urllib.request.Request(url,headers=headers)
             with urllib.request.urlopen(req,timeout=25) as r:
                 b=r.read(limit+1)
             if len(b)>limit: raise ValueError('Asset exceeds limit')
