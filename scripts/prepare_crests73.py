@@ -7,6 +7,7 @@ CONFIG=json.loads((ROOT/'game-src/crests73.json').read_text())
 HTML=ROOT/'app/src/main/assets/index.html'
 MARK='/* CREST_PACK_73 */{}'
 MAX=8*1024*1024
+MAX_SVG=2*1024*1024  # Sevilla has a verified 1,347,524-byte source SVG.
 
 def fetch(url,limit):
     for n in range(3):
@@ -21,7 +22,7 @@ def fetch(url,limit):
             time.sleep(2**n)
 
 def validate_svg(data):
-    if b'<!ENTITY' in data.upper() or len(data)>1024*1024: raise ValueError('Unsafe SVG')
+    if b'<!ENTITY' in data.upper() or len(data)>MAX_SVG: raise ValueError('Unsafe SVG')
     tree=ET.fromstring(data)
     if tree.tag!='{http://www.w3.org/2000/svg}svg' and tree.tag!='svg':raise ValueError('Not SVG')
     for el in tree.iter():
@@ -40,14 +41,18 @@ def get_pack():
     tree_sha=commit['commit']['tree']['sha']
     tree=json.loads(fetch(f'https://api.github.com/repos/{repo}/git/trees/{tree_sha}?recursive=1',32*1024*1024))
     if tree.get('truncated') or tree.get('sha')!=tree_sha:raise ValueError('Source tree not verified')
-    blobs={x['path']:x['sha'] for x in tree['tree'] if x['type']=='blob'}
+    blobs={x['path']:x for x in tree['tree'] if x['type']=='blob'}
     def load(item):
         name,path=item
         if path not in blobs:raise ValueError('Missing source path '+path)
-        data=fetch(f'https://raw.githubusercontent.com/{repo}/{rev}/'+urllib.parse.quote(path),1024*1024)
+        entry=blobs[path]
+        if not 0<entry['size']<=MAX_SVG:raise ValueError('Asset exceeds limit: '+path)
+        data=fetch(f'https://raw.githubusercontent.com/{repo}/{rev}/'+urllib.parse.quote(path),entry['size'])
         sha=hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
-        if sha!=blobs[path]:raise ValueError('Hash mismatch '+path)
-        return name,{'source_sha':sha,'data':'data:image/svg+xml;base64,'+base64.b64encode(validate_svg(data)).decode()}
+        if len(data)!=entry['size'] or sha!=entry['sha']:raise ValueError('Hash mismatch '+path)
+        try:validate_svg(data)
+        except (ValueError,ET.ParseError) as e:raise ValueError(f'{path}: {e}') from e
+        return name,{'source_sha':sha,'data':'data:image/svg+xml;base64,'+base64.b64encode(data).decode()}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         items=dict(pool.map(load,CONFIG['clubs'].items()))
     return {'revision':rev,'items':items}
