@@ -42,11 +42,10 @@ function thumbActionLabel(){if(s.fired)return 'PROPOSTAS DE EMPREGO';if(worldDue
 function thumbAdvance(){if(s.fired){thumbTab('Técnico');return}if(worldDue()){let w=s.worlds[s.year];if(tab==='Seleção'&&w?.decided&&!w.done){worldPlay();return}openWorld();return}if(!nextEvent()){newYear();return}while(nextEvent()&&!worldDue()&&!s.fired){let before=s.cursor;begin();if(m||s.cursor===before)return}if(worldDue())openWorld();else if(s.fired)thumbTab('Técnico');else render()}
 function thumbMenu(){uiToggle102('thumb-menu','menu33-backdrop','thumb-more')}
 function thumbCareerDock(){return careerDock102()}
-let thumbObserved=null,thumbObserver=null;
-function syncThumbDock(){let dock=document.querySelector('.thumb-dock');if(dock===thumbObserved&&dock)return;if(thumbObserver)thumbObserver.disconnect();thumbObserved=dock;let update=()=>document.documentElement.style.setProperty('--thumb-space',dock&&dock.isConnected?Math.ceil(dock.getBoundingClientRect().height+8)+'px':'0px');update();if(dock&&typeof ResizeObserver!=='undefined'){thumbObserver=new ResizeObserver(update);thumbObserver.observe(dock)}}
+function syncThumbDock(){uiMeasureDock111(document.documentElement,app)}
 const renderThumbBase=render;render=function(){renderThumbBase();syncThumbDock()};
 const liveThumbBase=live;live=function(){liveThumbBase();syncThumbDock()};
-window.addEventListener('resize',()=>{if(thumbObserved)document.documentElement.style.setProperty('--thumb-space',Math.ceil(thumbObserved.getBoundingClientRect().height+8)+'px')});
+window.addEventListener('resize',syncThumbDock);
 
 
 // Mobile Edition 2.1: presentation and navigation only. Save key remains cfm13.

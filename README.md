@@ -1,6 +1,6 @@
 # Canarinho Foot Manager
 
-**V110 / Rev47** — um jogo, duas modalidades. Comece por [RETOMAR_AQUI.md](RETOMAR_AQUI.md). O código fonte editável está em `game-src/parts`, na ordem de `game-src/manifest.json`; execute `python3 scripts/build_sport_rules.py --check`, `python3 scripts/build_game.py` e `--check`, e todos os `scripts/test_*.js`. O HTML gerado acompanha o pacote.
+**V111 / Rev48 — candidata não publicada** — um jogo, duas modalidades. Comece por [RETOMAR_AQUI.md](RETOMAR_AQUI.md). O código fonte editável está em `game-src/parts`, na ordem de `game-src/manifest.json`; execute `python3 scripts/build_sport_rules.py --check`, `python3 scripts/build_game.py` e `--check`, e todos os `scripts/test_*.js`. O HTML gerado acompanha o pacote.
 
 # Canarinho Foot Manager
 
@@ -24,3 +24,6 @@ O catálogo `game-src/crests73.json` usa revisão externa fixa; `scripts/prepare
 
 ## Homologação V95–V96
 A publicação está bloqueada por padrão; consultar `docs/v95-homologacao.md`. O aviso integral MIT do Gandula está em `app/src/main/assets/gandula_license.txt`; a atribuição original foi preservada. Não equivale a independência do motor.
+
+## V111 / Rev48
+[Auditoria, evidências e próximos passos](docs/v111-rev48.md). Teste visual local: `python3 scripts/test_visual_parity111.py` (Playwright e Chromium).

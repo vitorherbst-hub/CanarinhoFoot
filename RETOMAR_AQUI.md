@@ -1,3 +1,29 @@
+# V111 / Revisão 48 — 8.16.1 Beta (candidata)
+16/12/2026 • versionCode 111 • NÃO PUBLICADA
+
+## Base recuperada
+V110 Rev47: 188 arquivos conferidos com manifesto SHA-256. ZIP original: 36a0c5fc49a2c6960a3535288aadd841edd00ca7ecbbb16eab615dd253f5a1ba. Release v110 e HEAD release/v110 confirmados no GitHub: 6ba0c412f3781235e9c70a3c92ab4486f0f6953b. Pasta V111: https://drive.google.com/drive/folders/1xwJ9yswE7BvgMzagFiwv8OjrqShOQrsn. Repositório: https://github.com/vitorherbst-hub/CanarinhoFoot.
+
+## Regra permanente
+UM JOGO. UM CÓDIGO PRINCIPAL. DUAS MODALIDADES. Carreira é o padrão visual obrigatório. Mesmos componentes, tema e navegação. Online conserva autoridade e ações do servidor. Não alterar economia, motor esportivo, licenças, saves e autenticação. Nenhum SQL em produção, nenhum serviço contratado, nenhuma publicação automática.
+
+## Implementação
+- Shell `.game-shell111` e setor `.game-sector111` comuns; classes aplicadas à Carreira e ao corpo do Online. `.game-viewport111` é apenas o suporte do diálogo de tela inteira. Abertura, lobby, conta, avisos, fechamento e ações específicas permanecem sob controle Online; não remover o diálogo sem revisar seu ciclo de vida.
+- Tema escuro da Carreira, cartões, seletores, tipografia, campo, indicadores, menu Mais, aba ativa e CTA amarelo compartilhados. Regras antigas do diálogo isoladas para não sobrescrever o jogo. O cabeçalho externo Online preserva seus controles específicos de sair e atualizar.
+- `uiMeasureDock111` centraliza reserva dinâmica da área inferior e observação de altura; Carreira e Online usam a mesma função. Rolagem e largura ajustadas no host.
+- Android API 30+: tratamento nativo das barras, recorte e teclado com WindowInsets no FrameLayout que contém WebView. APIs anteriores mantêm comportamento anterior. Ajuste ainda não compilado no SDK nem testado em aparelho.
+- Fonte editada em `game-src/parts`; HTML regenerado, não edição isolada do artefato. Versão atualizada. CI mantém verificações de integridade/assinatura e exige workflow_dispatch com publish explicitamente habilitado para publicação. Push de branch poderá compilar debug sem publicar, após autorização do proprietário.
+
+## Evidências e limites
+52 scripts JS passaram; build do jogo e regras esportivas, sintaxe JS, testes auxiliares de escudos, continuidade, feed, cofre e APK stream passaram. Teste Chromium com componentes e CSS reais, dados equivalentes simulados, ícones reais e sem servidor: 14 componentes × 3 viewports (375×834, 834×375, 1024×768) × 2 estados (editável e bloqueado); 15 propriedades e largura/altura; tolerância dimensional de 1 px CSS; nenhuma diferença nesses componentes. Conferidos ausência de overflow horizontal, fim de conteúdo livre do dock, aba ativa, posição do dock e estado disabled. Imagens são capturas do fixture, não APK real. O cabeçalho do host não é idêntico por preservar controles de modalidade. A aplicação global do tema às telas irmãs está implementada na estrutura compartilhada, mas a comparação visual individual dessas telas, fluxos completos, autenticação, partidas reais Online, teclado e recortes físicos não foi validada. Não declarar paridade integral. Nenhum APK assinado gerado ou publicado; sem ambiente Android SDK nesta sessão. A V110 continua publicada.
+
+## Retomar
+Extrair ZIP integral desta candidata; conferir manifesto JSON e SHA-256. Editar `game-src/parts` e regenerar com `python3 scripts/build_game.py`; rodar `--check`, `python3 scripts/build_sport_rules.py --check`, todos `scripts/test_*.js`, testes auxiliares e `python3 scripts/test_visual_parity111.py` (Python Playwright e Chromium, variável CHROMIUM se necessário). Comparar telas restantes e revisar fluxo do diálogo, safe areas e teclado em APK debug antes de aprovar release. Manter a publicação bloqueada até decisão expressa do proprietário. Não retroceder à V110 para futuras mudanças sem necessidade. Relatório de testes, comparação visual, patch e manifesto acompanham o ZIP.
+
+---
+
+# Histórico preservado até V110
+
 # RETOMAR AQUI — CANARINHO FOOT MANAGER
 V110 / Revisão 47 / 8.16.0 Beta — pacote acumulado | 16/12/2026
 

@@ -69,7 +69,20 @@ public class MainActivity extends Activity {
   updater = new GameUpdater(this);
   gameHtml=updater.startupHtml();
   web = new WebView(this);
-  setContentView(web);
+  if(android.os.Build.VERSION.SDK_INT>=30){
+   getWindow().setDecorFitsSystemWindows(false);
+   android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+   root.setBackgroundColor(0xff071f24);
+   root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+   root.setOnApplyWindowInsetsListener((view,insets)->{
+    android.graphics.Insets safe=insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+    android.graphics.Insets ime=insets.getInsets(android.view.WindowInsets.Type.ime());
+    view.setPadding(safe.left,safe.top,safe.right,Math.max(safe.bottom,ime.bottom));
+    return android.view.WindowInsets.CONSUMED;
+   });
+   setContentView(root);
+   root.requestApplyInsets();
+  }else setContentView(web);
   WebSettings s = web.getSettings();
   s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
   s.setCacheMode(WebSettings.LOAD_NO_CACHE);
