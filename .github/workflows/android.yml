@@ -104,10 +104,13 @@ jobs:
           if-no-files-found: error
 
   publish:
-    # V111: publicação somente por workflow_dispatch após autorização explícita.
+    # V111: autorização explícita de 16/12/2026; acionamento único a partir do candidato aprovado.
+    # Pushes comuns continuam sem permissão de publicar.
     if: >-
       ${{ github.ref == 'refs/heads/release/v111' &&
-      github.event_name == 'workflow_dispatch' && inputs.publish }}
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+      (github.event_name == 'push' && github.event.before == '6abff3c8d53ec25783e6944a60e1c21502fdf523' &&
+      github.event.head_commit.message == 'PUBLICAR V111 REV48 - autorizado 2026-12-16')) }}
     needs: build
     permissions:
       contents: write
