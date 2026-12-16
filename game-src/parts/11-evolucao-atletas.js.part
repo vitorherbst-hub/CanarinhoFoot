@@ -1,12 +1,6 @@
 /* BEGIN LOCAL_V61_84 */
 let marketAgeFilter84="all";
-function physical84(p){
- const age=Number(p?.age);const known=Number.isFinite(age)&&age>=16;
- let a=(known?age:26)+(p?.legend?5:0);
- let x=a<=23?{loss:16,starter:5,bench:13,label:'Jovem'}:a<=29?{loss:18,starter:4,bench:12,label:'Auge'}:a<=33?{loss:22,starter:3,bench:10,label:'Experiente'}:a<=36?{loss:27,starter:3,bench:8,label:'Veterano'}:{loss:32,starter:2,bench:7,label:'Veterano avançado'};
- if(p?.pos==='GOL')x={...x,loss:Math.round(x.loss*.75),starter:Math.max(x.starter,3),bench:Math.max(x.bench,9)};
- return {...x,age:known?age:null};
-}
+function physical84(p){return sportPhysical107(p)}
 function fatigue84(p,minute){const loss=physical84(p).loss;return Math.floor(loss*minute/90)-Math.floor(loss*(minute-5)/90)}
 function recovery84(p,played){const a=physical84(p);return played?a.starter:a.bench}
 function marketAge84(p){const a=physical84(p);return a.age===null?'Idade não registrada':a.age+' anos · '+(p.legend?'Lenda':a.label)+legendLabel86(p)}
@@ -31,7 +25,10 @@ function trainXP85(p,kind){return (CAMP61[kind]?.skill||0)*development85(p).trai
 function expectedGain86(p,kind){return grantXP85({...p,_development85:null},trainXP85(p,kind),0,'train')}
 function applyMatchGrowth85(p,minutes,goals,injured,year){return grantXP85(p,matchXP85(p,minutes,goals,injured),year,'match')}
 function recordMinutes85(match,line){const mins=match._minutes85??=Object.create(null);for(const j of new Set(line))mins[j]=(mins[j]||0)+1}
-function growthHTML85(p){const max=developmentCap85(p),need=xpNeed85(p),xp=xp85(p),d=p._development85?.year===s.year?p._development85:null;return `<div class="lab-progress61 growth85"><div><b>Evolução · HAB ${p.skill}/${max}</b><span>${p.skill>=max?'Potencial máximo':xp+'/'+need+' XP'}</span></div><progress max="${need}" value="${p.skill>=max?need:xp}"></progress><small>${d?'Nesta temporada: +'+(d.matchGain+d.trainGain)+' HAB · Jogos '+d.matchXP+' XP · Treino '+d.trainXP+' XP':'Evolução registrada a partir desta atualização.'}</small></div>`}
+/* BEGIN GROWTH_VIEW_105 */
+function growthView105({skill,cap,xp,need,detail}){const valid=Number.isFinite(skill)&&Number.isFinite(cap)&&Number.isFinite(xp)&&Number.isFinite(need)&&need>0,full=valid&&skill>=cap;return `<div class="lab-progress61 growth85"><div><b>Evolução · HAB ${esc(skill??'—')}/${esc(cap??'—')}</b><span>${valid?(full?'Potencial máximo':esc(xp)+'/'+esc(need)+' XP'):'XP indisponível'}</span></div>${valid?`<progress max="${need}" value="${full?need:Math.max(0,Math.min(need,xp))}"></progress>`:''}<small>${esc(detail||'')}</small></div>`}
+/* END GROWTH_VIEW_105 */
+function growthHTML85(p){const max=developmentCap85(p),need=xpNeed85(p),xp=xp85(p),d=p._development85?.year===s.year?p._development85:null;return growthView105({skill:p.skill,cap:max,xp,need,detail:d?'Nesta temporada: +'+(d.matchGain+d.trainGain)+' HAB · Jogos '+d.matchXP+' XP · Treino '+d.trainXP+' XP':'Evolução registrada a partir desta atualização.'})}
 function hash86(p){let h=0;for(const c of String(p.uid||p.name||''))h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;return h}
 function legendInit86(p,year,free=false){if(!p.legend)return;if(free){if(!p._legend86){p.age=25+hash86(p)%2;p._legend86={free:true}}return}if(!p._legend86||p._legend86.free){const old=!p._legend86;const years=old?Math.max(1,Math.min(3,31-(Number(p.age)||26))):3+hash86(p)%2;p._legend86={free:false,start:year,end:year+years};p.potential=Math.min(99,Math.max(p.skill,Math.min(Number(p.potential)||p.skill,p.skill+1)))}}
 function legendSign86(p,year,free=false){if(p.legend){if(free)legendInit86(p,year,true);legendInit86(p,year,false)}return p}

@@ -1,7 +1,13 @@
 name: Compilar APK
 on:
   push:
-    branches: ['release/v103']
+    branches: ['release/v110']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publicar revisão acumulada (somente após autorização final)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -35,19 +41,20 @@ jobs:
           bash scripts/signing_vault.sh --self-test
       - name: Arquivar fonte integral da revisao
         run: |
-          git archive --format=zip --output=Canarinho_Foot_v103_Rev40_codigo_fonte.zip HEAD
-          git ls-tree -r HEAD > manifesto_v103_Rev40.txt
-          git diff --binary HEAD^ HEAD > Canarinho_v103_Rev40.patch
+          git archive --format=zip --output=Canarinho_Foot_v110_Rev47_codigo_fonte.zip HEAD
+          git ls-tree -r HEAD > manifesto_v110_Rev47.txt
+          git diff --binary HEAD^ HEAD > Canarinho_v110_Rev47.patch
         shell: bash
       - name: Disponibilizar backup da revisao
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-V103-Rev40-backup
+          name: Canarinho-V110-Rev47-backup
           path: |
-            Canarinho_Foot_v103_Rev40_codigo_fonte.zip
-            manifesto_v103_Rev40.txt
-            Canarinho_v103_Rev40.patch
+            Canarinho_Foot_v110_Rev47_codigo_fonte.zip
+            manifesto_v110_Rev47.txt
+            Canarinho_v110_Rev47.patch
             docs/BASE_MESTRE.md
+            RETOMAR_AQUI.md
           if-no-files-found: error
       - name: Desativar acesso a produção no APK debug
         run: |
@@ -65,6 +72,7 @@ jobs:
           assert 'Conta e configurações' in html
           assert 'window.initAccount51()' in html
           PY
+          python3 scripts/build_sport_rules.py --check
           python3 scripts/build_game.py --check
           node --check /tmp/canarinho-check.js
           for test in scripts/test_*.js; do node "$test" || exit 1; done
@@ -87,19 +95,20 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.15.3-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.16.0-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.15.3-beta-teste-APK
-          path: Canarinho-8.15.3-beta-teste.apk
+          name: Canarinho-8.16.0-beta-teste-APK
+          path: Canarinho-8.16.0-beta-teste.apk
           if-no-files-found: error
 
   publish:
+    # Canarinho V110: consolidar base unica e publicar — único envio acumulado autorizado.
     if: >-
-      ${{ github.ref == 'refs/heads/release/v103' &&
-      github.event_name == 'push' &&
-      github.event.head_commit.message == 'Canarinho V103: painel inicial compartilhado' }}
+      ${{ github.ref == 'refs/heads/release/v110' &&
+      ((github.event_name == 'push' && github.event.head_commit.message == 'Canarinho V110: consolidar base unica e publicar') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
     needs: build
     permissions:
       contents: write
@@ -161,10 +170,16 @@ jobs:
           path: .generated
       - name: Incorporar o mesmo pacote de escudos no release
         run: |
+          python3 scripts/build_sport_rules.py --check
           python3 scripts/build_game.py --check
           python3 scripts/prepare_crests73.py --pack .generated/crests73.json
       - name: Compilar APK release (lint obrigatório)
-        run: gradle assembleRelease --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            if gradle assembleRelease --no-daemon; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
       - name: Assinar APK com certificado permanente
         run: |
           set -euo pipefail
@@ -182,17 +197,17 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          test "$CODE" = 103
+          test "$CODE" = 110
           DIST="$RUNNER_TEMP/distribution"
           test -s "$DIST/updates.json"
           openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -out "$RUNNER_TEMP/update-pub.pem"
           python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           MIN=$(python3 -c 'import base64,json,sys; print(int(json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["min_apk"]))' "$DIST/updates.json")
-          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V103: painel inicial compartilhado, indicadores, noticias e atalhos nos dois modos."
+          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V110: interface compartilhada acumulada V104-V110; motor Online e capacidades do servidor preservados."
       - name: Disponibilizar APK assinado
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-V103-distribuicao-assinada
+          name: Canarinho-V110-distribuicao-assinada
           path: public/
           if-no-files-found: error
       - name: Publicar release no proprio CanarinhoFoot
@@ -200,8 +215,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          CODE=103
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.15.3 Beta (V103)" --notes "Base unica: painel inicial compartilhado. Regras e servidor preservados." --latest
+          CODE=110
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.16.0 Beta (V110)" --notes "Consolidacao V104-V110: interface comum, adaptadores e regras centrais de referencia. Sem alteracao no servidor." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"

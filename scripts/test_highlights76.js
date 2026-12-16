@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const block=html.split('/* BEGIN HIGHLIGHTS_76 */')[1].split('/* END HIGHLIGHTS_76 */')[0];
 const storage=new Map(),ctx={localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},matchModeHTML:()=>'',onlineLiveHTML73:()=>'',highlightClose75(){},matchActive71:()=>false,highlightActive75:null,highlightQueue75:[],resolveChance(){},resolvePenalty65(){},penaltyTick(){},highlightOnlineObserve75(){},highlightOnlineKind75:k=>({goal:'goal',save:'save',chance:'miss'})[k]||null};
-vm.createContext(ctx);vm.runInContext(block,ctx);
+vm.createContext(ctx);vm.runInContext(html.split('/* BEGIN SPORT_RULES_107 */')[1].split('/* END SPORT_RULES_107 */')[0]+block,ctx);
 assert.equal(ctx.settings76({duration:99,frequency:'bad'}).duration,3500);assert.equal(ctx.settings76({duration:5000,frequency:'high',sound:false}).sound,false);
 ctx.setHighlight76('frequency','normal');assert.equal(JSON.parse(storage.get('canarinho-highlights76')).frequency,'normal');
 const normal=ctx.settings76({frequency:'normal'}),low=ctx.settings76({frequency:'low'}),high=ctx.settings76({frequency:'high'}),c={minute:84,before:[1,1],side:0,probability:.30,budget:ctx.highlightBudget78()};

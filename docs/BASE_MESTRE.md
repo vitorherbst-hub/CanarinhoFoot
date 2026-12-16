@@ -1,4 +1,270 @@
 # RETOMAR AQUI — CANARINHO FOOT MANAGER
+V110 / Revisão 47 / 8.16.0 Beta — pacote acumulado | 16/12/2026
+
+## Estado atual e próxima ação (prevalece sobre o histórico)
+Base publicada verificada no início da revisão: V103 (commit 9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d). V104–V110 são acumuladas no ZIP integral da V110, sem publicações intermediárias. A V110 é a candidata de encerramento deste ciclo; confirmar branch release/v110, HEAD, execução de CI, release assinada e manifesto antes de declarar publicação. Não iniciar novas alterações a partir de versão anterior ao ZIP mais recente. Nenhum SQL executado em produção. Nenhum serviço adicional contratado.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N. Repositório: https://github.com/vitorherbst-hub/CanarinhoFoot. ZIP integral, manifesto SHA-256, patch acumulado V103→V110, PDF com código legível + ZIP interno, Markdown, RETOMAR_AQUI e testes devem estar na pasta V110 Rev47: https://drive.google.com/drive/folders/1JkJjni2zy8uFfhFWsDp6jd6InlU8f94u.
+
+## Diretriz permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência visual e funcional. Interface e regras comuns; adaptadores mantêm dados, ações e autoridade do servidor. Online: rodada diária e transmissão somente para assistir; Carreira: avanço livre e gestão ao vivo. Não inventar capacidades do servidor. Preservar saves, assinatura, feed e licenças. Não contratar serviços pagos. Homologação manual dispensada pelo proprietário; verificações automáticas e integridade obrigatórias. Nunca aplicar SQL em produção sem autorização e validação específicas.
+
+## Encerramento do cronograma
+V102 interface; V103 painel; V104 elenco e táticas; V105 treino; V106 mercado/economia; V107 contrato esportivo; V108 competições; V109 estatísticas e legado; V110 auditoria e consolidação. Removida a cadeia de renderizadores de menu legados substituída pela V102. Adaptadores e ações preservados. Não remover funções esportivas redefinidas sem rastrear dependências. O cronograma de migração de interface foi percorrido, NÃO significa paridade integral.
+
+## Matriz de diferenças e pendências
+| Área | Compartilhado | Lacunas/diferenças |
+|---|---|---|
+| Interface | Cabeçalho, dock, menu, painel, campo, elenco e táticas, treino, mercado, estádio, finanças, competições, rankings, histórico e troféus | Shell Online ainda é dialog; estilos e telas específicas ainda requerem verificação física |
+| Partidas | Contrato de parâmetros V107 e fórmulas extraídas da Carreira | Motor Online usa algoritmo distinto; SQL de referência não implantado. Não afirmar equivalência |
+| Treinos e economia | Apresentação e modelos | Valores, duração, permissões, XP autoritativo, operações dependem do servidor; pênaltis e coletivos limitados |
+| Competições | Consulta e layout | Online somente Brasileirão; copas, Europa, seleções e acessos dependem do servidor |
+| Histórico/premiações | Componentes e registros confirmados | Títulos pessoais, notas anuais e prêmios Online ainda indisponíveis |
+| Persistência e segurança | APK e protocolo de atualização | Carreira local, Online servidor; testes físicos e duas contas não realizados |
+
+## Próximo passo
+Conferir publicação V110 e testar no aparelho os dois modos, em especial menu, elenco, Táticas, treino, mercado, tabela, histórico e preservação das carreiras. Se houver regressão, partir do ZIP V110 e corrigir em V111. Priorizar lacunas reais de servidor com plano separado, sem serviços pagos. Se mudar de chat, ler este checkpoint, manifesto e BASE_MESTRE, verificar GitHub e restaurar a última revisão local. Nunca depender do histórico da conversa.
+
+---
+# Histórico técnico das revisões anteriores (não prevalece sobre o estado V110)
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
+V109 / Revisão 46 / 8.15.9 Beta — candidato LOCAL (não publicado) | 16/12/2026
+
+## Estado e política atual (prevalece sobre documentos anteriores)
+Última release remota confirmada nesta revisão: V103 / Rev40 / 8.15.3 Beta (https://github.com/vitorherbst-hub/CanarinhoFoot/releases/tag/v103), commit-base `9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d`. A V109 foi desenvolvida a partir do ZIP integral da V108, validado com os 184 hashes SHA-256 do manifesto. A V109 é candidata LOCAL, sem commit remoto, APK oficial ou release. Fonte reproduzível: ZIP integral arquivado no Drive.
+
+DECISÃO DO PROPRIETÁRIO: desenvolver e compactar TODAS as revisões restantes da unificação localmente (V104 a V110). Não fazer push, criar release, disparar build remoto nem publicar atualizações individuais. Ao concluir o ciclo, consolidar as mudanças em uma única entrega ao GitHub e publicar uma única atualização após autorização. A publicação está explicitamente bloqueada no workflow candidato. Manter a V103 disponível durante o ciclo. Nenhum serviço pago; nenhuma alteração no Supabase de produção.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal). Pasta atual V109 Rev46: https://drive.google.com/drive/folders/1IB6N6d-3uZ88b13kntVKmovsQC8Nec6P. Pasta anterior V108 Rev45: https://drive.google.com/drive/folders/1kLxsrYCNONHA8LXFLyvf7p0yJKRmT30N. GitHub: https://github.com/vitorherbst-hub/CanarinhoFoot (somente referência remota nesta fase).
+
+## Regra permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras, separando controladores/adaptadores. Online: rodada diária, servidor autoritativo, transmissão somente para assistir. Carreira: avanço livre, gestão ao vivo. Não inventar dados nem operações que o servidor não suporta. Preservar saves, licenças, certificados, versão crescente e mecanismo de atualização. Homologação manual dispensada, preservar testes automáticos e registrar limites reais.
+
+## Roteiro obrigatório
+- V102 / Rev39 — cabeçalho, menus, navegação inferior e campo tático compartilhados (publicada).
+- V103 / Rev40 — painel inicial, indicadores, compromisso, notícias, classificação e atalhos compartilhados (publicada).
+- V104 / Rev41 — elenco, escalação, campo clicável, controles de formação/postura, lista e estado do banco compartilhados; adaptadores preservam ações e permissões, sem alteração do motor ou SQL. Candidato local. Recursos adicionais exclusivos da Carreira (identidade tática, química, rodízio, gestão ao vivo e aposentadoria) preservados; não prometer equivalência de capacidades do servidor. 
+- V105 / Rev42 — catálogo, apresentação de programas, seleção/custo/bloqueio, progresso XP, previsão de ganho, treinos ativos e cancelamento compartilhados. Candidato local. Valores e durações por modalidade preservados; pênaltis Online indisponível, coletivos/moral dependem das capacidades do servidor. Evolução Online continua autoritativa; XP exibido é conversão/estimativa. 
+- V106 / Rev43 — componentes compartilhados de mercado (abas, cabeçalho, busca, filtros, cards de atletas), histórico de transferências, estádio (resumo, ingresso, ampliação e histórico), indicadores de finanças e patrocínios. Candidato local. Mantidos preços, janelas, ações, regras econômicas e permissões de cada modalidade; patrocínios/extrato já eram compartilhados. Propostas e venda continuam com ações específicas; dados Online ausentes aparecem como indisponíveis. Próxima etapa V107: regras do motor esportivo. Não alterar probabilidades nem servidor por inferência; comparar regras e registrar divergências, extrair núcleo comum com adaptadores e testes, sem prometer paridade total antes de homologação.
+- V107 / Rev44 — candidato local. Contrato canônico game-src/sport-rules.json e gerador scripts/build_sport_rules.py centralizam parâmetros de disciplina, lesões, físico, substituições e chances de gol. Carreira usa funções geradas; cálculo de probabilidade dos melhores momentos usa a mesma fórmula do chute. SQL de referência em supabase/drafts/v107/ (pg_temp, não implantado), com comparação estática das migrações arquivadas e fixtures Node. Simulação de placares Online permanece distinta (seis tentativas versus minuto a minuto); não há paridade integral nem validação PostgreSQL. Próxima revisão V108: competições, calendário, fases e classificação.
+- V108 / Rev45 — candidato local: renderizador de classificação comum (liga Carreira, liga Online e grupos), lista de fases, calendário e navegação compartilhados. Adaptadores mantêm ordenação, vagas, campos e ações reais. Proteção de placar, pênaltis e súmula de rodadas Online não concluídas, com mesma regra de visibilidade da Tabela; consulta por conta/liga/temporada/rodada. Nenhuma nova competição Online ou mudança de calendário esportivo no servidor. Próxima etapa V109: estatísticas, histórico, técnico, gazeta, troféus e premiações; não inventar estatísticas, títulos ou capacidades ausentes.
+- V109 / Rev46 — candidato local. Seções de ranking, líderes, métricas e atalhos, perfil/Gazeta já comuns, sala de troféus e histórico de resultados com renderizadores compartilhados. Novo Histórico Online consulta apenas resultados confirmados do próprio clube na temporada atual e janela carregada. Preservados títulos, filtros, galeria anual e prêmios da Carreira; Online indica registros oficiais ausentes (não zero títulos), sem fabricar premiações, notas anuais ou histórico pessoal. Nenhum SQL alterado. Próxima etapa V110: auditoria e consolidação do pacote acumulado, análise de duplicidades e das lacunas reais do servidor, sem publicação antes da autorização.
+- V110 / Rev47 — auditoria final e remoção de duplicidades substituídas, regressões, matriz de diferenças intencionais. Preparar um pacote acumulado V103→V110 e somente então enviar/publicar após autorização do proprietário.
+
+## Procedimento para cada versão local
+1. Recuperar o ZIP da última revisão LOCAL do Drive, não reconstruir a partir da última release remota (a partir da V104 estarão defasadas). Ler este arquivo, BASE_MESTRE e manifesto, comparar hashes.
+2. Editar os fragmentos de game-src/parts; verificar regras com python3 scripts/build_sport_rules.py --check (se alterar contrato, regenerar primeiro); regenerar index.html com python3 scripts/build_game.py; executar --check, sintaxe JS, todos os scripts/test_*.js e testes auxiliares. Não alterar saves, produção, atualizador ou probabilidades durante a migração visual.
+3. Incrementar versionCode/versionName/cabeçalho e registrar escopo e limites; manter publicação BLOQUEADA e não criar branch/commit remoto. Salvar ZIP integral, manifesto SHA-256, patch incremental, Documento Mestre PDF com código legível + ZIP interno, Markdown e RETOMAR_AQUI na nova pasta Drive. O ZIP é a referência reproduzível; o PDF tem quebras visuais. Conferir uploads e hashes.
+4. No final V110, comparar a fonte acumulada com a release V103 (ou a release real vigente, se mudou), gerar patch acumulado, preparar build/assinatura de continuidade e obter autorização para o único envio/publicação. Não sobrescrever mudanças remotas inesperadas. Registrar resultado real.
+
+## Retomar em outro chat
+"Continue a unificação do Canarinho Foot Manager a partir do ZIP da última revisão LOCAL na pasta oficial do Drive, lendo RETOMAR_AQUI e o Documento Mestre. Siga o cronograma até V110, sem subir cada versão no GitHub. Um jogo, um código principal, duas modalidades. Não contrate serviços pagos."
+
+
+---
+## Histórico técnico preservado
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
+V108 / Revisão 45 / 8.15.8 Beta — candidato LOCAL (não publicado) | 16/12/2026
+
+## Estado e política atual (prevalece sobre documentos anteriores)
+Última release remota confirmada nesta revisão: V103 / Rev40 / 8.15.3 Beta (https://github.com/vitorherbst-hub/CanarinhoFoot/releases/tag/v103), commit-base `9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d`. A V108 foi desenvolvida a partir do ZIP integral da V107, validado com os 182 hashes SHA-256 do manifesto. A V108 é candidata LOCAL, sem commit remoto, APK oficial ou release. Fonte reproduzível: ZIP integral arquivado no Drive.
+
+DECISÃO DO PROPRIETÁRIO: desenvolver e compactar TODAS as revisões restantes da unificação localmente (V104 a V110). Não fazer push, criar release, disparar build remoto nem publicar atualizações individuais. Ao concluir o ciclo, consolidar as mudanças em uma única entrega ao GitHub e publicar uma única atualização após autorização. A publicação está explicitamente bloqueada no workflow candidato. Manter a V103 disponível durante o ciclo. Nenhum serviço pago; nenhuma alteração no Supabase de produção.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal). Pasta atual V108 Rev45: https://drive.google.com/drive/folders/1kLxsrYCNONHA8LXFLyvf7p0yJKRmT30N. Pasta anterior V107 Rev44: https://drive.google.com/drive/folders/1qsWf9sMSAYl6fLj6XhsHbyJKX20TP-Nx. GitHub: https://github.com/vitorherbst-hub/CanarinhoFoot (somente referência remota nesta fase).
+
+## Regra permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras, separando controladores/adaptadores. Online: rodada diária, servidor autoritativo, transmissão somente para assistir. Carreira: avanço livre, gestão ao vivo. Não inventar dados nem operações que o servidor não suporta. Preservar saves, licenças, certificados, versão crescente e mecanismo de atualização. Homologação manual dispensada, preservar testes automáticos e registrar limites reais.
+
+## Roteiro obrigatório
+- V102 / Rev39 — cabeçalho, menus, navegação inferior e campo tático compartilhados (publicada).
+- V103 / Rev40 — painel inicial, indicadores, compromisso, notícias, classificação e atalhos compartilhados (publicada).
+- V104 / Rev41 — elenco, escalação, campo clicável, controles de formação/postura, lista e estado do banco compartilhados; adaptadores preservam ações e permissões, sem alteração do motor ou SQL. Candidato local. Recursos adicionais exclusivos da Carreira (identidade tática, química, rodízio, gestão ao vivo e aposentadoria) preservados; não prometer equivalência de capacidades do servidor. 
+- V105 / Rev42 — catálogo, apresentação de programas, seleção/custo/bloqueio, progresso XP, previsão de ganho, treinos ativos e cancelamento compartilhados. Candidato local. Valores e durações por modalidade preservados; pênaltis Online indisponível, coletivos/moral dependem das capacidades do servidor. Evolução Online continua autoritativa; XP exibido é conversão/estimativa. 
+- V106 / Rev43 — componentes compartilhados de mercado (abas, cabeçalho, busca, filtros, cards de atletas), histórico de transferências, estádio (resumo, ingresso, ampliação e histórico), indicadores de finanças e patrocínios. Candidato local. Mantidos preços, janelas, ações, regras econômicas e permissões de cada modalidade; patrocínios/extrato já eram compartilhados. Propostas e venda continuam com ações específicas; dados Online ausentes aparecem como indisponíveis. Próxima etapa V107: regras do motor esportivo. Não alterar probabilidades nem servidor por inferência; comparar regras e registrar divergências, extrair núcleo comum com adaptadores e testes, sem prometer paridade total antes de homologação.
+- V107 / Rev44 — candidato local. Contrato canônico game-src/sport-rules.json e gerador scripts/build_sport_rules.py centralizam parâmetros de disciplina, lesões, físico, substituições e chances de gol. Carreira usa funções geradas; cálculo de probabilidade dos melhores momentos usa a mesma fórmula do chute. SQL de referência em supabase/drafts/v107/ (pg_temp, não implantado), com comparação estática das migrações arquivadas e fixtures Node. Simulação de placares Online permanece distinta (seis tentativas versus minuto a minuto); não há paridade integral nem validação PostgreSQL. Próxima revisão V108: competições, calendário, fases e classificação.
+- V108 / Rev45 — candidato local: renderizador de classificação comum (liga Carreira, liga Online e grupos), lista de fases, calendário e navegação compartilhados. Adaptadores mantêm ordenação, vagas, campos e ações reais. Proteção de placar, pênaltis e súmula de rodadas Online não concluídas, com mesma regra de visibilidade da Tabela; consulta por conta/liga/temporada/rodada. Nenhuma nova competição Online ou mudança de calendário esportivo no servidor. Próxima etapa V109: estatísticas, histórico, técnico, gazeta, troféus e premiações; não inventar estatísticas, títulos ou capacidades ausentes.
+- V109 / Rev46 — estatísticas, histórico, técnico, gazeta, troféus e premiações. Candidato local.
+- V110 / Rev47 — auditoria final e remoção de duplicidades substituídas, regressões, matriz de diferenças intencionais. Preparar um pacote acumulado V103→V110 e somente então enviar/publicar após autorização do proprietário.
+
+## Procedimento para cada versão local
+1. Recuperar o ZIP da última revisão LOCAL do Drive, não reconstruir a partir da última release remota (a partir da V104 estarão defasadas). Ler este arquivo, BASE_MESTRE e manifesto, comparar hashes.
+2. Editar os fragmentos de game-src/parts; verificar regras com python3 scripts/build_sport_rules.py --check (se alterar contrato, regenerar primeiro); regenerar index.html com python3 scripts/build_game.py; executar --check, sintaxe JS, todos os scripts/test_*.js e testes auxiliares. Não alterar saves, produção, atualizador ou probabilidades durante a migração visual.
+3. Incrementar versionCode/versionName/cabeçalho e registrar escopo e limites; manter publicação BLOQUEADA e não criar branch/commit remoto. Salvar ZIP integral, manifesto SHA-256, patch incremental, Documento Mestre PDF com código legível + ZIP interno, Markdown e RETOMAR_AQUI na nova pasta Drive. O ZIP é a referência reproduzível; o PDF tem quebras visuais. Conferir uploads e hashes.
+4. No final V110, comparar a fonte acumulada com a release V103 (ou a release real vigente, se mudou), gerar patch acumulado, preparar build/assinatura de continuidade e obter autorização para o único envio/publicação. Não sobrescrever mudanças remotas inesperadas. Registrar resultado real.
+
+## Retomar em outro chat
+"Continue a unificação do Canarinho Foot Manager a partir do ZIP da última revisão LOCAL na pasta oficial do Drive, lendo RETOMAR_AQUI e o Documento Mestre. Siga o cronograma até V110, sem subir cada versão no GitHub. Um jogo, um código principal, duas modalidades. Não contrate serviços pagos."
+
+---
+## Histórico técnico integral preservado
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
+V107 / Revisão 44 / 8.15.7 Beta — candidato LOCAL (não publicado) | 16/12/2026
+
+## Estado e política atual (prevalece sobre documentos anteriores)
+Última release remota confirmada nesta revisão: V103 / Rev40 / 8.15.3 Beta (https://github.com/vitorherbst-hub/CanarinhoFoot/releases/tag/v103), commit-base `9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d`. A V107 foi desenvolvida a partir do ZIP integral da V106, validado com os 176 hashes SHA-256 do manifesto. A V107 é candidata LOCAL, sem commit remoto, APK oficial ou release. Fonte reproduzível: ZIP integral arquivado no Drive.
+
+DECISÃO DO PROPRIETÁRIO: desenvolver e compactar TODAS as revisões restantes da unificação localmente (V104 a V110). Não fazer push, criar release, disparar build remoto nem publicar atualizações individuais. Ao concluir o ciclo, consolidar as mudanças em uma única entrega ao GitHub e publicar uma única atualização após autorização. A publicação está explicitamente bloqueada no workflow candidato. Manter a V103 disponível durante o ciclo. Nenhum serviço pago; nenhuma alteração no Supabase de produção.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal). Pasta atual V107 Rev44: https://drive.google.com/drive/folders/1qsWf9sMSAYl6fLj6XhsHbyJKX20TP-Nx. Pasta anterior V106 Rev43: https://drive.google.com/drive/folders/1ayzA1zUVL0tU5qTa9jJ4cl2APxXfM6d-. GitHub: https://github.com/vitorherbst-hub/CanarinhoFoot (somente referência remota nesta fase).
+
+## Regra permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras, separando controladores/adaptadores. Online: rodada diária, servidor autoritativo, transmissão somente para assistir. Carreira: avanço livre, gestão ao vivo. Não inventar dados nem operações que o servidor não suporta. Preservar saves, licenças, certificados, versão crescente e mecanismo de atualização. Homologação manual dispensada, preservar testes automáticos e registrar limites reais.
+
+## Roteiro obrigatório
+- V102 / Rev39 — cabeçalho, menus, navegação inferior e campo tático compartilhados (publicada).
+- V103 / Rev40 — painel inicial, indicadores, compromisso, notícias, classificação e atalhos compartilhados (publicada).
+- V104 / Rev41 — elenco, escalação, campo clicável, controles de formação/postura, lista e estado do banco compartilhados; adaptadores preservam ações e permissões, sem alteração do motor ou SQL. Candidato local. Recursos adicionais exclusivos da Carreira (identidade tática, química, rodízio, gestão ao vivo e aposentadoria) preservados; não prometer equivalência de capacidades do servidor. 
+- V105 / Rev42 — catálogo, apresentação de programas, seleção/custo/bloqueio, progresso XP, previsão de ganho, treinos ativos e cancelamento compartilhados. Candidato local. Valores e durações por modalidade preservados; pênaltis Online indisponível, coletivos/moral dependem das capacidades do servidor. Evolução Online continua autoritativa; XP exibido é conversão/estimativa. 
+- V106 / Rev43 — componentes compartilhados de mercado (abas, cabeçalho, busca, filtros, cards de atletas), histórico de transferências, estádio (resumo, ingresso, ampliação e histórico), indicadores de finanças e patrocínios. Candidato local. Mantidos preços, janelas, ações, regras econômicas e permissões de cada modalidade; patrocínios/extrato já eram compartilhados. Propostas e venda continuam com ações específicas; dados Online ausentes aparecem como indisponíveis. Próxima etapa V107: regras do motor esportivo. Não alterar probabilidades nem servidor por inferência; comparar regras e registrar divergências, extrair núcleo comum com adaptadores e testes, sem prometer paridade total antes de homologação.
+- V107 / Rev44 — candidato local. Contrato canônico game-src/sport-rules.json e gerador scripts/build_sport_rules.py centralizam parâmetros de disciplina, lesões, físico, substituições e chances de gol. Carreira usa funções geradas; cálculo de probabilidade dos melhores momentos usa a mesma fórmula do chute. SQL de referência em supabase/drafts/v107/ (pg_temp, não implantado), com comparação estática das migrações arquivadas e fixtures Node. Simulação de placares Online permanece distinta (seis tentativas versus minuto a minuto); não há paridade integral nem validação PostgreSQL. Próxima revisão V108: competições, calendário, fases e classificação.
+- V108 / Rev45 — competições, calendários, fases e classificação. Candidato local.
+- V109 / Rev46 — estatísticas, histórico, técnico, gazeta, troféus e premiações. Candidato local.
+- V110 / Rev47 — auditoria final e remoção de duplicidades substituídas, regressões, matriz de diferenças intencionais. Preparar um pacote acumulado V103→V110 e somente então enviar/publicar após autorização do proprietário.
+
+## Procedimento para cada versão local
+1. Recuperar o ZIP da última revisão LOCAL do Drive, não reconstruir a partir da última release remota (a partir da V104 estarão defasadas). Ler este arquivo, BASE_MESTRE e manifesto, comparar hashes.
+2. Editar os fragmentos de game-src/parts; verificar regras com python3 scripts/build_sport_rules.py --check (se alterar contrato, regenerar primeiro); regenerar index.html com python3 scripts/build_game.py; executar --check, sintaxe JS, todos os scripts/test_*.js e testes auxiliares. Não alterar saves, produção, atualizador ou probabilidades durante a migração visual.
+3. Incrementar versionCode/versionName/cabeçalho e registrar escopo e limites; manter publicação BLOQUEADA e não criar branch/commit remoto. Salvar ZIP integral, manifesto SHA-256, patch incremental, Documento Mestre PDF com código legível + ZIP interno, Markdown e RETOMAR_AQUI na nova pasta Drive. O ZIP é a referência reproduzível; o PDF tem quebras visuais. Conferir uploads e hashes.
+4. No final V110, comparar a fonte acumulada com a release V103 (ou a release real vigente, se mudou), gerar patch acumulado, preparar build/assinatura de continuidade e obter autorização para o único envio/publicação. Não sobrescrever mudanças remotas inesperadas. Registrar resultado real.
+
+## Retomar em outro chat
+"Continue a unificação do Canarinho Foot Manager a partir do ZIP da última revisão LOCAL na pasta oficial do Drive, lendo RETOMAR_AQUI e o Documento Mestre. Siga o cronograma até V110, sem subir cada versão no GitHub. Um jogo, um código principal, duas modalidades. Não contrate serviços pagos."
+
+
+---
+# V107 / Rev44 — Contrato esportivo compartilhado
+
+## Escopo realizado
+- Fonte canônica `game-src/sport-rules.json`; gerar com `python3 scripts/build_sport_rules.py` e conferir com `--check`. O módulo JS registrado no manifest é gerado, não editar manualmente. O HTML deve ser regenerado com build_game.py.
+- Carreira: probabilidade de posse, criação de chance, chute no alvo, conversão, penalidade por ataque, multiplicador de pressão final, probabilidade dos melhores momentos, lesões (risco e gravidade), desgaste/recuperação, disciplina e limites de substituição passam a usar as funções/parâmetros comuns. Mantidas as fórmulas, a ordem de sorteios e os limites da V106.
+- Online: fórmulas de referência de lesão e disciplina e parâmetros físicos alinhados aos SQL arquivados V74/V81/V90. O gerador produz `supabase/drafts/v107/sport_rules_reference.sql` com funções de sessão pg_temp para comparação futura. **Não é migração e não foi executada**. O JS da fórmula legada de placar Online é usado somente em testes; o app não calcula resultados oficiais Online.
+- Sem alteração de saves, de atualizador, do motor SQL em produção ou de cron. Nenhuma publicação intermediária.
+
+## Matriz técnica de diferenças
+| Regra | Carreira | Online (migrações arquivadas) | Situação |
+|---|---|---|---|
+| Amarelo/vermelho | limiares .010288/.000168, gates .1225/.25 e filtro progressivo | mesmos parâmetros nas migrações V81 | contrato comum; execução distinta; ordem de sorteios pode diferir |
+| Lesão | risco por minuto, cap .00405, até dois incidentes, severidade V74 | mesmos parâmetros, seleção por peso e cálculo SQL | contrato comum, referência SQL não executada |
+| Desgaste | bandas etárias, perda a cada 5 min e recuperação local | mesmas bandas, minutos reais e recuperação no settlement | parâmetros comuns; arredondamento/momento de aplicação distintos |
+| Gols | chances minuto a minuto, ataque/defesa/goleiro | 6 sorteios por clube, força agregada e postura, eventos pré-calculados | algoritmos diferentes: não equivalentes |
+| Substituições | até 5, 3 janelas, intervalo fora da janela | automáticas no servidor quando suportadas | parâmetros alinhados; gestão ao vivo intencionalmente distinta |
+| Pênaltis | seleção manual e resolução local | copas e disputa dependentes de expansão autoritativa | pendente |
+| XP e notas | evolução com minutos, gols, notas e potencial | rotinas SQL próprias, XP convertido para exibição | não unificado integralmente |
+
+## Evidência e próximo passo
+Teste de 1.322 combinações dos parâmetros contra fórmulas legadas independentes, incluindo limites, perfis de risco, posições, idade, condições de cartões e fórmula de placar Online; análise estática de SQL arquivado. Não comprova execução SQL, equivalência de resultados estocásticos ou estado atual da produção. Sem PostgreSQL local nem validação real de duas contas. Para migrar o motor Online futuramente, reproduzir simulação Carreira no servidor com RNG controlado, validar transições, ordenação, escalação/lesão, liquidação, idempotência, custo e segurança; não aplicar sem revisão/autorização específica. V108 deve seguir o cronograma e manter as lacunas documentadas.
+
+
+---
+## Histórico preservado da V106
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
+V106 / Revisão 43 / 8.15.6 Beta — candidato LOCAL (não publicado) | 16/12/2026
+
+## Estado e política atual (prevalece sobre documentos anteriores)
+Última release remota confirmada nesta revisão: V103 / Rev40 / 8.15.3 Beta (https://github.com/vitorherbst-hub/CanarinhoFoot/releases/tag/v103), commit-base `9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d`. A V106 foi desenvolvida a partir do ZIP integral da V105 recuperado do Drive, validado com os 175 hashes SHA-256 do manifesto. A V106 não tem commit remoto, APK oficial nem release: sua fonte é o ZIP integral local arquivado no Drive.
+
+DECISÃO DO PROPRIETÁRIO: desenvolver e compactar TODAS as revisões restantes da unificação localmente (V104 a V110). Não fazer push, criar release, disparar build remoto nem publicar atualizações individuais. Ao concluir o ciclo, consolidar as mudanças em uma única entrega ao GitHub e publicar uma única atualização após autorização. A publicação está explicitamente bloqueada no workflow candidato. Manter a V103 disponível durante o ciclo. Nenhum serviço pago; nenhuma alteração no Supabase de produção.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal). Pasta atual V106 Rev43: https://drive.google.com/drive/folders/1ayzA1zUVL0tU5qTa9jJ4cl2APxXfM6d-. Pasta anterior V105 Rev42: https://drive.google.com/drive/folders/1R8u7Aox0vyCHtSr4Jkm-lF3sAdnuhN4N. GitHub: https://github.com/vitorherbst-hub/CanarinhoFoot (somente referência remota nesta fase).
+
+## Regra permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras, separando controladores/adaptadores. Online: rodada diária, servidor autoritativo, transmissão somente para assistir. Carreira: avanço livre, gestão ao vivo. Não inventar dados nem operações que o servidor não suporta. Preservar saves, licenças, certificados, versão crescente e mecanismo de atualização. Homologação manual dispensada, preservar testes automáticos e registrar limites reais.
+
+## Roteiro obrigatório
+- V102 / Rev39 — cabeçalho, menus, navegação inferior e campo tático compartilhados (publicada).
+- V103 / Rev40 — painel inicial, indicadores, compromisso, notícias, classificação e atalhos compartilhados (publicada).
+- V104 / Rev41 — elenco, escalação, campo clicável, controles de formação/postura, lista e estado do banco compartilhados; adaptadores preservam ações e permissões, sem alteração do motor ou SQL. Candidato local. Recursos adicionais exclusivos da Carreira (identidade tática, química, rodízio, gestão ao vivo e aposentadoria) preservados; não prometer equivalência de capacidades do servidor. 
+- V105 / Rev42 — catálogo, apresentação de programas, seleção/custo/bloqueio, progresso XP, previsão de ganho, treinos ativos e cancelamento compartilhados. Candidato local. Valores e durações por modalidade preservados; pênaltis Online indisponível, coletivos/moral dependem das capacidades do servidor. Evolução Online continua autoritativa; XP exibido é conversão/estimativa. 
+- V106 / Rev43 — componentes compartilhados de mercado (abas, cabeçalho, busca, filtros, cards de atletas), histórico de transferências, estádio (resumo, ingresso, ampliação e histórico), indicadores de finanças e patrocínios. Candidato local. Mantidos preços, janelas, ações, regras econômicas e permissões de cada modalidade; patrocínios/extrato já eram compartilhados. Propostas e venda continuam com ações específicas; dados Online ausentes aparecem como indisponíveis. Próxima etapa V107: regras do motor esportivo. Não alterar probabilidades nem servidor por inferência; comparar regras e registrar divergências, extrair núcleo comum com adaptadores e testes, sem prometer paridade total antes de homologação.
+- V107 / Rev44 — regras do motor esportivo: contrato comum, parâmetros e testes de equivalência; autoridade Online preservada. Não aplicar SQL em produção sem revisão/autorização específica.
+- V108 / Rev45 — competições, calendários, fases e classificação. Candidato local.
+- V109 / Rev46 — estatísticas, histórico, técnico, gazeta, troféus e premiações. Candidato local.
+- V110 / Rev47 — auditoria final e remoção de duplicidades substituídas, regressões, matriz de diferenças intencionais. Preparar um pacote acumulado V103→V110 e somente então enviar/publicar após autorização do proprietário.
+
+## Procedimento para cada versão local
+1. Recuperar o ZIP da última revisão LOCAL do Drive, não reconstruir a partir da última release remota (a partir da V104 estarão defasadas). Ler este arquivo, BASE_MESTRE e manifesto, comparar hashes.
+2. Editar os fragmentos de game-src/parts; regenerar index.html com python3 scripts/build_game.py; executar --check, sintaxe JS, todos os scripts/test_*.js e testes auxiliares. Não alterar saves, produção, atualizador ou probabilidades durante a migração visual.
+3. Incrementar versionCode/versionName/cabeçalho e registrar escopo e limites; manter publicação BLOQUEADA e não criar branch/commit remoto. Salvar ZIP integral, manifesto SHA-256, patch incremental, Documento Mestre PDF com código legível + ZIP interno, Markdown e RETOMAR_AQUI na nova pasta Drive. O ZIP é a referência reproduzível; o PDF tem quebras visuais. Conferir uploads e hashes.
+4. No final V110, comparar a fonte acumulada com a release V103 (ou a release real vigente, se mudou), gerar patch acumulado, preparar build/assinatura de continuidade e obter autorização para o único envio/publicação. Não sobrescrever mudanças remotas inesperadas. Registrar resultado real.
+
+## Retomar em outro chat
+"Continue a unificação do Canarinho Foot Manager a partir do ZIP da última revisão LOCAL na pasta oficial do Drive, lendo RETOMAR_AQUI e o Documento Mestre. Siga o cronograma até V110, sem subir cada versão no GitHub. Um jogo, um código principal, duas modalidades. Não contrate serviços pagos."
+
+---
+## Histórico técnico preservado (V105 e anteriores)
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
+V105 / Revisão 42 / 8.15.5 Beta — candidato LOCAL (não publicado) | 16/12/2026
+
+## Estado e política atual (prevalece sobre documentos anteriores)
+Última release remota confirmada nesta revisão: V103 / Rev40 / 8.15.3 Beta (https://github.com/vitorherbst-hub/CanarinhoFoot/releases/tag/v103), commit-base `9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d`. A V105 foi desenvolvida a partir do ZIP integral da V104, validado com os 174 hashes SHA-256 do manifesto. A V105 não tem commit remoto, APK oficial nem release: sua fonte é o ZIP integral local arquivado no Drive.
+
+DECISÃO DO PROPRIETÁRIO: desenvolver e compactar TODAS as revisões restantes da unificação localmente (V104 a V110). Não fazer push, criar release, disparar build remoto nem publicar atualizações individuais. Ao concluir o ciclo, consolidar as mudanças em uma única entrega ao GitHub e publicar uma única atualização após autorização. A publicação está explicitamente bloqueada no workflow candidato. Manter a V103 disponível durante o ciclo. Nenhum serviço pago; nenhuma alteração no Supabase de produção.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal). Pasta atual V105 Rev42: https://drive.google.com/drive/folders/1R8u7Aox0vyCHtSr4Jkm-lF3sAdnuhN4N. Pasta anterior V104 Rev41: https://drive.google.com/drive/folders/1es6gE-laHO0IK3_iQa8bjFCa7ID-fjW_. GitHub: https://github.com/vitorherbst-hub/CanarinhoFoot (somente referência remota nesta fase).
+
+## Regra permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras, separando controladores/adaptadores. Online: rodada diária, servidor autoritativo, transmissão somente para assistir. Carreira: avanço livre, gestão ao vivo. Não inventar dados nem operações que o servidor não suporta. Preservar saves, licenças, certificados, versão crescente e mecanismo de atualização. Homologação manual dispensada, preservar testes automáticos e registrar limites reais.
+
+## Roteiro obrigatório
+- V102 / Rev39 — cabeçalho, menus, navegação inferior e campo tático compartilhados (publicada).
+- V103 / Rev40 — painel inicial, indicadores, compromisso, notícias, classificação e atalhos compartilhados (publicada).
+- V104 / Rev41 — elenco, escalação, campo clicável, controles de formação/postura, lista e estado do banco compartilhados; adaptadores preservam ações e permissões, sem alteração do motor ou SQL. Candidato local. Recursos adicionais exclusivos da Carreira (identidade tática, química, rodízio, gestão ao vivo e aposentadoria) preservados; não prometer equivalência de capacidades do servidor. 
+- V105 / Rev42 — catálogo, apresentação de programas, seleção/custo/bloqueio, progresso XP, previsão de ganho, treinos ativos e cancelamento compartilhados. Candidato local. Valores e durações por modalidade preservados; pênaltis Online indisponível, coletivos/moral dependem das capacidades do servidor. Evolução Online continua autoritativa; XP exibido é conversão/estimativa. Próxima etapa V106.
+- V106 / Rev43 — mercado, economia, finanças, estádio e patrocínios. Candidato local.
+- V107 / Rev44 — regras do motor esportivo: contrato comum, parâmetros e testes de equivalência; autoridade Online preservada. Não aplicar SQL em produção sem revisão/autorização específica.
+- V108 / Rev45 — competições, calendários, fases e classificação. Candidato local.
+- V109 / Rev46 — estatísticas, histórico, técnico, gazeta, troféus e premiações. Candidato local.
+- V110 / Rev47 — auditoria final e remoção de duplicidades substituídas, regressões, matriz de diferenças intencionais. Preparar um pacote acumulado V103→V110 e somente então enviar/publicar após autorização do proprietário.
+
+## Procedimento para cada versão local
+1. Recuperar o ZIP da última revisão LOCAL do Drive, não reconstruir a partir da última release remota (a partir da V104 estarão defasadas). Ler este arquivo, BASE_MESTRE e manifesto, comparar hashes.
+2. Editar os fragmentos de game-src/parts; regenerar index.html com python3 scripts/build_game.py; executar --check, sintaxe JS, todos os scripts/test_*.js e testes auxiliares. Não alterar saves, produção, atualizador ou probabilidades durante a migração visual.
+3. Incrementar versionCode/versionName/cabeçalho e registrar escopo e limites; manter publicação BLOQUEADA e não criar branch/commit remoto. Salvar ZIP integral, manifesto SHA-256, patch incremental, Documento Mestre PDF com código legível + ZIP interno, Markdown e RETOMAR_AQUI na nova pasta Drive. O ZIP é a referência reproduzível; o PDF tem quebras visuais. Conferir uploads e hashes.
+4. No final V110, comparar a fonte acumulada com a release V103 (ou a release real vigente, se mudou), gerar patch acumulado, preparar build/assinatura de continuidade e obter autorização para o único envio/publicação. Não sobrescrever mudanças remotas inesperadas. Registrar resultado real.
+
+## Retomar em outro chat
+"Continue a unificação do Canarinho Foot Manager a partir do ZIP da última revisão LOCAL na pasta oficial do Drive, lendo RETOMAR_AQUI e o Documento Mestre. Siga o cronograma até V110, sem subir cada versão no GitHub. Um jogo, um código principal, duas modalidades. Não contrate serviços pagos."
+
+---
+## Histórico técnico preservado (V104 e anteriores)
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
+V104 / Revisão 41 / 8.15.4 Beta — candidato LOCAL (não publicado) | 16/12/2026
+
+## Estado e política atual (prevalece sobre documentos anteriores)
+Última release remota confirmada nesta revisão: V103 / Rev40 / 8.15.3 Beta (https://github.com/vitorherbst-hub/CanarinhoFoot/releases/tag/v103), commit-base `9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d`. A V104 foi desenvolvida a partir do ZIP integral da V103, validado com os 173 hashes SHA-256 do manifesto. A V104 não tem commit remoto, APK oficial nem release: sua fonte é o ZIP integral local arquivado no Drive.
+
+DECISÃO DO PROPRIETÁRIO: desenvolver e compactar TODAS as revisões restantes da unificação localmente (V104 a V110). Não fazer push, criar release, disparar build remoto nem publicar atualizações individuais. Ao concluir o ciclo, consolidar as mudanças em uma única entrega ao GitHub e publicar uma única atualização após autorização. A publicação está explicitamente bloqueada no workflow candidato. Manter a V103 disponível durante o ciclo. Nenhum serviço pago; nenhuma alteração no Supabase de produção.
+
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal). Pasta V104 Rev41: https://drive.google.com/drive/folders/1es6gE-laHO0IK3_iQa8bjFCa7ID-fjW_. GitHub: https://github.com/vitorherbst-hub/CanarinhoFoot (somente referência remota nesta fase).
+
+## Regra permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras, separando controladores/adaptadores. Online: rodada diária, servidor autoritativo, transmissão somente para assistir. Carreira: avanço livre, gestão ao vivo. Não inventar dados nem operações que o servidor não suporta. Preservar saves, licenças, certificados, versão crescente e mecanismo de atualização. Homologação manual dispensada, preservar testes automáticos e registrar limites reais.
+
+## Roteiro obrigatório
+- V102 / Rev39 — cabeçalho, menus, navegação inferior e campo tático compartilhados (publicada).
+- V103 / Rev40 — painel inicial, indicadores, compromisso, notícias, classificação e atalhos compartilhados (publicada).
+- V104 / Rev41 — elenco, escalação, campo clicável, controles de formação/postura, lista e estado do banco compartilhados; adaptadores preservam ações e permissões, sem alteração do motor ou SQL. Candidato local. Recursos adicionais exclusivos da Carreira (identidade tática, química, rodízio, gestão ao vivo e aposentadoria) preservados; não prometer equivalência de capacidades do servidor. Próxima etapa V105.
+- V105 / Rev42 — unificar treinamento e evolução; modelos, UI e contratos de regras. Candidato local.
+- V106 / Rev43 — mercado, economia, finanças, estádio e patrocínios. Candidato local.
+- V107 / Rev44 — regras do motor esportivo: contrato comum, parâmetros e testes de equivalência; autoridade Online preservada. Não aplicar SQL em produção sem revisão/autorização específica.
+- V108 / Rev45 — competições, calendários, fases e classificação. Candidato local.
+- V109 / Rev46 — estatísticas, histórico, técnico, gazeta, troféus e premiações. Candidato local.
+- V110 / Rev47 — auditoria final e remoção de duplicidades substituídas, regressões, matriz de diferenças intencionais. Preparar um pacote acumulado V103→V110 e somente então enviar/publicar após autorização do proprietário.
+
+## Procedimento para cada versão local
+1. Recuperar o ZIP da última revisão LOCAL do Drive, não reconstruir a partir da última release remota (a partir da V104 estarão defasadas). Ler este arquivo, BASE_MESTRE e manifesto, comparar hashes.
+2. Editar os fragmentos de game-src/parts; regenerar index.html com python3 scripts/build_game.py; executar --check, sintaxe JS, todos os scripts/test_*.js e testes auxiliares. Não alterar saves, produção, atualizador ou probabilidades durante a migração visual.
+3. Incrementar versionCode/versionName/cabeçalho e registrar escopo e limites; manter publicação BLOQUEADA e não criar branch/commit remoto. Salvar ZIP integral, manifesto SHA-256, patch incremental, Documento Mestre PDF com código legível + ZIP interno, Markdown e RETOMAR_AQUI na nova pasta Drive. O ZIP é a referência reproduzível; o PDF tem quebras visuais. Conferir uploads e hashes.
+4. No final V110, comparar a fonte acumulada com a release V103 (ou a release real vigente, se mudou), gerar patch acumulado, preparar build/assinatura de continuidade e obter autorização para o único envio/publicação. Não sobrescrever mudanças remotas inesperadas. Registrar resultado real.
+
+## Retomar em outro chat
+"Continue a unificação do Canarinho Foot Manager a partir do ZIP da última revisão LOCAL na pasta oficial do Drive, lendo RETOMAR_AQUI e o Documento Mestre. Siga o cronograma até V110, sem subir cada versão no GitHub. Um jogo, um código principal, duas modalidades. Não contrate serviços pagos."
+
+
+---
+# Histórico técnico anterior (referências antigas de publicação são históricas)
+# RETOMAR AQUI — CANARINHO FOOT MANAGER
 V103 / Revisão 40 / 8.15.3 Beta | 16/12/2026
 
 ## Estado de referência

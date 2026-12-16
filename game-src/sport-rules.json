@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "discipline": {
+    "attempt": 0.010288,
+    "directRed": 0.000168,
+    "repeatRed": 0.25,
+    "secondYellow": 0.1225,
+    "yellowGates": [
+      1,
+      1,
+      1,
+      0.5,
+      0.25,
+      0.1
+    ],
+    "positionWeights": {
+      "GOL": 1,
+      "DEF": 3,
+      "MEI": 2,
+      "ATA": 2
+    },
+    "yellowSuspension": 3
+  },
+  "medical": {
+    "base": 0.001116,
+    "fitBelow": 90,
+    "fitFactor": 5.4e-05,
+    "ageAbove": 29,
+    "ageFactor": 5.4e-05,
+    "legend": 0.0002925,
+    "history": 9.9e-05,
+    "returnRisk": 0.000135,
+    "cap": 0.00405,
+    "preventionPerLevel": 0.04,
+    "recoveryPerLevel": 0.1,
+    "goalkeeperFactor": 0.7,
+    "maxIncidents": 2,
+    "repeatIncident": 0.25,
+    "minimumPlayers": 7,
+    "severity": [
+      [
+        0.55,
+        "Pancada",
+        1,
+        1,
+        0,
+        0,
+        15
+      ],
+      [
+        0.8,
+        "Contratura",
+        1,
+        2,
+        0,
+        0,
+        30
+      ],
+      [
+        0.93,
+        "Entorse",
+        2,
+        3,
+        0,
+        1,
+        60
+      ],
+      [
+        0.99,
+        "Lesão muscular",
+        3,
+        5,
+        0,
+        2,
+        120
+      ],
+      [
+        0.998,
+        "Fratura",
+        6,
+        10,
+        1,
+        3,
+        250
+      ],
+      [
+        1,
+        "Ligamento",
+        12,
+        20,
+        2,
+        5,
+        500
+      ]
+    ]
+  },
+  "physical": {
+    "bands": [
+      [
+        23,
+        16,
+        5,
+        13,
+        "Jovem"
+      ],
+      [
+        29,
+        18,
+        4,
+        12,
+        "Auge"
+      ],
+      [
+        33,
+        22,
+        3,
+        10,
+        "Experiente"
+      ],
+      [
+        36,
+        27,
+        3,
+        8,
+        "Veterano"
+      ],
+      [
+        null,
+        32,
+        2,
+        7,
+        "Veterano avançado"
+      ]
+    ],
+    "legendAge": 5,
+    "goalkeeperLoss": 0.75,
+    "goalkeeperStarterMin": 3,
+    "goalkeeperBenchMin": 9
+  },
+  "match": {
+    "minutes": 90,
+    "maxSubs": 5,
+    "maxWindows": 3,
+    "halfTime": 45,
+    "careerShot": {
+      "onTargetBase": 0.35,
+      "onTargetDivisor": 200,
+      "onTargetMin": 0.1,
+      "onTargetMax": 0.85,
+      "goalBase": 0.32,
+      "goalDivisor": 200,
+      "goalMin": 0.05,
+      "goalMax": 0.7,
+      "possessionBase": 0.5,
+      "homeAdvantage": 0.025,
+      "midfieldFactor": 0.005,
+      "possessionMin": 0.1,
+      "possessionMax": 0.9,
+      "attackRate": 0.18,
+      "lateMinute": 72,
+      "lateTrailingMultiplier": 1.22,
+      "chanceBase": 0.7,
+      "chanceDivisor": 200,
+      "chanceMin": 0.2,
+      "chanceMax": 0.95,
+      "penaltyChance": 0.035
+    }
+  },
+  "onlineLegacy": {
+    "trials": 6,
+    "homeBase": 0.24,
+    "awayBase": 0.21,
+    "strengthDivisor": 180,
+    "min": 0.06,
+    "max": 0.55,
+    "attack": 0.045,
+    "defense": -0.035,
+    "counterVsAttack": 0.06,
+    "counterOther": -0.015,
+    "opponentDefense": 0.04
+  }
+}

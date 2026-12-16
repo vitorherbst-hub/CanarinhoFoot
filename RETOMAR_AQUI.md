@@ -1,29 +1,26 @@
 # RETOMAR AQUI — CANARINHO FOOT MANAGER
-V103 / Revisão 40 / 8.15.3 Beta | 16/12/2026
+V110 / Revisão 47 / 8.16.0 Beta — pacote acumulado | 16/12/2026
 
-## Estado de referência
-Última publicação confirmada antes da V103: V102 / Rev39 / 8.15.2 Beta, commit f6299e46c5aafdf53ff5f4b939465680140d4bbb.
-V103: branch release/v103. Conferir o HEAD, o GitHub Actions e a última release antes de continuar; não presumir publicação. A versão de referência para nova alteração é a última versão publicada e o candidato mais recente explicitamente registrado. Repositório: https://github.com/vitorherbst-hub/CanarinhoFoot. Pasta oficial de versões: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N (Drive pessoal).
+## Estado atual e próxima ação (prevalece sobre o histórico)
+Base publicada verificada no início da revisão: V103 (commit 9ba4aefbf0a61f036b55dbff597b2af0c11b7a0d). V104–V110 são acumuladas no ZIP integral da V110, sem publicações intermediárias. A V110 é a candidata de encerramento deste ciclo; confirmar branch release/v110, HEAD, execução de CI, release assinada e manifesto antes de declarar publicação. Não iniciar novas alterações a partir de versão anterior ao ZIP mais recente. Nenhum SQL executado em produção. Nenhum serviço adicional contratado.
 
-## Regra permanente do proprietário
-UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência de layout e jogabilidade. Compartilhar componentes, telas, contratos de dados e regras; adaptadores locais e do servidor fornecem dados e ações. Online: rodada diária, resultados autoritativos, transmissão passiva e permissões próprias. Carreira: avanço livre, gestão ao vivo. Não inventar dados ou funcionalidades de servidor. Preservar carreiras, assinatura, canal de atualização e licenças. Não contratar serviços adicionais. Homologação manual dispensada; manter testes automáticos, validação de integridade e registrar limitações. Não aplicar SQL em produção sem revisão e autorização específica.
+Pasta oficial: https://drive.google.com/drive/folders/1NYlM7TVDSaKanbKmZywMSJzGXiz00V3N. Repositório: https://github.com/vitorherbst-hub/CanarinhoFoot. ZIP integral, manifesto SHA-256, patch acumulado V103→V110, PDF com código legível + ZIP interno, Markdown, RETOMAR_AQUI e testes devem estar na pasta V110 Rev47: https://drive.google.com/drive/folders/1JkJjni2zy8uFfhFWsDp6jd6InlU8f94u.
 
-## Roteiro obrigatório de unificação
-- V102 / Rev39: módulo comum de cabeçalho, navegação, menus e campo tático. Publicada e compilada. Shells e telas setoriais ainda parcialmente separados.
-- V103 / Rev40: painel inicial compartilhado, indicadores, compromisso, notícias, classificação e atalhos. Modelos Carreira e Online normalizam os dados; manter ações e permissões. Não declarar publicada antes de confirmação.
-- V104 / Rev41: elenco e táticas completos — tabela de atletas, campo, titulares, banco, edição e estados indisponíveis. Remover duplicação após migração e testes.
-- V105 / Rev42: treinamento e evolução — modelos, interface, contratos de regras e capacidades reais.
-- V106 / Rev43: mercado, economia, finanças, estádio e patrocínios.
-- V107 / Rev44: regras do motor esportivo — extrair contrato comum, parâmetros e testes de equivalência; servidor mantém autoridade. Nenhuma troca abrupta do motor ou SQL sem revisão.
-- V108 / Rev45: competições, calendários, fases e classificação.
-- V109 / Rev46: estatísticas, histórico, técnico, gazeta, troféus e premiações.
-- V110 / Rev47: auditoria final, eliminar duplicidades substituídas, testar regressões, fechar matriz de diferenças intencionais e registrar pendências reais.
+## Diretriz permanente
+UM JOGO, UM CÓDIGO PRINCIPAL, DUAS MODALIDADES. Carreira é referência visual e funcional. Interface e regras comuns; adaptadores mantêm dados, ações e autoridade do servidor. Online: rodada diária e transmissão somente para assistir; Carreira: avanço livre e gestão ao vivo. Não inventar capacidades do servidor. Preservar saves, assinatura, feed e licenças. Não contratar serviços pagos. Homologação manual dispensada pelo proprietário; verificações automáticas e integridade obrigatórias. Nunca aplicar SQL em produção sem autorização e validação específicas.
 
-## Procedimento para cada versão
-1. Ler RETOMAR_AQUI.md, docs/BASE_MESTRE.md e manifesto da revisão anterior. Conferir release, branch, commit, pasta Drive e ZIP. Nunca confiar apenas no histórico de chat.
-2. Implementar no fragmento fonte; usar renderizador compartilhado e adaptadores, preservar operações existentes. Regenerar index.html com python3 scripts/build_game.py. Rodar todos os testes. Não confundir paridade visual com equivalência funcional.
-3. Incrementar versionCode, versionName e identificação visível; compilar com certificado original e feed assinado. Publicar somente quando build/assinatura confirmados; manter versão anterior como recuperação.
-4. Salvar nova pasta no Drive com PDF mestre legível, Markdown, ZIP integral, manifesto de hashes, patch JSON e este checkpoint. Confirmar uploads e registrar commit/resultados. Atualizar o estado da publicação por evidência. Próxima revisão planejada: V104, salvo correção necessária da V103.
+## Encerramento do cronograma
+V102 interface; V103 painel; V104 elenco e táticas; V105 treino; V106 mercado/economia; V107 contrato esportivo; V108 competições; V109 estatísticas e legado; V110 auditoria e consolidação. Removida a cadeia de renderizadores de menu legados substituída pela V102. Adaptadores e ações preservados. Não remover funções esportivas redefinidas sem rastrear dependências. O cronograma de migração de interface foi percorrido, NÃO significa paridade integral.
 
-## Limites atuais
-V103 é migração do painel inicial, não unificação total. Online ainda tem operações/competições que dependem do servidor; não exibir dados fabricados. Teste físico não realizado pelo assistente. Sem mudanças no banco de produção ou no atualizador nesta revisão.
+## Matriz de diferenças e pendências
+| Área | Compartilhado | Lacunas/diferenças |
+|---|---|---|
+| Interface | Cabeçalho, dock, menu, painel, campo, elenco e táticas, treino, mercado, estádio, finanças, competições, rankings, histórico e troféus | Shell Online ainda é dialog; estilos e telas específicas ainda requerem verificação física |
+| Partidas | Contrato de parâmetros V107 e fórmulas extraídas da Carreira | Motor Online usa algoritmo distinto; SQL de referência não implantado. Não afirmar equivalência |
+| Treinos e economia | Apresentação e modelos | Valores, duração, permissões, XP autoritativo, operações dependem do servidor; pênaltis e coletivos limitados |
+| Competições | Consulta e layout | Online somente Brasileirão; copas, Europa, seleções e acessos dependem do servidor |
+| Histórico/premiações | Componentes e registros confirmados | Títulos pessoais, notas anuais e prêmios Online ainda indisponíveis |
+| Persistência e segurança | APK e protocolo de atualização | Carreira local, Online servidor; testes físicos e duas contas não realizados |
+
+## Próximo passo
+Conferir publicação V110 e testar no aparelho os dois modos, em especial menu, elenco, Táticas, treino, mercado, tabela, histórico e preservação das carreiras. Se houver regressão, partir do ZIP V110 e corrigir em V111. Priorizar lacunas reais de servidor com plano separado, sem serviços pagos. Se mudar de chat, ler este checkpoint, manifesto e BASE_MESTRE, verificar GitHub e restaurar a última revisão local. Nunca depender do histórico da conversa.

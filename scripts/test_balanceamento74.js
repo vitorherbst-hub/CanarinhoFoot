@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const h=fs.readFileSync('app/src/main/assets/index.html','utf8');
 const source=h.split('/* BEGIN MEDICAL_92 */')[1].split('const medicalRenderBase92=')[0];
-const {medicalRisk92,injuryPlan92}=new Function(source+';return {medicalRisk92,injuryPlan92}')();
+const {medicalRisk92,injuryPlan92}=new Function(h.split('/* BEGIN SPORT_RULES_107 */')[1].split('/* END SPORT_RULES_107 */')[0]+source+';return {medicalRisk92,injuryPlan92}')();
 let seed=74012;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const p={fit:80,age:26,pos:'DEF'};assert(medicalRisk92(p)<.002);assert(medicalRisk92({...p,fit:50})>medicalRisk92(p));assert(medicalRisk92(p,5)<medicalRisk92(p,1));
 assert.equal(injuryPlan92(()=>.999,1).games,20);assert.equal(injuryPlan92(()=>.54,1).type,'Pancada');

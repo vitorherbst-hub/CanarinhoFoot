@@ -3,7 +3,7 @@
 }
 /* END OPENING_68 */
 const tacticsRenderBase101=render;
-render=function(){tacticsRenderBase101();if(!s||m||wm||tab!=='Táticas')return;const b=document.getElementById('body');if(b&&!b.querySelector('.tactics-pitch101'))b.insertAdjacentHTML('afterbegin',careerTacticsPitch101())};
+render=function(){tacticsRenderBase101();if(!s||m||wm||tab!=='Táticas')return;const b=document.getElementById('body');if(b){const card=b.querySelector('.shared-tactics104');if(card)b.prepend(card)}};
 thumbCareerDock=careerDock102;
 thumbMenu=function(){uiToggle102('thumb-menu','menu33-backdrop','thumb-more')};
 render();initAutosave52();showOpening68();</script></html>

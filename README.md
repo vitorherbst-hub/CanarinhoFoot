@@ -1,5 +1,9 @@
 # Canarinho Foot Manager
 
+**V110 / Rev47** — um jogo, duas modalidades. Comece por [RETOMAR_AQUI.md](RETOMAR_AQUI.md). O código fonte editável está em `game-src/parts`, na ordem de `game-src/manifest.json`; execute `python3 scripts/build_sport_rules.py --check`, `python3 scripts/build_game.py` e `--check`, e todos os `scripts/test_*.js`. O HTML gerado acompanha o pacote.
+
+# Canarinho Foot Manager
+
 ## Código-fonte do jogo
 
 A partir da v69 Rev07, editar os fragmentos ordenados em `game-src/parts/`. O manifesto `game-src/manifest.json` define a ordem de montagem. O HTML em `app/src/main/assets/index.html` é o artefato gerado, preservado no Git para compatibilidade com Android, testes e distribuição offline. Não editar apenas o HTML gerado.
