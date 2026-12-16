@@ -1,6 +1,8 @@
 /* CANARINHO 6.0 LAB — Centro de treinamento individual. */
 const CAMP61=Object.freeze({
- technical:{name:'Técnica individual',matches:2,cost:120,skill:1,morale:0,desc:'Fundamentos, domínio e precisão.'},
+ technical:{name:'Evolução técnica',matches:2,cost:120,skill:1,morale:0,desc:'Acumula XP para aumentar a habilidade geral.'},
+ recovery:{name:'Recuperação física',matches:1,cost:35,skill:0,morale:0,desc:'Recupera até 20 pontos de físico, mesmo no potencial máximo.'},
+ penalty:{name:'Especialização em pênaltis',matches:2,cost:120,skill:0,morale:0,desc:'Aumenta a chance de converter pênaltis em até 2 pontos percentuais por treino.'},
  tactical:{name:'Inteligência tática',matches:3,cost:180,skill:1,morale:8,desc:'Leitura de jogo e confiança.'},
  intensive:{name:'Desenvolvimento intensivo',matches:4,cost:240,skill:2,morale:0,desc:'Evolução técnica de longo prazo.'}
 });
@@ -11,7 +13,7 @@ function available61(p){return !!p&&!p.inj&&!inCamp61(p)}
 function campPlayers61(){return s.players.filter(inCamp61)}
 function skillLimit61(p){return Math.max(Number(p.skill)||0,Math.min(99,Number(p.potential)||Number(p.skill)||0))}
 function expectedGain61(p,kind){return expectedGain86(p,kind)}
-function canCamp61(p,kind){return available61(p)&&!!CAMP61[kind]&&(skillLimit61(p)>p.skill&&trainXP85(p,kind)>0||CAMP61[kind].morale>0&&Number(p.morale??70)<100)}
+function canCamp61(p,kind){return available61(p)&&!!CAMP61[kind]&&(kind==='recovery'?p.fit<100:kind==='penalty'?penaltyBonus80(p)<.10:skillLimit61(p)>p.skill&&trainXP85(p,kind)>0||CAMP61[kind].morale>0&&Number(p.morale??70)<100)}
 function beginCamp61(ids,kind){
  if(!s||m||wm||fastRunning||s.fired||!nextEvent())return {ok:false,message:'O treino só pode ser iniciado entre partidas do clube.'};
  const plan=CAMP61[kind],unique=[...new Set(ids)];
@@ -41,11 +43,13 @@ function completeCampMatch61(){
   let camp=p._camp61;camp.left--;
   if(camp.left>0)continue;
   const plan=CAMP61[camp.kind],before=p.skill;
-  const earnedXP85=trainXP85(p,camp.kind);grantXP85(p,earnedXP85,s.year,'train');
+  const earnedXP85=trainXP85(p,camp.kind),fitBefore=p.fit,penBefore=penaltyBonus80(p);grantXP85(p,earnedXP85,s.year,'train');
+  if(camp.kind==='recovery')p.fit=Math.min(100,p.fit+20);
+  if(camp.kind==='penalty')p._penalty80=Math.min(10,Math.round(penBefore*100)+2);
   p.morale=clamp(Number(p.morale??70)+plan.morale,0,100);
   delete p._camp61;
-  p._lastCamp61={kind:camp.kind,year:s.year,skill:p.skill-before,xp:earnedXP85};
-  news('Atleta voltou do treino',p.name+' concluiu '+plan.name+' e está de volta com '+earnedXP85+' XP'+(p.skill>before?' e +'+(p.skill-before)+' de habilidade':'')+'.','Elenco');
+  p._lastCamp61={kind:camp.kind,year:s.year,skill:p.skill-before,xp:earnedXP85,fit:p.fit-fitBefore,penalty:Math.round((penaltyBonus80(p)-penBefore)*100)};
+  news('Atleta voltou do treino',p.name+' concluiu '+plan.name+' — '+(camp.kind==='recovery'?'+'+(p.fit-fitBefore)+' físico':camp.kind==='penalty'?'+'+Math.round((penaltyBonus80(p)-penBefore)*100)+' pontos percentuais de bônus em pênaltis':earnedXP85+' XP'+(p.skill>before?' e +'+(p.skill-before)+' de habilidade':''))+'.','Elenco');
  }
 }
 function cancelCamp61(j){
@@ -94,7 +98,7 @@ function training61HTML(){
  for(const id of [...trainingSelected61])if(!s.players.some(p=>p.uid===id&&canCamp61(p,trainingPlan61)))trainingSelected61.delete(id);
  const plans=Object.fromEntries(Object.entries(CAMP61).map(([k,p])=>[k,{...p,duration:p.matches+' jogos',benefit:(p.skill===2?'Treino duplo':'Treino individual')+' · XP por idade'+(p.morale?' · +'+p.morale+' moral':'')}])) ;
  const rows=s.players.map((p,j)=>{const camp=inCamp61(p),eligible=canCamp61(p,trainingPlan61),progress=camp?Math.round((p._camp61.total-p._camp61.left)/p._camp61.total*100):0;
- return {index:j,name:p.name,pos:p.pos,ageLabel:p.age+' anos',potential:Math.round(skillLimit61(p)),skill:p.skill,fit:p.fit,morale:p.morale??70,active:camp,available:available61(p),injured:!!p.inj,young:!!p.youth||p.age<=23,selected:trainingSelected61.has(p.uid),eligible,growth:growthHTML85(p),reasonHTML:availabilityHTML72(p,'offline'),block:!eligible&&!camp&&!availabilityReasons72(p,'offline').length?'Potencial máximo para este programa':'',extra:camp?`<div class="lab-progress61"><div><b>${esc(CAMP61[p._camp61.kind].name)}</b><span>Faltam ${p._camp61.left} jogo(s)</span></div><progress max="100" value="${progress}"></progress><button onclick="cancelCamp61(${j})">Interromper</button></div>`:p._lastCamp61?`<small class="lab-done61">Último treino: ${p._lastCamp61.xp!=null?p._lastCamp61.xp+' XP · ':''}+${p._lastCamp61.skill} habilidade</small>`:''};});
+ return {index:j,name:p.name,pos:p.pos,ageLabel:p.age+' anos',potential:Math.round(skillLimit61(p)),skill:p.skill,fit:p.fit,morale:p.morale??70,active:camp,available:available61(p),injured:!!p.inj,young:!!p.youth||p.age<=23,selected:trainingSelected61.has(p.uid),eligible,growth:growthHTML85(p),reasonHTML:availabilityHTML72(p,'offline'),block:!eligible&&!camp&&!availabilityReasons72(p,'offline').length?(trainingPlan61==='recovery'?'Físico já está em 100%':trainingPlan61==='penalty'?'Limite de especialização atingido':'Potencial atual atingido — boas atuações podem ampliá-lo'):'',extra:camp?`<div class="lab-progress61"><div><b>${esc(CAMP61[p._camp61.kind].name)}</b><span>Faltam ${p._camp61.left} jogo(s)</span></div><progress max="100" value="${progress}"></progress><button onclick="cancelCamp61(${j})">Interromper</button></div>`:p._lastCamp61?`<small class="lab-done61">Último treino: ${p._lastCamp61.xp!=null?p._lastCamp61.xp+' XP · ':''}+${p._lastCamp61.skill} habilidade</small>`:''};});
  return trainingView72({mode:'offline',rows,plans,active,capacity:CAMP_SLOTS61,selected:[...trainingSelected61],filter:trainingFilter61,plan:trainingPlan61,cash:s.cash,locked:false,hint:'Selecione atletas e um programa. O atleta não joga durante o treino. A evolução é creditada na conclusão, respeitando idade e potencial. Só contam partidas do clube.',collective:'<details class="lab-details61"><summary>Preparação coletiva</summary>'+trainingHTML30()+'</details>'});
 }
 /* END SHARED_CLUB_UI_72 */
