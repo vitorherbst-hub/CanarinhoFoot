@@ -2,4 +2,6 @@
  }catch(e){finish();}
 }
 /* END OPENING_68 */
+const tacticsRenderBase101=render;
+render=function(){tacticsRenderBase101();if(!s||m||wm||tab!=='Táticas')return;const b=document.getElementById('body');if(b&&!b.querySelector('.tactics-pitch101'))b.insertAdjacentHTML('afterbegin',careerTacticsPitch101())};
 render();initAutosave52();showOpening68();</script></html>

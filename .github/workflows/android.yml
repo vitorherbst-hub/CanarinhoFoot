@@ -1,7 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: ['release/v100']
+    branches: ['release/v101']
 permissions:
   contents: read
 jobs:
@@ -69,19 +69,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.15.0-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.15.1-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.15.0-beta-teste-APK
-          path: Canarinho-8.15.0-beta-teste.apk
+          name: Canarinho-8.15.1-beta-teste-APK
+          path: Canarinho-8.15.1-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
-      ${{ github.ref == 'refs/heads/release/v100' &&
+      ${{ github.ref == 'refs/heads/release/v101' &&
       github.event_name == 'push' &&
-      github.event.head_commit.message == 'Canarinho V100: publicar atualizacao autorizada' }}
+      github.event.head_commit.message == 'Canarinho V101: restaurar campo tatico e publicar' }}
     needs: build
     permissions:
       contents: write
@@ -164,17 +164,17 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          test "$CODE" = 100
+          test "$CODE" = 101
           DIST="$RUNNER_TEMP/distribution"
           test -s "$DIST/updates.json"
           openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -out "$RUNNER_TEMP/update-pub.pem"
           python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           MIN=$(python3 -c 'import base64,json,sys; print(int(json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["min_apk"]))' "$DIST/updates.json")
-          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V100: melhorias de Carreira e Online, interface, elenco, clube, partidas, estatisticas, competicoes e seguranca de atualizacao. Recursos Online novos dependem de capacidade do servidor."
+          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V101: restaura o campo visual na aba Taticas, com nomes e posicoes dos titulares; lista e servidor preservados."
       - name: Disponibilizar APK assinado
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-V100-distribuicao-assinada
+          name: Canarinho-V101-distribuicao-assinada
           path: public/
           if-no-files-found: error
       - name: Publicar release no proprio CanarinhoFoot
@@ -182,8 +182,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          CODE=100
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.15.0 Beta (V100)" --notes "Publicacao direta autorizada pelo proprietario; melhorias V86-V99. Sem migracoes no Supabase de producao. Homologacao manual dispensada. Atualizacao opcional; preserve o aplicativo instalado." --latest
+          CODE=101
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.15.1 Beta (V101)" --notes "Correcao da tela Taticas: campo visual com nomes e posicoes; lista preservada. Sem migracoes no Supabase. Atualizacao opcional." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
