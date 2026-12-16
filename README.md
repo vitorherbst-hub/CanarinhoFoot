@@ -14,3 +14,6 @@ Os fragmentos são partes de um único documento, não módulos ES executáveis 
 
 ## Regra permanente: Carreira e Online
 Toda edição deve contemplar os dois modos na mesma revisão, seguindo a Carreira como referência. Compartilhar interface e testes; adaptadores local/servidor separados; registrar e testar toda diferença. Consultar `docs/v72-unificacao.md`.
+
+## Escudos e placar (V73)
+O catálogo `game-src/crests73.json` usa revisão externa fixa; `scripts/prepare_crests73.py` valida e incorpora o pacote após a verificação do HTML fonte. Não buscar escudos durante o jogo. Consultar `docs/v73-placar.md` e `docs/CRESTS73_LICENSE.txt`.
