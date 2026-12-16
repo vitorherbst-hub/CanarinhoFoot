@@ -11,3 +11,6 @@ for test in scripts/test_*.js; do node "$test" || exit 1; done
 ```
 
 Os fragmentos são partes de um único documento, não módulos ES executáveis isoladamente. Preservar a ordem: o código legado contém redefinições intencionais e capturas de funções anteriores. O GIF Base64 fica em fragmento próprio; continua incorporado no HTML gerado. A CI verifica a equivalência antes de compilar e publicar. Consultar `docs/estrutura-v69.md` para arquitetura e próximos passos.
+
+## Regra permanente: Carreira e Online
+Toda edição deve contemplar os dois modos na mesma revisão, seguindo a Carreira como referência. Compartilhar interface e testes; adaptadores local/servidor separados; registrar e testar toda diferença. Consultar `docs/v72-unificacao.md`.

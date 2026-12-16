@@ -86,24 +86,25 @@ jobs:
           node scripts/test_longrun69.js
           node scripts/test_visual70.js
           node scripts/test_update_boundary71.js
+          node scripts/test_parity72.js
       - name: Compilar APK de teste
         run: gradle assembleDebug --no-daemon
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.7-smart-update-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.8-unificacao-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.7-smart-update-beta-teste-APK
-          path: Canarinho-8.7-smart-update-beta-teste.apk
+          name: Canarinho-8.8-unificacao-beta-teste-APK
+          path: Canarinho-8.8-unificacao-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.7 - v71 Rev09 atualizacao segura e publicar v71')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.8 - v72 Rev10 unificacao e publicar v72')) }}
     needs: build
     permissions:
       contents: write
@@ -194,7 +195,7 @@ jobs:
             openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
             python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$CODE" --notes "Atualizacao obrigatoria entre partidas; preservacao do progresso e resumo pos-jogo."
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$CODE" --notes "Treino compartilhado, motivos de indisponibilidade e estatisticas online; atualizacao segura preservada."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
@@ -207,7 +208,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.7 Smart Update Beta" --notes "Atualizacao obrigatoria entre partidas; preservacao do progresso e resumo pos-jogo." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.8 Unificacao Beta" --notes "Treino compartilhado, motivos de indisponibilidade e estatisticas online; atualizacao segura preservada." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
