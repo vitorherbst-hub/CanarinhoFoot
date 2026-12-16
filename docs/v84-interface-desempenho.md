@@ -1,0 +1,8 @@
+# V84 / Rev21 — 8.13.4 Interface e Desempenho Beta
+- Banner de consulta no topo de Tabela, Carreira e Online: próximo confronto conhecido, campeonato/fase, posições da liga ou grupo. Mata-mata apresenta fase, não posição inventada; adversário indefinido é sinalizado. Não inicia partidas. Online usa classificação e confrontos da resposta existente, sem RPC adicional.
+- Mercado: HAB e posição nas propostas e negociação da Carreira; Online resolve atleta das propostas usando dados de elenco/mercado existentes. Busca/venda e sugestões identificam HAB; histórico antigo não recebe atributo fictício.
+- Otimização de baixo risco: a aba Jogos resolve os confrontos de uma rodada/fase por vez; busca normaliza termo uma única vez; propostas e clubes humanos indexados em Map/Set por renderização. Sem mudança na simulação, no polling ou no banco. Medição de chamadas em teste sintético; não representa desempenho Android completo.
+- Testes automatizados e backup integral. Homologação física e duas contas Online permanecem pendentes.
+
+## Evidências de teste
+27 scripts JavaScript aprovados, teste local de incorporação de escudos aprovado e bundle gerado e conferido. Teste isolado de 38 rodadas: chamadas de resolução de confrontos 38 → 1 para a rodada selecionada; o banner é uma consulta adicional independente. Benchmark determinístico de 24 rodadas: snapshots de resultados iguais e 48 gravações em ambas as versões; média de finalização 54,68 ms (V83) e 58,12 ms (V84), uma execução sem evidência de ganho no motor. Próximas otimizações devem medir primeiro a renderização real, o volume das respostas Online e o tempo de gravação em aparelhos móveis; não aumentar polling nem modificar probabilidades para obter velocidade.

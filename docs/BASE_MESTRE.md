@@ -1,5 +1,5 @@
 # Canarinho Foot Manager — Base mestre de desenvolvimento
-**Referência atual:** V83 / Revisão 20 / 8.13.3 Calendário Beta. Continuidade de V82 Rev19. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
+**Referência atual:** V84 / Revisão 21 / 8.13.4 Interface e Desempenho Beta. Continuidade de V83 Rev20. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
 
 ## Regra permanente — Carreira e Online
 A Carreira é a referência visual e funcional. Toda revisão deve verificar os dois modos na mesma entrega, preferir renderizadores compartilhados e adaptadores de dados separados. Nenhum efeito Online pode ser inventado ou calculado pelo cliente quando o servidor é a autoridade. Se o motor Online ainda não oferece a operação, registrar a lacuna com requisito de servidor, em vez de simular um botão funcional. Não afirmar equivalência integral sem teste real. Manter a experiência simples, jogável com uma mão e com o mínimo de escolhas desnecessárias.
@@ -13,6 +13,8 @@ A Carreira é a referência visual e funcional. Toda revisão deve verificar os 
 - V82: botão Tabela e setor Copas são exclusivamente consultas esportivas: seletor de competição, classificação, jogos, artilharia, fases; configurações de jogabilidade ficam em Início/preparação. Copa do Mundo consultada sem aceitar convites ou simular partidas; gestão em Seleção. Cards de pênalti com nome/gols, posição/HAB/físico, chance real e especialização quando aplicável; borda externa, altura automática e confirmação fixa. Versão visível no cabeçalho deve coincidir com versionName do APK.
 
 - V83: Jogos em Tabela/Copas navega uma rodada ou fase por vez (anterior, próxima, seleção direta e rodada atual). Consulta somente: não avança partida, calendário ou save. Carreira usa agenda e súmulas da temporada; futuros confrontos indefinidos não são inventados. Online usa janela já carregada e RPC autorizada `calendar87` somente sob demanda para outras rodadas da temporada, sem ampliar consultas periódicas. Estados separados por conta/carreira, competição e temporada.
+
+- V84: Tabela inicia com banner do próximo confronto (competição/fase, clubes e posições na classificação pertinente; mata-mata sem posição fictícia e confronto indefinido sinalizado). Mercado exibe HAB nas propostas e negociações, Carreira e Online, sem inventar habilidade ausente. Otimizar consultas: carregar confrontos apenas da rodada selecionada, normalizar busca uma vez, indexar atletas/propostas e clubes humanos por renderização. Sem alterar probabilidades, saves, polling ou regras esportivas.
 
 ## Matriz de continuidade
 | Setor | Carreira | Online | Pendência |
