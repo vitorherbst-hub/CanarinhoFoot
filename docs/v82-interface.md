@@ -1,0 +1,6 @@
+# V82 / Rev19 — 8.13.2 Interface Beta
+- Correção dos dois layouts enviados pelo treinador: cards de batedores com altura automática, borda externa de espessura constante, chance real separada, cabeçalho vertical e lista rolável com confirmação fora do scroll. Mantém a especialização V80 e a lógica de cobrança.
+- Tabela e Copas usam `competitionShell82` e adaptadores Carreira/Online. Sem preparação de partida, rodízio, seletor de velocidade ou ações de jogo dentro dos dados da competição; calendário/súmulas continuam acessíveis. Carreira: campeonato nacional, copas da temporada e consulta à Copa do Mundo. Online: Brasileirão real; Copas sinaliza ausência do motor. Nenhuma escolha de pênalti fictícia no Online.
+- Identificador visual de versão atualizado de 8.8 para 8.13.2. Nenhuma alteração no banco, nas probabilidades, no save ou no cálculo esportivo.
+- Base mestre atualizada em `docs/BASE_MESTRE.md`, README e `docs/v72-unificacao.md` com regra de paridade e matriz de pendências.
+- Validação: bundle, 25 testes JavaScript, escudos simulados. Harness visual isolado com CSS completo e 11 cards a 320/360/412 px: conteúdo dentro das bordas, rolagem e confirmação visíveis. Navegação completa file:// bloqueada pelo ambiente; homologação em Android físico, testes reais Online e publicação assinada precisam de confirmação.

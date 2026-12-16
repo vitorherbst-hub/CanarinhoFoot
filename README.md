@@ -13,7 +13,7 @@ for test in scripts/test_*.js; do node "$test" || exit 1; done
 Os fragmentos são partes de um único documento, não módulos ES executáveis isoladamente. Preservar a ordem: o código legado contém redefinições intencionais e capturas de funções anteriores. O GIF Base64 fica em fragmento próprio; continua incorporado no HTML gerado. A CI verifica a equivalência antes de compilar e publicar. Consultar `docs/estrutura-v69.md` para arquitetura e próximos passos.
 
 ## Regra permanente: Carreira e Online
-Toda edição deve contemplar os dois modos na mesma revisão, seguindo a Carreira como referência. Compartilhar interface e testes; adaptadores local/servidor separados; registrar e testar toda diferença. Consultar `docs/v72-unificacao.md`.
+Toda edição deve contemplar os dois modos na mesma revisão, seguindo a Carreira como referência. Compartilhar interface e testes; adaptadores local/servidor separados; registrar e testar toda diferença. Consultar `docs/BASE_MESTRE.md` (referência obrigatória atual, matriz de paridade e checklist) e `docs/v72-unificacao.md`.
 
 ## Escudos e placar (V73)
 O catálogo `game-src/crests73.json` usa revisão externa fixa; `scripts/prepare_crests73.py` valida e incorpora o pacote após a verificação do HTML fonte. Não buscar escudos durante o jogo. Consultar `docs/v73-placar.md` e `docs/CRESTS73_LICENSE.txt`.

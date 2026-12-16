@@ -93,6 +93,7 @@ jobs:
           node scripts/test_highlights76.js
           node scripts/test_development80.js
           node scripts/test_discipline81.js
+          node scripts/test_interface82.js
           python3 scripts/test_crests73.py
       - name: Incorporar escudos reais verificados
         env:
@@ -110,19 +111,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.13.1-disciplina-equilibrada-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.13.2-interface-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.13.1-disciplina-equilibrada-beta-teste-APK
-          path: Canarinho-8.13.1-disciplina-equilibrada-beta-teste.apk
+          name: Canarinho-8.13.2-interface-beta-teste-APK
+          path: Canarinho-8.13.2-interface-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.13.1 - v81 Rev18 disciplina equilibrada e publicar v81')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.13.2 - v82 Rev19 interface competicoes e publicar v82')) }}
     needs: build
     permissions:
       contents: write
@@ -235,7 +236,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.13.1 Disciplina Equilibrada Beta" --notes "Amarelos -45%, vermelhos -65% nos parametros base; controle progressivo de amarelos." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.13.2 Interface Beta" --notes "Seletor de batedores corrigido, Tabela e Copas unificadas nos dois modos; disciplina V81 preservada." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
