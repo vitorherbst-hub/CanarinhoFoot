@@ -88,6 +88,7 @@ jobs:
           node scripts/test_update_boundary71.js
           node scripts/test_parity72.js
           node scripts/test_scoreboard73.js
+          node scripts/test_balanceamento74.js
           python3 scripts/test_crests73.py
       - name: Incorporar escudos reais verificados
         run: python3 scripts/prepare_crests73.py
@@ -103,19 +104,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.9-placar-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.10-balanceamento-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.9-placar-beta-teste-APK
-          path: Canarinho-8.9-placar-beta-teste.apk
+          name: Canarinho-8.10-balanceamento-beta-teste-APK
+          path: Canarinho-8.10-balanceamento-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
       ${{ github.ref == 'refs/heads/feature/canarinho-5.0' &&
       ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
-      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.9 - v73 Rev11 placar e publicar v73')) }}
+      (github.event_name == 'push' && github.event.head_commit.message == 'Canarinho 8.10 - v74 Rev12 balanceamento e publicar v74')) }}
     needs: build
     permissions:
       contents: write
@@ -215,7 +216,7 @@ jobs:
             openssl pkey -in "$KEY" -pubout -out "$RUNNER_TEMP/update-pub.pem"
             python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           fi
-          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$CODE" --notes "Posicao no placar em ambos os modos e escudos reais incorporados; atualizacao segura preservada."
+          python3 scripts/create_update_feed.py --key "$KEY" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$CODE" --notes "Lesoes e expulsoes rebalanceadas em Carreira e Online; atualizacao segura preservada."
       - name: Disponibilizar pacote assinado para conferencia
         uses: actions/upload-artifact@v4
         with:
@@ -228,7 +229,7 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.9 Placar Beta" --notes "Posicao no placar em ambos os modos e escudos reais incorporados; atualizacao segura preservada." --latest
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.10 Balanceamento Beta" --notes "Lesoes e expulsoes rebalanceadas em Carreira e Online; atualizacao segura preservada." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
