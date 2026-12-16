@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const read=p=>fs.readFileSync(p,'utf8'), base='app/src/main/java/br/com/canarinho/footmanager/';
+const bridge=read(base+'CloudBridge.java'), updater=read(base+'GameUpdater.java'), client=read('game-src/parts/09-online.js.part');
+const allow=bridge.match(/Arrays\.asList\(([^\n]+)\)\.contains\(action\)/)[1];
+for(const a of ['beta_cancel_train87','beta_collective97']) assert(allow.includes('"'+a+'"'));
+for(const a of ['cancel_train87','collective97']) assert(client.includes("onlineAction72('"+a+"'"));
+assert(bridge.includes('userId.equals(p.optString("owner",""))'));
+assert(updater.includes('ApkStream98.copyVerified(in,out,MAX_APK,hash)'));
+assert(!updater.includes('byte[] bytes=download(url,MAX_APK)'));
+assert(updater.indexOf('ApkStream98.copyVerified')<updater.indexOf('temp.renameTo(target)'));
+assert(updater.indexOf('temp.renameTo(target)')<updater.indexOf('verifyApk(target,latest)'));
+assert(updater.includes('temp.delete();target.delete();'));
+assert(updater.includes('c.setInstanceFollowRedirects(false)')&&updater.includes('Destino de redirecionamento nao autorizado'));
+console.log('PASS: Native action allowlist, streaming integration, order and cleanup (static checks)');

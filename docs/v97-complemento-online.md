@@ -1,0 +1,29 @@
+# V97 / Rev34 — 8.14.7 Complemento Online Beta (candidata bloqueada)
+V96 autorizada para continuidade, não para publicação. Carreira é referência; Online prepara antecipadamente e apenas assiste à transmissão. Nenhum commit, release ou escrita no Supabase.
+
+## Entregas
+- Conferência dos 157 hashes Git do ZIP V96 antes de editar. A árvore de trabalho anterior divergia; reextraída a cópia arquivada, que passou integralmente na conferência.
+- Treinamento individual: quando a assinatura num/UUID do elenco muda, limpar seleções e exigir nova seleção; revalidar durante envio em lote. Se capacidade V97 anunciada, enviar identidade estável ao servidor. Servidor legado mantém fluxo antigo; risco de corrida remota não resolvido sem draft. Não alterar experiência, habilidade, potencial ou custo dos treinos existentes.
+- Recuperação coletiva: interface compartilhada de treino, disponível exclusivamente quando league.collective97.enabled=true e used booleano. Uma sessão por rodada, R$ 110 mil e +9 de físico até 100 (mesmo valor e ganho da Carreira); decisão V97: não incluir lesionados ou atletas em treino individual ativo, para evitar recuperação indevida. Sem custo se nenhum atleta elegível. Não simular efeito local; atualizar view após resposta. Moral e entrosamento dependem da ativação adicional de staging descrita abaixo.
+- Draft supabase/drafts/v97/collective97_staging.sql somente para staging APÓS V96 (não executar V87 em conjunto). Exige opt-in, presença da estrutura V96 e âncoras únicas; tabela privada com RLS, sem grants ao cliente; API existente autentica e verifica membro, liga, temporada, rodada e cutoff sob lock. Débito financeiro com classificação training e notificação; chave primária por clube/rodada impede duplicidade. Validar funções reais, relógio, concorrência, registro, rollback e isolamento antes da promoção. SQL NÃO executado. Guardas estáticas não provam segurança real.
+- Estádio: consultar extrato autorizado existente e mostrar soma de receitas de partidas (match_income) e investimentos (stadium) do recorte retornado; não confundir com bilheteria integral, média de público, ocupação ou histórico integral. Não preencher ausências com valores inventados.
+- Versão 97, cabeçalho, testes de release e workflow alinhados. Trava CANARINHO_V97_RELEASE_APPROVED deve permanecer desativada.
+
+## Limites e backlog
+Homologação do efeito esportivo coletivo, penalidade de banco prolongado e personalidade, desenvolvimento de base, rodízio automático entre rodadas, venda imediata/anúncios, planos adicionais de estádio, público médio/ocupação, ranking anual por UUID, prêmios oficiais e histórico profissional Online continuam pendentes. A V97 não altera o motor de competições nem regras de transmissão; o draft opcional altera força e moral somente para liga de teste explicitamente habilitada. Não há alegação de equivalência integral. Persistência de reserva e cancelamento de treino V96 ainda dependem do staging. P0 da V95/V96 mantidos. Nenhum projeto isolado autorizado para teste SQL; não executar no banco ativo.
+
+## Validação e checklist
+- [x] 157 hashes V96; 27 arquivos SQL anteriores preservados; dois novos drafts separados; 40/40 scripts JS, sintaxe, bundle e teste simulado dos escudos.
+- [x] Testes V97: habilitação explícita, sessão utilizada, saldo/atletas elegíveis, fallback, soma do recorte financeiro, limpeza de seleção por identidade. Testes históricos ajustados apenas para nova versão, texto de disponibilidade e dependência real do helper de identidade.
+- [ ] SQL executado em PostgreSQL isolado; testes: duas contas, sessão duplicada/concorrente, saldo insuficiente, nenhum elegível, treino individual ativo, atleta lesionado, cutoff, pausa, rodada incorreta, troca de UUID, débito único, rollback e atualização de view.
+- [ ] Homologação Android, APK assinado, atualização segura de saves, licenças/ativos, reconciliação integral de migrações e autorização de publicação.
+- [ ] V98: segurança, desempenho e independência técnica; V99 homologação; V100 publicação condicionada.
+
+Referência técnica consultada: https://supabase.com/docs/guides/database/postgres/row-level-security e https://supabase.com/changelog.md (16/12/2026).
+
+## Complemento opcional de moral e entrosamento — somente staging
+- `chemistry97_staging.sql` é um segundo draft, posterior a V96 e `collective97_staging.sql`. Exige opt-in de sessão, fingerprints das funções reais e liga de teste cadastrada explicitamente na tabela privada chemistry97_enabled. Não executar na produção. A interface só exibe moral e entrosamento quando o servidor anuncia a capacidade e os valores válidos.
+- Entrosamento começa em 60; treinos leve +3/75, intermediário +6/150 e intensivo +10/250 (valores em milhares), uma sessão por rodada compartilhada com recuperação. Penalidade por mudança de elenco (até 15) e de titulares (até 8), ganho pós-jogo +1 a +3. Identidades por UUID.
+- Moral individual inicia em 70; proposta de +8 na conclusão de treino tático, +4 por vitória ou -3 por derrota para atletas com minutos registrados; empate sem mudança. Fator individual igual à referência Carreira; fator coletivo .90/.95/1/1.05/1.10 conforme entrosamento efetivo. Sem efeitos na liga não habilitada. O modelo ainda não cobre moral por banco, personalidade ou equivalência integral.
+- Efeitos exclusivamente no servidor, com cálculo anterior à partida, sem intervenção ao vivo. Liquidação idempotente por clube/temporada/rodada; não retroagir. Verificar as âncoras, permissões, ledger, segurança, cobertura da súmula, escalação real, transferências, concorrência, equilíbrio humano/IA e comportamento de rollback em PostgreSQL antes de qualquer implantação. Não executado.
+- Validação local adicional do cliente: planos, limites de saldo e sessão, ausência de capacidade, valores inválidos, moral 0/100, fallback; verificações SQL de marcadores não são execução de banco.

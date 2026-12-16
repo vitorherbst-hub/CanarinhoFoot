@@ -17,3 +17,6 @@ Toda edição deve contemplar os dois modos na mesma revisão, seguindo a Carrei
 
 ## Escudos e placar (V73)
 O catálogo `game-src/crests73.json` usa revisão externa fixa; `scripts/prepare_crests73.py` valida e incorpora o pacote após a verificação do HTML fonte. Não buscar escudos durante o jogo. Consultar `docs/v73-placar.md` e `docs/CRESTS73_LICENSE.txt`.
+
+## Homologação V95–V96
+A publicação está bloqueada por padrão; consultar `docs/v95-homologacao.md`. O aviso integral MIT do Gandula está em `app/src/main/assets/gandula_license.txt`; a atribuição original foi preservada. Não equivale a independência do motor.

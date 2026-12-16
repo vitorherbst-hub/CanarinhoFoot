@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bloqueia regressão de versão e troca acidental dos certificados."""
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,14 @@ def certificate(path):
     if not certs:
         raise SystemExit("Certificado APK não identificado")
     return sorted(c.lower() for c in certs)
-if certificate(dist / f"Canarinho-{previous}.apk") != certificate(new_apk):
+previous_apk = dist / f"Canarinho-{previous}.apk"
+expected = m.get("apk_sha256", "")
+if not re.fullmatch(r"[a-fA-F0-9]{64}", expected):
+    raise SystemExit("Manifesto anterior sem SHA-256 valido")
+with previous_apk.open("rb") as f:
+    actual = hashlib.file_digest(f, "sha256").hexdigest()
+if actual != expected.lower():
+    raise SystemExit("APK anterior diverge do manifesto assinado")
+if certificate(previous_apk) != certificate(new_apk):
     raise SystemExit("Certificado diferente da versão publicada: atualização Android bloqueada")
 print("Continuidade de versão e assinaturas OK")

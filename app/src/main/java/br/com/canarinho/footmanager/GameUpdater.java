@@ -78,7 +78,11 @@ final class GameUpdater {
   while ((n=in.read(buf))!=-1) { if(out.size()+n>max) throw new IOException("Arquivo excede limite"); out.write(buf,0,n); }
   return out.toByteArray();
  }
+ private interface DownloadReader<T> { T read(InputStream input) throws Exception; }
  private static byte[] download(URL u,int max) throws Exception {
+  return downloadWith(u,in->read(in,max));
+ }
+ private static <T> T downloadWith(URL u,DownloadReader<T> reader) throws Exception {
   for(int hop=0;hop<6;hop++){
    HttpsURLConnection c=(HttpsURLConnection)u.openConnection();
    c.setInstanceFollowRedirects(false); c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setUseCaches(false);
@@ -94,7 +98,7 @@ final class GameUpdater {
      continue;
     }
     if(status!=200)throw new IOException("HTTP "+status);
-    try(InputStream in=c.getInputStream()){return read(in,max);}
+    try(InputStream in=c.getInputStream()){return reader.read(in);}
    }finally{c.disconnect();}
   }
   throw new IOException("Excesso de redirecionamentos");
@@ -192,11 +196,13 @@ final class GameUpdater {
    File temp=new File(activity.getCacheDir(),"canarinho-update.part");
    try{
     if(!"github.com".equalsIgnoreCase(url.getHost())||!url.getPath().startsWith("/vitorherbst-hub/CanarinhoFoot/releases/download/"))throw new SecurityException("Origem inválida");
-    byte[] bytes=download(url,MAX_APK);
-    byte[] digest=MessageDigest.getInstance("SHA-256").digest(bytes);
-    StringBuilder hex=new StringBuilder();for(byte b:digest)hex.append(String.format(java.util.Locale.ROOT,"%02x",b&255));
-    if(!hex.toString().equalsIgnoreCase(hash))throw new SecurityException("Hash inválido");
-    try(FileOutputStream out=new FileOutputStream(temp)){out.write(bytes);out.getFD().sync();}
+    downloadWith(url,in->{
+     try(FileOutputStream out=new FileOutputStream(temp)){
+      ApkStream98.copyVerified(in,out,MAX_APK,hash);
+      out.getFD().sync();
+     }
+     return null;
+    });
     if(target.exists()&&!target.delete())throw new IOException("Arquivo ocupado");
     if(!temp.renameTo(target))throw new IOException("Falha ao preparar arquivo");
     verifyApk(target,latest);

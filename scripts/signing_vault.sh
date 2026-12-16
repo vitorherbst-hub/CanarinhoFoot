@@ -43,6 +43,7 @@ if [[ "$COUNT" == 1 ]]; then
   decrypt "$ENC" "$DIR/vault.tar"
   tar -xf "$DIR/vault.tar" -C "$DIR" --no-same-owner --no-same-permissions canarinho.p12 update.pem password
 elif [[ "$COUNT" == 0 ]]; then
+  [[ "${CANARINHO_VAULT_READ_ONLY:-0}" != 1 ]] || { echo "Cofre ausente; homologacao nao pode criar chaves." >&2; exit 1; }
   [[ "$(jq '[.[] | select(.draft==false)] | length' <<< "$META")" == 0 ]] || { echo "Ja ha uma release; nao gerar novas chaves." >&2; exit 1; }
   PASSWORD=$(openssl rand -hex 32)
   echo "::add-mask::$PASSWORD"

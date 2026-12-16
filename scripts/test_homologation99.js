@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const w=fs.readFileSync('.github/workflows/android.yml','utf8'),vault=fs.readFileSync('scripts/signing_vault.sh','utf8');
+const [build,sign]=w.split('\n  sign_candidate:\n');assert(sign);
+assert(!w.includes('gh release create')&&!w.includes('contents: write')&&!w.includes('inputs.publish'));
+assert(build.includes("printf 'project_url=\\npublishable_key=\\n'"));
+assert(sign.includes("vars.CANARINHO_V99_SIGN_APPROVED == 'true'")&&sign.includes('environment: canarinho-homologation'));
+assert(sign.includes("CANARINHO_VAULT_READ_ONLY: '1'")&&vault.indexOf('CANARINHO_VAULT_READ_ONLY')<vault.indexOf('keytool -genkeypair'));
+assert(sign.includes('test "$STAGING_URL" != "$BUNDLED"')&&sign.includes('test "$STAGING_URL" != "$PROD_URL"'));
+assert(sign.includes("printf 'feed_url=\\npublic_key_der_base64=\\n'"));
+assert(sign.includes('verify_previous_release.py')&&sign.includes('test -s "$DIST/updates.json"'));
+assert(!sign.includes('-x lintVitalRelease')&&!sign.includes('create_update_feed.py'));
+assert(sign.includes('CANARINHO_HOMOLOGATION_ARTIFACT_KEY')&&sign.includes('gpg --batch')&&sign.includes('path: ${{ runner.temp }}/Canarinho-V99-homologacao.tar.gpg')&&!sign.includes('path: public/'));
+console.log('PASS: V99 separate manual signing, no release, staging, read-only vault, encrypted artifact (static checks)');

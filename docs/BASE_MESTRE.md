@@ -1,8 +1,10 @@
 # Canarinho Foot Manager — Base mestre de desenvolvimento
-**Referência atual:** V85 / Revisão 22 / 8.13.5 Próxima Partida Beta. Continuidade de V84 Rev21. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
+**Referência candidata local:** V98 / Revisão 35 / 8.14.8 Segurança Beta (bloqueada). Base arquivada V85 Rev22; GitHub e produção não alterados. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
 
 ## Regra permanente — Carreira e Online
 A Carreira é a referência visual e funcional. Toda revisão deve verificar os dois modos na mesma entrega, preferir renderizadores compartilhados e adaptadores de dados separados. Nenhum efeito Online pode ser inventado ou calculado pelo cliente quando o servidor é a autoridade. Se o motor Online ainda não oferece a operação, registrar a lacuna com requisito de servidor, em vez de simular um botão funcional. Não afirmar equivalência integral sem teste real. Manter a experiência simples, jogável com uma mão e com o mínimo de escolhas desnecessárias.
+
+**Decisão do proprietário (V90):** Online é preparação antes do fechamento e transmissão somente para assistir, com eventos calculados antecipadamente no servidor. Não implementar motor incremental, pausas, substituições manuais, mudanças táticas ou escolha manual de cobradores ao vivo. Seleção prévia de reservas e substituições automáticas efetivas permanecem pendentes de homologação. Em futuras copas, pênaltis serão calculados pelo servidor, sem intervenção durante a transmissão. Essa diferença é intencional, não defeito de equivalência. Esta decisão substitui o projeto de motor incremental em V89, preservado apenas como histórico.
 
 ## Diretrizes preservadas
 - Saves locais e sincronizados, carreiras existentes, histórico, elenco, finanças, estatísticas e competições devem permanecer íntegros. Atualização segura: V71, assinatura, hash, certificado e versão crescente; não interromper partida, cobrança ou rodada ativa.
@@ -18,16 +20,36 @@ A Carreira é a referência visual e funcional. Toda revisão deve verificar os 
 
 - V85: botão de próxima partida/rodada (dock, início, pós-jogo) exibe campeonato e fase dentro do botão, em segunda linha: rodada do Brasileiro, fase de grupos e rodada, mata-mata e fase, final, Copa do Mundo. Online usa rodada real e preserva ação Ao vivo e pausa. Nenhuma informação de adversário no botão; banner da Tabela mantém confrontos e posições. Não alterar escalação, rodízio, ação original, bloqueios ou saves.
 
+- V86 candidata: lista de titulares compartilhada, seleção Online por posição natural, sugestão automática, barra contextual de treino/escalação e atalho de treino. Banco Online, improvisação e rodízio continuam pendentes de servidor. Checklist em `docs/v86-unificacao-interface.md`.
+
+- V87 candidata parcial: banco de até 12 reservas, cancelamento de treino e sugestões de rodízio; cliente protegido por capacidade do servidor, SQL em rascunho não aplicado. Moral, entrosamento e preparação coletiva pendentes. V86 liberada para continuidade, não para publicação.
+
+- V88 candidata parcial: mercado Online em abas com busca por nome, extrato e notificações compartilhados, estádio com capacidade confirmada e acesso ao extrato. Não inventar anúncio de venda, indicadores de estádio ou opções não suportadas. V87 liberada para continuidade sem homologação.
+
+- V89 candidata parcial: acompanhamento Online em Partida/Rodada, retorno ao próprio jogo, filtro de eventos confirmados, consulta direta de súmulas por temporada/rodada e detalhes financeiros registrados. Carreira preservada, distinção de ausência de dados na súmula comum. V88 liberada para continuidade. Motor Online gera eventos antes da exibição; gestão manual ao vivo dispensada por decisão V90; banco autoritativo ainda exige homologação isolada. Ver `docs/v89-gestao-partidas.md`.
+
+- V90 candidata parcial: tabela de estatísticas comum, Carreira com competição, ranking de gols e notas e acesso à galeria preservada; Online com gols confirmados e consulta de notas/minutos por rodada via calendar87, sem inventar identificação histórica ou média anual. Premiações oficiais Online e ranking anual por ID estável pendentes. V89 liberada para continuidade. Ver `docs/v90-estatisticas.md`.
+
+- V91 candidata parcial: perfil e Gazeta com componentes comuns; Carreira preserva contratos, prestígio, diretoria, torcida, recordes e troféus; Online usa indicadores confirmados do clube e boletim de resultados encerrados, sem atribuir títulos ou reputação fictícios. V90 liberada para continuidade; histórico pessoal, metas, avaliações e troféus Online dependem de servidor. Ver `docs/v91-carreira-treinador.md`.
+
+- V92 candidata parcial: consulta independente das Séries A e B na Carreira, classificação, jogos, artilharia, fases e campeões registrados; proteção de placares antecipados no calendário Online. Série B, estaduais, Copa do Brasil e acessos/rebaixamentos Online dependem de motor autoritativo; nenhuma migração aplicada. V91 liberada para continuidade. Ver `docs/v92-competicoes-nacionais.md`.
+
+- V93 candidata parcial: grupos continentais com projeção/confirmada, fases com resultados registrados e pênaltis, participantes e campeões da Intercontinental consultados sem simular. Competições internacionais Online pendentes de servidor; V92 liberada para continuidade, não homologada. Ver `docs/v93-competicoes-internacionais.md`.
+
+- V94 candidata parcial: Europa com consulta por liga/rodada, histórico registrado e fases da Champions simplificada; Copa do Mundo com seleção de edições e campeões registrados, sem gerar sorteios ou convites durante consulta. Europa e seleções Online pendentes de motor; V93 liberada para continuidade, não homologada. Ver `docs/v94-expansao-mundial.md`.
+
+- V95: auditoria local, metadados Supabase somente leitura, licença Gandula integral, trava adicional de publicação; nenhuma migração aplicada. V94 liberada para continuidade. Checklist e pendências consolidadas em `docs/v95-homologacao.md`. Homologação real não concluída.
+
 ## Matriz de continuidade
 | Setor | Carreira | Online | Pendência |
 |---|---|---|---|
 | Tabela / Copas | Competições da temporada, consultas | Mesmo componente, Brasileirão, classificação/agenda/artilharia/fases; Copas com indisponibilidade explícita | Calendário e motor de copas no servidor |
-| Pênaltis | Cobrança real e escolha do batedor; especialização | Não há cobrança real | Motor autoritativo, escolha/tempo/validação de elegibilidade e especialização |
+| Pênaltis | Cobrança real e escolha do batedor; especialização | Não há cobrança real | Motor autoritativo de copas e especialização prévia, sem escolha ao vivo |
 | Treino / potencial | 3 opções e dinâmica por notas | 2 opções e dinâmica por notas | Pênaltis Online, moral/entrosamento, paridade de duração e cancelamento |
 | Melhor momento | Suspense e pausa local | Eventos confirmados, relógio compartilhado | Tipos reais de lance e pênalti Online |
 | Médico / disciplina | Regras V74/V81 | Regras V74/V81 | Teste de duas contas em liga isolada |
 | Elenco, mercado, estádio, finanças, patrocínio, notificações, súmulas | Existentes | Existentes | Verificar operações e indicadores, sem prometer equivalência completa |
-| Escalação / gestão ao vivo | Banco, rodízio e substituições | Escalação prévia autoritativa | Substituição/rodízio e ações ao vivo no servidor |
+| Escalação / gestão ao vivo | Banco, rodízio e substituições | Escalação prévia autoritativa | Banco automático e rodízio prévio; ações manuais ao vivo dispensadas |
 | Técnico, troféus, seleção, Europa, história | Existentes conforme calendário | Parcial/indisponível | Expansão do servidor |
 
 ## Checklist obrigatório de cada revisão
@@ -36,3 +58,11 @@ A Carreira é a referência visual e funcional. Toda revisão deve verificar os 
 3. Editar fragmentos em `game-src/parts`, executar `python scripts/build_game.py` e `--check`. Rodar todos os `scripts/test_*.js`, escudos e testes específicos da revisão. Verificar viewport pequeno e Android, dois treinadores para Online. Registrar testes realmente feitos e impedimentos.
 4. Subir `versionCode`, `versionName`, cabeçalho e workflow de publicação; manter APK assinado, manifesto de atualização e verificações de integridade. Não publicar como concluído até release e APK confirmados.
 5. Salvar pasta separada da revisão no Drive pessoal: ZIP integral, PDF mestre, manifesto de hashes Git e patch JSON. Preservar revisões anteriores. Verificar arquivos e hashes; vincular commit e resultado do build.
+
+- V96 candidata: compatibilidade verificada por leitura do catálogo ativo; draft V96 substitui o draft V87 para teste isolado, com fingerprints e IDs estáveis de atletas. Nenhum SQL implantado. Ver `docs/v96-integracao.md`.
+
+- V97 candidata parcial: seleção de treino invalidada quando elenco muda; painel de estádio usa recorte do extrato; recuperação coletiva somente com capacidade explícita do servidor, draft V97 após V96. Draft opcional de moral/entrosamento por liga de staging preparado; SQL e equilíbrio ainda pendentes de homologação. Prêmios oficiais permanecem pendentes. Ver docs/v97-complemento-online.md.
+
+- V98 candidata: ponte Android aceita somente as duas novas operações previstas (cancelamento e coletivo); download APK por fluxo limitado e SHA-256 incremental, mantendo verificação de certificado, versão e origem. Motor esportivo e SQL intactos. Auditoria de dependência Gandula não equivale a independência. Ver docs/v98-seguranca.md.
+
+- V99 candidata: V98 liberada para continuidade; workflow local separa assinatura de homologação e publicação (job de publicação removido da candidata), exige staging, cofre somente leitura e artefato criptografado; verifica hash anterior contra manifesto assinado. 42 testes JS e testes auxiliares locais. APK, CI, servidor isolado e homologação física não executados. Ver `docs/v99-homologacao-apk.md`. V100 bloqueada até P0 e aprovação.

@@ -1,0 +1,8 @@
+# V94 / Rev31 — Expansão Mundial Beta
+V93 liberada para continuidade, sem homologação física. Candidata parcial, sem publicação.
+- Carreira: consulta das cinco ligas europeias existentes (10 clubes, 18 rodadas), classificação, navegação por rodada, jogos registrados e histórico de campeões. Champions League simplificada (cinco campeões, três vice-campeões) e outros continentes: participantes, fases, placares e campeões registrados. Não torna clubes europeus treináveis, não modifica calendário, resultados ou regras de classificação. Copa do Mundo: consultar edições anteriores registradas, resultados por fase e campeões; não criar edição, convites ou sorteios na consulta. Gestão da seleção permanece no setor Seleção com regras anteriores. Não inventar artilharia de seleções.
+- Online: Europa, Champions, seleções e Copa do Mundo continuam indisponíveis. O treinador prepara antes do fechamento e acompanha a transmissão de eventos pré-calculados pelo servidor. Requisitos para expansão: calendário, identidade de clube e seleção, elegibilidade, convites e vínculo por edição, sorteios/qualificação, fases, resultados, histórico e autorização por liga; compatibilidade de saves e migrações, sem modificar ligas ativas até homologação. Não executar banco em produção.
+## Checklist
+- [x] Consultas europeias por liga e rodada, Champions e histórico; consulta de edições e campeões mundiais. Indisponibilidade Online explícita.
+- [ ] Carreira europeia jogável e expansão do motor Online (Europa e seleções), pendências V87–V93.
+- [ ] V95: auditoria integral das pendências, SQL isolado, Android, duas contas, segurança, saves e assinatura; autorização final antes da publicação.
