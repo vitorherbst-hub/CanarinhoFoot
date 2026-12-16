@@ -7,7 +7,7 @@ android {
   applicationId 'br.com.canarinho.footmanager'
   minSdk 23
   targetSdk 35
-  versionCode 75
-  versionName '8.11-melhores-momentos-beta'
+  versionCode 76
+  versionName '8.12-melhores-momentos-expandidos-beta'
  }
 }
