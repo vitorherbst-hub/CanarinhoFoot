@@ -1,7 +1,7 @@
 name: Compilar APK
 on:
   push:
-    branches: ['release/v102']
+    branches: ['release/v103']
 permissions:
   contents: read
 jobs:
@@ -35,18 +35,18 @@ jobs:
           bash scripts/signing_vault.sh --self-test
       - name: Arquivar fonte integral da revisao
         run: |
-          git archive --format=zip --output=Canarinho_Foot_v102_Rev39_codigo_fonte.zip HEAD
-          git ls-tree -r HEAD > manifesto_v102_Rev39.txt
-          git diff --binary HEAD^ HEAD > Canarinho_v102_Rev39.patch
+          git archive --format=zip --output=Canarinho_Foot_v103_Rev40_codigo_fonte.zip HEAD
+          git ls-tree -r HEAD > manifesto_v103_Rev40.txt
+          git diff --binary HEAD^ HEAD > Canarinho_v103_Rev40.patch
         shell: bash
       - name: Disponibilizar backup da revisao
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-V102-Rev39-backup
+          name: Canarinho-V103-Rev40-backup
           path: |
-            Canarinho_Foot_v102_Rev39_codigo_fonte.zip
-            manifesto_v102_Rev39.txt
-            Canarinho_v102_Rev39.patch
+            Canarinho_Foot_v103_Rev40_codigo_fonte.zip
+            manifesto_v103_Rev40.txt
+            Canarinho_v103_Rev40.patch
             docs/BASE_MESTRE.md
           if-no-files-found: error
       - name: Desativar acesso a produção no APK debug
@@ -87,19 +87,19 @@ jobs:
       - name: Verificar assinatura e preparar APK
         run: |
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.15.2-beta-teste.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-8.15.3-beta-teste.apk
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-8.15.2-beta-teste-APK
-          path: Canarinho-8.15.2-beta-teste.apk
+          name: Canarinho-8.15.3-beta-teste-APK
+          path: Canarinho-8.15.3-beta-teste.apk
           if-no-files-found: error
 
   publish:
     if: >-
-      ${{ github.ref == 'refs/heads/release/v102' &&
+      ${{ github.ref == 'refs/heads/release/v103' &&
       github.event_name == 'push' &&
-      github.event.head_commit.message == 'Canarinho V102: base unica interface compartilhada' }}
+      github.event.head_commit.message == 'Canarinho V103: painel inicial compartilhado' }}
     needs: build
     permissions:
       contents: write
@@ -182,17 +182,17 @@ jobs:
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          test "$CODE" = 102
+          test "$CODE" = 103
           DIST="$RUNNER_TEMP/distribution"
           test -s "$DIST/updates.json"
           openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -out "$RUNNER_TEMP/update-pub.pem"
           python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           MIN=$(python3 -c 'import base64,json,sys; print(int(json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["min_apk"]))' "$DIST/updates.json")
-          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V102: interface base compartilhada, cabecalho, menus e campo tatico nos dois modos."
+          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V103: painel inicial compartilhado, indicadores, noticias e atalhos nos dois modos."
       - name: Disponibilizar APK assinado
         uses: actions/upload-artifact@v4
         with:
-          name: Canarinho-V102-distribuicao-assinada
+          name: Canarinho-V103-distribuicao-assinada
           path: public/
           if-no-files-found: error
       - name: Publicar release no proprio CanarinhoFoot
@@ -200,8 +200,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          CODE=102
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.15.2 Beta (V102)" --notes "Base unica: primeira etapa da unificacao de interface. Regras e servidor preservados." --latest
+          CODE=103
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.15.3 Beta (V103)" --notes "Base unica: painel inicial compartilhado. Regras e servidor preservados." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"

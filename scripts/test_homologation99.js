@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const w=fs.readFileSync('.github/workflows/android.yml','utf8'),vault=fs.readFileSync('scripts/signing_vault.sh','utf8');
 const [build,publish]=w.split('\n  publish:\n');assert(publish);
 assert(build.includes("printf 'project_url=\\npublishable_key=\\n'"));
-assert(publish.includes("github.ref == 'refs/heads/release/v102'")&&publish.includes('Canarinho V102: base unica interface compartilhada'));
+assert(publish.includes("github.ref == 'refs/heads/release/v103'")&&publish.includes('Canarinho V103: painel inicial compartilhado'));
 assert(publish.includes("CANARINHO_VAULT_READ_ONLY: '1'")&&vault.indexOf('CANARINHO_VAULT_READ_ONLY')<vault.indexOf('keytool -genkeypair'));
 assert(publish.includes('verify_previous_release.py')&&publish.includes('test -s "$DIST/updates.json"'));
 assert(!publish.includes('-x lintVitalRelease')&&publish.includes('create_update_feed.py'));
