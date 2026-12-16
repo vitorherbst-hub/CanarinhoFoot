@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const read=p=>fs.readFileSync(p,'utf8');
 const h=read('app/src/main/assets/index.html'),g=read('app/build.gradle'),w=read('.github/workflows/android.yml');
-assert(g.includes('versionCode 99')&&g.includes("versionName '8.14.9-homologacao-beta'"));
-assert(h.includes('V. 8.14.9 HOMOLOGAÇÃO BETA'));
-assert(w.includes('default: false')&&w.includes("github.ref == 'refs/heads/homologacao/v99'")&&w.includes("github.event_name == 'workflow_dispatch' && inputs.sign_candidate")&&w.includes("vars.CANARINHO_V99_SIGN_APPROVED == 'true'"));
-assert(w.includes('Canarinho-8.14.9-homologacao-beta-teste.apk'));
+assert(g.includes('versionCode 100')&&g.includes("versionName '8.15.0-beta'"));
+assert(h.includes('V. 8.15.0 BETA'));
+assert(w.includes("github.ref == 'refs/heads/release/v100'")&&w.includes("Canarinho V100: publicar atualizacao autorizada")&&w.includes("verify_previous_release.py"));
+assert(w.includes('Canarinho-8.15.0-beta-teste.apk'));
 const l=fs.readFileSync('app/src/main/assets/gandula_license.txt');assert.equal(crypto.createHash('sha1').update(`blob ${l.length}\0`).update(l).digest('hex'),'23ab74676b21d85caee4fbed9d5502d52fb03ef9');assert(h.includes('Gandula (MIT)')&&h.includes('Adapted from Gandula'));
 assert(read('docs/BASE_MESTRE.md').includes('transmissão somente para assistir'));
-console.log('PASS V95: version alignment, manual release gate, upstream MIT notice, passive Online policy (static)');
+console.log('PASS V95: version alignment, explicit V100 release gate, upstream MIT notice, passive Online policy (static)');
