@@ -1,5 +1,17 @@
-# Canarinho Foot Manager — Base mestre de desenvolvimento
-**Referência candidata local:** V98 / Revisão 35 / 8.14.8 Segurança Beta (bloqueada). Base arquivada V85 Rev22; GitHub e produção não alterados. A documentação histórica em `docs/` permanece válida no que não foi substituído por revisões posteriores.
+# V102 / Rev39 — Base única
+Referência anterior publicada: V101 / 8.15.1 Beta, commit aaceee236ddf6ecd6623477b32ddfcae55e1f443. V102: 8.15.2 Beta. Publicação só confirmada por release e execução bem-sucedida.
+
+## DIRETRIZ PERMANENTE (prevalece sobre notas históricas)
+O Canarinho é UM jogo com duas modalidades. Carreira é referência funcional e visual. Cada tela, componente e regra deve possuir uma implementação compartilhada; controladores/adaptadores fornecem dados e ações locais ou autoritativas. Diferenças autorizadas: rodada livre versus diária, persistência, segurança, permissões e transmissão Online passiva. Não duplicar HTML/CSS por modalidade nem inventar capacidades do servidor. Manter saves, licenças, certificados e canal de atualização. Sem custos adicionais; não aplicar SQL em produção nesta etapa.
+
+## Entrega V102
+Módulo game-src/parts/00-shared-ui.js.part: uiHeader102, uiDock102, uiMenuGroups102, uiNavButton102, uiToggle102 e uiPitch102, usados pelos dois modos; adaptadores careerDock102/onlineDock102. Campo Online mantém seleção por slot e validação do servidor, campo Carreira mantém escalação do rascunho. Cabeçalho de clube, navegação e grupos comuns passam a compartilhar renderização. As telas setoriais e motores continuam parcialmente separados; a V102 não representa unificação integral. Próximas etapas: shell principal, painel Início, elenco/táticas completos, treino, mercado, economia, competições e núcleo de regras. Não remover código legado até migrar consumidores e testes.
+
+## Continuidade entre chats
+Fonte oficial: GitHub CanarinhoFoot, última release verificada e branch release/vNNN. Ler este arquivo, manifest.json, docs da revisão e ZIP integral. Backup no Drive pessoal, pasta de revisão separada, PDF mestre com código legível, Markdown, ZIP, manifesto e patch. A documentação histórica abaixo não substitui as regras atuais. Não depender do histórico do chat. Rodar build_game.py, testes automáticos e assinatura anterior; homologação manual dispensada pelo proprietário. Registrar falhas, limitações e publicação real, nunca antecipar conclusão.
+
+---
+# Histórico das revisões V98 e anteriores, preservado
 
 ## Regra permanente — Carreira e Online
 A Carreira é a referência visual e funcional. Toda revisão deve verificar os dois modos na mesma entrega, preferir renderizadores compartilhados e adaptadores de dados separados. Nenhum efeito Online pode ser inventado ou calculado pelo cliente quando o servidor é a autoridade. Se o motor Online ainda não oferece a operação, registrar a lacuna com requisito de servidor, em vez de simular um botão funcional. Não afirmar equivalência integral sem teste real. Manter a experiência simples, jogável com uma mão e com o mínimo de escolhas desnecessárias.
@@ -53,7 +65,7 @@ A Carreira é a referência visual e funcional. Toda revisão deve verificar os 
 | Técnico, troféus, seleção, Europa, história | Existentes conforme calendário | Parcial/indisponível | Expansão do servidor |
 
 ## Checklist obrigatório de cada revisão
-1. Confirmar última versão e commit na branch `feature/canarinho-5.0`; nunca sobrescrever `main` antigo. Ler documentação mestre e revisão anterior.
+1. Confirmar última versão e commit na branch `release/vNNN` correspondente à última publicação; nunca sobrescrever `main` antigo. Ler documentação mestre e revisão anterior.
 2. Identificar impacto em Carreira e Online, usar contrato compartilhado, documentar lacunas e validar estados vazios, dados reais, autorização e persistência. Não alterar probabilidades esportivas em revisão visual.
 3. Editar fragmentos em `game-src/parts`, executar `python scripts/build_game.py` e `--check`. Rodar todos os `scripts/test_*.js`, escudos e testes específicos da revisão. Verificar viewport pequeno e Android, dois treinadores para Online. Registrar testes realmente feitos e impedimentos.
 4. Subir `versionCode`, `versionName`, cabeçalho e workflow de publicação; manter APK assinado, manifesto de atualização e verificações de integridade. Não publicar como concluído até release e APK confirmados.

@@ -3,6 +3,7 @@
   "output": "app/src/main/assets/index.html",
   "parts": [
     "parts/01-interface-estilos.html.part",
+    "parts/00-shared-ui.js.part",
     "parts/02-motor-carreira.js.part",
     "parts/03-competicoes-navegacao.js.part",
     "parts/04-contas.js.part",
