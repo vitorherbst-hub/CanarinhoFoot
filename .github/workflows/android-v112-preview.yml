@@ -1,0 +1,102 @@
+name: APK V112 - pre-lancamento isolado
+on:
+  push:
+    branches: ['preview/v112-rev49']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/preview/v112-rev49'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verificar HTML e isolar APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/build_game.py --check
+          python3 - <<'PY'
+          import re, pathlib
+          p=pathlib.Path('app/build.gradle')
+          s=p.read_text()
+          assert "applicationId 'br.com.canarinho.footmanager'" in s
+          s=s.replace("applicationId 'br.com.canarinho.footmanager'", "applicationId 'br.com.canarinho.footmanager.preview'")
+          s=re.sub(r'(?m)^\s*versionCode \d+', '  versionCode 112', s)
+          s=re.sub(r"(?m)^\s*versionName '[^']+'", "  versionName 'V112-Rev49-preview'", s)
+          p.write_text(s)
+          m=pathlib.Path('app/src/main/AndroidManifest.xml')
+          s=m.read_text().replace('android:label="Canarinho"', 'android:label="Canarinho V112 Teste"')
+          s=s.replace('<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />', '')
+          m.write_text(s)
+          a=pathlib.Path('app/src/main/assets')
+          (a/'cloud.properties').write_text('project_url=\npublishable_key=\n')
+          (a/'updates.properties').write_text('feed_url=\npublic_key_der_base64=\n')
+          html=(a/'index.html').read_text()
+          scripts=re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',html,re.S)
+          assert scripts and 'id="start-career502"' in html
+          pathlib.Path('/tmp/canarinho-check.js').write_text('\n'.join(scripts))
+          PY
+          node --check /tmp/canarinho-check.js
+      - name: Incorporar escudos verificados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/prepare_crests73.py
+      - name: Compilar APK de teste separado
+        run: gradle assembleDebug --no-daemon
+      - name: Verificar pacote, versao e assinatura
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Canarinho-V112-Rev49-TESTE.apk
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/apksigner" verify --verbose --print-certs dist/Canarinho-V112-Rev49-TESTE.apk
+          "$TOOLS/aapt" dump badging dist/Canarinho-V112-Rev49-TESTE.apk | tee /tmp/apk-info
+          grep -F "package: name='br.com.canarinho.footmanager.preview' versionCode='112'" /tmp/apk-info
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('dist/Canarinho-V112-Rev49-TESTE.apk') as z:
+              assert z.testzip() is None
+              assert z.read('assets/cloud.properties') == b'project_url=\npublishable_key=\n'
+              assert z.read('assets/updates.properties') == b'feed_url=\npublic_key_der_base64=\n'
+          PY
+          cd dist
+          sha256sum Canarinho-V112-Rev49-TESTE.apk > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Canarinho-V112-Rev49-TESTE
+          path: dist/
+          if-no-files-found: error
+  publish_preview:
+    needs: build
+    if: github.ref == 'refs/heads/preview/v112-rev49'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Canarinho-V112-Rev49-TESTE
+          path: dist/
+      - name: Publicar somente pre-release de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum -c SHA256.txt
+          TAG="v112-rev49-teste"
+          gh release create "$TAG" Canarinho-V112-Rev49-TESTE.apk SHA256.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Canarinho V112 Rev49 - TESTE OFFLINE" --notes "APK de teste com pacote separado; não substitui V111. Sem contas Online, sincronização ou atualização automática. Não é a distribuição definitiva." --prerelease --latest=false
