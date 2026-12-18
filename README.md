@@ -1,6 +1,6 @@
 # Canarinho Foot Manager
 
-**V111 / Rev48 — candidata não publicada** — um jogo, duas modalidades. Comece por [RETOMAR_AQUI.md](RETOMAR_AQUI.md). O código fonte editável está em `game-src/parts`, na ordem de `game-src/manifest.json`; execute `python3 scripts/build_sport_rules.py --check`, `python3 scripts/build_game.py` e `--check`, e todos os `scripts/test_*.js`. O HTML gerado acompanha o pacote.
+**V112 / Rev49 — candidata oficial** — um jogo, duas modalidades. Comece por [RETOMAR_AQUI.md](RETOMAR_AQUI.md). O código fonte editável está em `game-src/parts`, na ordem de `game-src/manifest.json`; execute `python3 scripts/check_v112_client.py --check`, `python3 scripts/build_game.py` e `--check`, e todos os `scripts/test_*.js`. O HTML gerado acompanha o pacote.
 
 # Canarinho Foot Manager
 
@@ -28,6 +28,13 @@ A publicação está bloqueada por padrão; consultar `docs/v95-homologacao.md`.
 ## V111 / Rev48
 [Auditoria, evidências e próximos passos](docs/v111-rev48.md). Teste visual local: `python3 scripts/test_visual_parity111.py` (Playwright e Chromium).
 
-## V112 Rev49 - previa de codigo
+## V112 Rev49 — Elenco e treino
+Checkpoint ID06: `docs/v112/ID06.md` e `RETOMAR_V112.md`. Não publicado. Próximo ID17 conforme planilha oficial.
 
-Branch de pre-lancamento. Nao e uma release assinada nem atualizacao automatica. Inclui o cliente V112 (estaduais no modo Carreira); estaduais Online ainda nao liberados. Conexao Online e feed desativados na previa. A V111 publicada permanece inalterada. O codigo do servidor experimental e as evidencias internas continuam no checkpoint de desenvolvimento. Antes de publicar o APK: concluir integracao, testes de compatibilidade e assinatura.
+
+## V112 Rev49 — Clube e finanças
+Checkpoint ID28: `docs/v112/ID28.md` e `RETOMAR_V112.md`. Sem publicação, próximo ID29 conforme planilha oficial.
+
+## V112 Rev49 — distribuição oficial
+
+Atualização com o mesmo applicationId, certificado permanente e manifesto assinado da V111. Estaduais na Carreira; servidor Online V111 preservado, com adaptação de mercado, estádio e departamento médico às capacidades confirmadas. Novas regras de servidor e estaduais Online não ativados. A compilação e a publicação são condicionadas aos testes de cliente e à verificação do APK anterior.
