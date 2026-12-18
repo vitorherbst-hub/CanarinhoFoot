@@ -164,6 +164,17 @@
       "chanceMin": 0.2,
       "chanceMax": 0.95,
       "penaltyChance": 0.035
+    },
+    "simulation42": {
+      "version": 1,
+      "shooterWeights": {
+        "DEF": 1,
+        "MEI": 3,
+        "ATA": 5
+      },
+      "fitnessFloor": 25,
+      "fitnessStepMinutes": 5,
+      "policy": "career_minute_v1"
     }
   },
   "onlineLegacy": {
@@ -178,5 +189,821 @@
     "counterVsAttack": 0.06,
     "counterOther": -0.015,
     "opponentDefense": 0.04
+  },
+  "catalogRevision": "V112-Rev49-ID54",
+  "catalog": {
+    "formations": {
+      "4-4-2": [
+        1,
+        4,
+        4,
+        2
+      ],
+      "4-3-3": [
+        1,
+        4,
+        3,
+        3
+      ],
+      "3-5-2": [
+        1,
+        3,
+        5,
+        2
+      ],
+      "4-2-3-1": [
+        1,
+        4,
+        5,
+        1
+      ],
+      "5-3-2": [
+        1,
+        5,
+        3,
+        2
+      ]
+    },
+    "positions": [
+      "GOL",
+      "DEF",
+      "MEI",
+      "ATA"
+    ],
+    "defaultFormation": "4-4-2",
+    "onlineTactics": {
+      "balanced": "Equilibrado",
+      "attack": "Ofensivo",
+      "defense": "Defensivo",
+      "counter": "Contra-ataque"
+    },
+    "training": {
+      "capacity": 3,
+      "recoveryPoints": 20,
+      "visible": [
+        "technical",
+        "recovery",
+        "tactical",
+        "intensive",
+        "penalty"
+      ],
+      "onlineEnabled": [
+        "technical",
+        "recovery",
+        "tactical",
+        "intensive"
+      ],
+      "programs": {
+        "technical": {
+          "presentation": {
+            "name": "Evolução técnica",
+            "desc": "Acumula experiência para aumentar a habilidade geral.",
+            "benefit": "XP por idade e potencial"
+          },
+          "career": {
+            "matches": 2,
+            "cost": 120,
+            "skill": 1,
+            "morale": 0,
+            "desc": "Acumula XP para aumentar a habilidade geral."
+          },
+          "online": {
+            "label": "Técnica individual",
+            "duration": "1 hora",
+            "cost": 60,
+            "xp": 1,
+            "description": "Treino básico de evolução individual.",
+            "minutes": 60,
+            "legacyLabel": "Técnico · 1 h"
+          }
+        },
+        "recovery": {
+          "presentation": {
+            "name": "Recuperação física",
+            "desc": "Recupera até 20 pontos de físico, limitado a 100.",
+            "benefit": "Recuperação física"
+          },
+          "career": {
+            "matches": 1,
+            "cost": 35,
+            "skill": 0,
+            "morale": 0,
+            "desc": "Recupera até 20 pontos de físico, mesmo no potencial máximo."
+          },
+          "online": {
+            "label": "Recuperação física",
+            "duration": "30 minutos",
+            "cost": 35,
+            "xp": 0,
+            "description": "Recupera até 20 pontos de físico. Não aumenta habilidade.",
+            "minutes": 30,
+            "legacyLabel": "Recuperação · 30 min"
+          }
+        },
+        "penalty": {
+          "presentation": {
+            "name": "Especialização em pênaltis",
+            "desc": "Melhora a especialização em cobranças de pênaltis.",
+            "benefit": "Especialização"
+          },
+          "career": {
+            "matches": 2,
+            "cost": 120,
+            "skill": 0,
+            "morale": 0,
+            "desc": "Aumenta a chance de converter pênaltis em até 2 pontos percentuais por treino."
+          },
+          "online": {
+            "label": "Especialização em pênaltis",
+            "duration": "2 horas",
+            "cost": 120,
+            "xp": 0,
+            "description": "+2 p.p. na conversão por treino, até +10 p.p.; servidor confirma.",
+            "minutes": 120,
+            "legacyLabel": "Pênaltis · 2 horas"
+          }
+        },
+        "tactical": {
+          "presentation": {
+            "name": "Inteligência tática",
+            "desc": "Treinamento de inteligência tática.",
+            "benefit": "XP por idade e potencial"
+          },
+          "career": {
+            "matches": 3,
+            "cost": 180,
+            "skill": 1,
+            "morale": 8,
+            "desc": "Leitura de jogo e confiança."
+          },
+          "online": {
+            "label": "Inteligência tática",
+            "duration": "2 horas",
+            "cost": 90,
+            "xp": 2,
+            "description": "XP por idade e potencial; sem bônus tático ou moral confirmado no Online.",
+            "minutes": 120,
+            "legacyLabel": "Tático · 2 h"
+          }
+        },
+        "intensive": {
+          "presentation": {
+            "name": "Desenvolvimento intensivo",
+            "desc": "Programa de evolução técnica intensiva.",
+            "benefit": "XP por idade e potencial"
+          },
+          "career": {
+            "matches": 4,
+            "cost": 240,
+            "skill": 2,
+            "morale": 0,
+            "desc": "Evolução técnica de longo prazo."
+          },
+          "online": {
+            "label": "Desenvolvimento intensivo",
+            "duration": "4 horas",
+            "cost": 140,
+            "xp": 3,
+            "description": "Maior evolução por sessão.",
+            "minutes": 240,
+            "legacyLabel": "Intensivo · 4 h"
+          }
+        }
+      },
+      "commonPrograms": [
+        "technical",
+        "recovery",
+        "tactical",
+        "intensive"
+      ],
+      "penaltySpecialization": {
+        "step": 2,
+        "cap": 10,
+        "capability": "penalty112",
+        "eventChance": 0.035,
+        "base": 0.73,
+        "skillDivisor": 300,
+        "fitnessDivisor": 500,
+        "moraleDivisor": 500,
+        "baseMin": 0.45,
+        "baseMax": 0.91,
+        "max": 0.96
+      },
+      "economy19": {
+        "capability": "trainingEconomy112",
+        "version": 1,
+        "xpBands": [
+          [
+            21,
+            70
+          ],
+          [
+            24,
+            65
+          ],
+          [
+            29,
+            60
+          ],
+          [
+            33,
+            45
+          ],
+          [
+            36,
+            30
+          ],
+          [
+            null,
+            20
+          ]
+        ],
+        "legendXP": 20,
+        "thresholds": [
+          [
+            80,
+            100
+          ],
+          [
+            90,
+            150
+          ],
+          [
+            95,
+            200
+          ],
+          [
+            null,
+            300
+          ]
+        ],
+        "precision": 2
+      },
+      "collectiveRecovery20": {
+        "cost": 110,
+        "points": 9,
+        "version": 1,
+        "capability": "recovery112",
+        "cap": 100
+      },
+      "collectiveYouth21": {
+        "version": 1,
+        "cost": 150,
+        "minAge": 16,
+        "maxAge": 23,
+        "skillCap": 99,
+        "program": "technical"
+      }
+    },
+    "tacticalEffects": {
+      "formation": {
+        "4-4-2": [
+          0,
+          0,
+          0
+        ],
+        "4-3-3": [
+          5,
+          -2,
+          -5
+        ],
+        "3-5-2": [
+          -2,
+          5,
+          -3
+        ],
+        "4-2-3-1": [
+          3,
+          3,
+          -3
+        ],
+        "5-3-2": [
+          -4,
+          -2,
+          7
+        ]
+      },
+      "style": {
+        "balanced": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "attack": [
+          5,
+          0,
+          -5,
+          1.15
+        ],
+        "defense": [
+          -5,
+          0,
+          5,
+          0.85
+        ],
+        "counter": [
+          4,
+          -5,
+          4,
+          0.91
+        ]
+      },
+      "role": {
+        "natural": 1,
+        "goalkeeper": 0.55,
+        "opposite": 0.79,
+        "adjacent": 0.9
+      },
+      "weights": {
+        "GOL": [
+          0,
+          0,
+          0.1
+        ],
+        "DEF": [
+          0.1,
+          0.2,
+          0.6
+        ],
+        "MEI": [
+          0.3,
+          0.6,
+          0.3
+        ],
+        "ATA": [
+          0.6,
+          0.2,
+          0
+        ]
+      }
+    },
+    "chemistry22": {
+      "version": 1,
+      "start": 60,
+      "cap": 100,
+      "rosterAdded": 2,
+      "rosterRemoved": 1,
+      "rosterCap": 15,
+      "rotationCap": 8,
+      "matchGain": [
+        [
+          1,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          11,
+          1
+        ]
+      ],
+      "strength": [
+        [
+          30,
+          0.9
+        ],
+        [
+          50,
+          0.95
+        ],
+        [
+          70,
+          1
+        ],
+        [
+          85,
+          1.05
+        ],
+        [
+          100,
+          1.1
+        ]
+      ],
+      "morale": {
+        "start": 70,
+        "matchFloor": 20,
+        "win": 4,
+        "draw": 0,
+        "loss": -3,
+        "benchEvery": 4,
+        "benchLoss": 3,
+        "ambitiousLoss": 8,
+        "strengthBase": 0.94,
+        "strengthSlope": 0.06
+      },
+      "plans": {
+        "light": {
+          "name": "Leve",
+          "gain": 3,
+          "cost": 75
+        },
+        "medium": {
+          "name": "Intermediário",
+          "gain": 6,
+          "cost": 150
+        },
+        "intense": {
+          "name": "Intensivo",
+          "gain": 10,
+          "cost": 250
+        }
+      }
+    },
+    "aging24": {
+      "version": 1,
+      "keeperOffset": 2,
+      "skillFloor": 48,
+      "skillCap": 99,
+      "decline": [
+        [
+          36,
+          2
+        ],
+        [
+          32,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "legendDecline": [
+        [
+          29,
+          2
+        ],
+        [
+          27,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "retireAge": 45,
+      "retireChance": [
+        [
+          41,
+          75
+        ],
+        [
+          38,
+          35
+        ],
+        [
+          35,
+          12
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "manualAge": 32,
+      "manualTotal": 14,
+      "manualPositions": {
+        "GOL": 1,
+        "DEF": 4,
+        "MEI": 4,
+        "ATA": 2
+      },
+      "refillPositions": {
+        "GOL": 2,
+        "DEF": 5,
+        "MEI": 5,
+        "ATA": 3
+      },
+      "replacement": {
+        "age": 18,
+        "skill": [
+          55,
+          68
+        ],
+        "potential": [
+          77,
+          91
+        ]
+      },
+      "matchXP": [
+        [
+          21,
+          8
+        ],
+        [
+          24,
+          6
+        ],
+        [
+          29,
+          4
+        ],
+        [
+          33,
+          2
+        ],
+        [
+          36,
+          1
+        ],
+        [
+          null,
+          0.5
+        ]
+      ],
+      "legendMatchXP": [
+        [
+          29,
+          2
+        ],
+        [
+          null,
+          0.5
+        ]
+      ],
+      "goalXP": 0.5,
+      "goalCap": 2,
+      "injuredFactor": 0.5,
+      "formLimit": [
+        [
+          23,
+          3
+        ],
+        [
+          28,
+          2
+        ],
+        [
+          37,
+          1
+        ],
+        [
+          null,
+          0
+        ]
+      ],
+      "formThreshold": [
+        [
+          32,
+          7.4
+        ],
+        [
+          29,
+          7.1
+        ]
+      ],
+      "formDefaultDefense": 6.8,
+      "formDefaultAttack": 6.9
+    },
+    "finance25": {
+      "version": 1,
+      "unit": "BRL_1000",
+      "categories": {
+        "opening": [
+          "Saldo inicial registrado",
+          0
+        ],
+        "gate": [
+          "Bilheteria bruta",
+          1
+        ],
+        "visitor": [
+          "Cota visitante",
+          1
+        ],
+        "home_support": [
+          "Cota de mandante",
+          1
+        ],
+        "match_income": [
+          "Receita de partida (sem detalhamento)",
+          1
+        ],
+        "win_bonus": [
+          "Prêmio por vitória",
+          1
+        ],
+        "competition_prize": [
+          "Premiação de competição",
+          1
+        ],
+        "match_expense": [
+          "Operação e viagens",
+          -1
+        ],
+        "tv_rights": [
+          "Direitos de TV",
+          1
+        ],
+        "payroll": [
+          "Folha salarial",
+          -1
+        ],
+        "club_admin": [
+          "Administração / CT",
+          -1
+        ],
+        "purchase": [
+          "Contratação de atleta",
+          -1
+        ],
+        "transfer_fee": [
+          "Taxas de transferências",
+          -1
+        ],
+        "sale": [
+          "Venda de atleta",
+          1
+        ],
+        "training": [
+          "Treinamento",
+          -1
+        ],
+        "stadium": [
+          "Ampliação de estádio",
+          -1
+        ],
+        "medical": [
+          "Departamento médico",
+          -1
+        ],
+        "sponsor_signing": [
+          "Luvas de patrocínio",
+          1
+        ],
+        "sponsor_round": [
+          "Cotas e bônus de patrocínio",
+          1
+        ],
+        "sponsor": [
+          "Patrocínio (sem detalhamento)",
+          1
+        ],
+        "adjustment": [
+          "Ajuste de caixa",
+          0
+        ],
+        "unclassified": [
+          "Categoria não identificada",
+          0
+        ]
+      },
+      "online": {
+        "opening": "opening",
+        "gate": "gate",
+        "visitor": "visitor",
+        "home_support": "home_support",
+        "match_income": "match_income",
+        "win_bonus": "win_bonus",
+        "competition_prize": "competition_prize",
+        "match_expense": "match_expense",
+        "tv_rights": "tv_rights",
+        "payroll": "payroll",
+        "club_admin": "club_admin",
+        "purchase": "purchase",
+        "sale": "sale",
+        "training": "training",
+        "stadium": "stadium",
+        "medical": "medical",
+        "sponsor_signing": "sponsor_signing",
+        "sponsor_round": "sponsor_round",
+        "sponsor": "sponsor",
+        "adjustment": "adjustment",
+        "transfer_fee112": "transfer_fee",
+        "transfer_fee": "transfer_fee"
+      },
+      "career": {
+        "Contratações": "purchase",
+        "Taxas de transferências": "transfer_fee",
+        "Vendas de atletas": "sale",
+        "Treinamento": "training",
+        "Infraestrutura": "stadium",
+        "Departamento médico": "medical",
+        "Direitos de TV": "tv_rights",
+        "Folha salarial": "payroll",
+        "Administração / CT": "club_admin",
+        "Prêmios por jogo": "win_bonus",
+        "Premiações": "competition_prize",
+        "Operação e viagens": "match_expense",
+        "Cota de mandante": "home_support",
+        "Bilheteria / visitante": "match_income",
+        "Patrocínios": "sponsor",
+        "Outras movimentações": "adjustment"
+      },
+      "careerLabels": {
+        "Bilheteria / visitante": {
+          "Bilheteria bruta": "gate",
+          "Cota visitante": "visitor"
+        },
+        "Patrocínios": {
+          "Assinatura de patrocínio": "sponsor_signing",
+          "Luvas dos contratos da camisa": "sponsor_signing",
+          "Cota de patrocínio": "sponsor_round"
+        }
+      },
+      "calendar": {
+        "career": "season_club_cursor",
+        "online": "league_club_season_round",
+        "leagueRounds": 38
+      }
+    },
+    "finance26": {
+      "version": 1,
+      "months": 12,
+      "leagueRounds": 38,
+      "admin": {
+        "A": 75,
+        "B": 45
+      },
+      "tv": {
+        "A": [
+          700,
+          150,
+          18000,
+          47000
+        ],
+        "B": [
+          330,
+          120,
+          14000,
+          26000
+        ]
+      },
+      "operation": {
+        "home": 205,
+        "away": 455
+      },
+      "visitor": {
+        "league": 1950,
+        "cup": 1455
+      },
+      "homeMinimum": {
+        "league": 2700,
+        "cup": 2205
+      },
+      "supportMargin": 100,
+      "win": {
+        "league": 45,
+        "cup": 75
+      },
+      "title": {
+        "Libertadores": 2500,
+        "Brasileirão": 1800,
+        "default": 700
+      },
+      "stadiumBaseA": [
+        43000,
+        65000,
+        45000,
+        65000,
+        16000,
+        55000,
+        50000,
+        60000,
+        45000,
+        45000,
+        22000,
+        65000,
+        48000,
+        60000,
+        42000,
+        27000,
+        30000,
+        60000,
+        14000,
+        38000
+      ]
+    },
+    "stadium28": {
+      "maxSeats": 100000,
+      "onlineHoursPerStep": 24,
+      "plans": [
+        {
+          "id": "local",
+          "seats": 1000,
+          "cost": 650,
+          "steps": 3,
+          "label": "Ampliação local"
+        },
+        {
+          "id": "sector",
+          "seats": 5000,
+          "cost": 2900,
+          "steps": 6,
+          "label": "Novo setor de arquibancada"
+        },
+        {
+          "id": "grandstand",
+          "seats": 10000,
+          "cost": 5400,
+          "steps": 10,
+          "label": "Nova arquibancada"
+        }
+      ]
+    }
   }
 }

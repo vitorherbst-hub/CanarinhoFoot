@@ -27,3 +27,7 @@ A publicação está bloqueada por padrão; consultar `docs/v95-homologacao.md`.
 
 ## V111 / Rev48
 [Auditoria, evidências e próximos passos](docs/v111-rev48.md). Teste visual local: `python3 scripts/test_visual_parity111.py` (Playwright e Chromium).
+
+## V112 Rev49 - previa de codigo
+
+Branch de pre-lancamento. Nao e uma release assinada nem atualizacao automatica. Inclui o cliente V112 (estaduais no modo Carreira); estaduais Online ainda nao liberados. Conexao Online e feed desativados na previa. A V111 publicada permanece inalterada. O codigo do servidor experimental e as evidencias internas continuam no checkpoint de desenvolvimento. Antes de publicar o APK: concluir integracao, testes de compatibilidade e assinatura.

@@ -1,5 +1,5 @@
 /* BEGIN ECONOMY_64 — all cash units are thousands of BRL */
-function salary64(p){let q=clamp(Number(p.skill)||50,45,99),d=Math.max(0,q-50);return Math.round((10+d+.025*d**2+.075*Math.max(0,q-85)**2)*(p.legend?1.15:1))}
+function salary64(p){let q=clamp(Number(p.skill)||50,45,99),d=Math.max(0,q-50);return Math.round((400+40*d+d*d+3*Math.max(0,q-85)**2)*(p.legend?115:100)/4000)}
 function value64(p){let q=clamp(Number(p.skill)||50,45,99),age=Number(p.age)||26;let ageFactor=age<=21?1.18:age<=27?1:age<=30?.85:age<=33?.65:.45;return Math.max(150,Math.round((250+2.5*Math.max(0,q-50)**2+75*Math.max(0,q-80)**2)*ageFactor*(p.legend?1.35:1)))}
 function payroll64(){return s.players.reduce((a,p)=>a+salary64(p),0)}
 function admin64(){return division(s.club)==='B'?45:75}
@@ -11,22 +11,28 @@ function visitor81(e){return e.id==='liga'?1950+matchSupport83(e):1455}
 function homeMinimum83(e){return e.id==='liga'?2700+matchSupport83(e):2205}
 function wageRound64(){return Math.round(payroll64()*12/38)}
 function reserve64(){return 2*(wageRound64()+admin64())}
-function fee64(price){return Math.ceil(price*.08)}
-function canBuy64(p,price){return s.cash>=price+fee64(price)+reserve64()+Math.ceil(salary64(p)*24/38)}
+function fee64(price){return marketFee112(price)}
+function careerMarketFinance112(p,price){return marketFinance112(s.cash,s.players,admin64(),p,price)}
+function canBuy64(p,price){return careerMarketFinance112(p,price)?.affordable===true}
 function account64(){s.economy64??={periods:{},ledger:[]};let eco=s.economy64,key=s.year+'/'+s.club;return eco.periods[key]??={year:s.year,club:s.club,opening:s.cash,totals:{},lastRound:-1}}
-function cash64(kind,amount,label){if(!Number.isFinite(amount)||!amount)return;amount=Math.round(amount);let p=account64();p.totals[kind]=(p.totals[kind]||0)+amount;s.cash+=amount;s.economy64.ledger.unshift({year:s.year,club:s.club,cursor:s.cursor,kind,amount,label});s.economy64.ledger=s.economy64.ledger.slice(0,160)}
+function cash64(kind,amount,label){const posting=financePosting25(s.cash,kind,amount,label);if(!posting)return;const p=account64(),eco=s.economy64,seq=Math.max(Number.isSafeInteger(eco.seq25)?eco.seq25:0,...eco.ledger.map(e=>Number.isSafeInteger(e.seq25)?e.seq25:0))+1,next=(Object.hasOwn(p.totals,kind)?p.totals[kind]:0)+posting.amount;if(!Number.isSafeInteger(seq)||!Number.isSafeInteger(next))return;const accounting=financePeriodPost25(p.accounting25,posting,s.cash);p.totals[kind]=next;p.accounting25=accounting;s.cash=posting.balance;eco.seq25=seq;eco.ledger.unshift({year:s.year,club:s.club,cursor:s.cursor,...posting,seq25:seq});eco.ledger=eco.ledger.slice(0,160)}
+function winBonus26(e){return e.id==='liga'?45:75}
 function operating64(g,e,gate,win){
+ let p=account64(),league=e.id==='liga',eventKey=JSON.stringify([s.cursor??null,e.id,e.stage??null,e.phase??null]);
+ if(league&&p.lastRound>=s.round)return false;
+ if(!league&&p.paidEvents26?.includes(eventKey))return false;
  let home=g.a===s.club,cost=matchOperatingCost83(home);
- cash64('Bilheteria / visitante',home?gate.gross:visitor81(e),home?'Bilheteria bruta':'Cota visitante');
- if(home)cash64('Cota de mandante',Math.max(0,homeMinimum83(e)-gate.gross),'Complemento de receita do mandante');
- if(win)cash64('Prêmios por jogo',45+(e.id==='liga'?0:30),'Bônus por vitória');
- cash64('Operação e viagens',-cost,home?'Operação do estádio':'Deslocamento');
- if(e.id==='liga'){
-  let p=account64();if(p.lastRound===s.round)return;p.lastRound=s.round;
-  cash64('Direitos de TV',media64(),'Cota da rodada');
-  cash64('Folha salarial',-wageRound64(),'Salários de todo o elenco');
-  cash64('Administração / CT',-admin64(),'Manutenção e estrutura');
- }
+ if(!Number.isSafeInteger(gate?.gross)||gate.gross<0)return false;
+ const rows=[['Bilheteria / visitante',home?gate.gross:visitor81(e),home?'Bilheteria bruta':'Cota visitante']];
+ if(home)rows.push(['Cota de mandante',Math.max(0,homeMinimum83(e)-gate.gross),'Complemento de receita do mandante']);
+ if(win)rows.push(['Prêmios por jogo',winBonus26(e),'Bônus por vitória']);
+ rows.push(['Operação e viagens',-cost,home?'Operação do estádio':'Deslocamento']);
+ if(league){rows.push(['Direitos de TV',media64(),'Cota da rodada'],['Folha salarial',-wageRound64(),'Salários de todo o elenco'],['Administração / CT',-admin64(),'Manutenção e estrutura']);}
+ // Reject invalid or overflowing settlement before any posting. Mandatory expenses may create debt, never a hidden clamp.
+ let balance=s.cash??0;for(const [kind,amount] of rows){if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(balance+amount))return false;balance+=amount;if(p.totals&&!Number.isSafeInteger((p.totals[kind]??0)+amount))return false;}
+ for(const [kind,amount,label] of rows)if(amount)cash64(kind,amount,label);
+ if(league)p.lastRound=s.round;else (p.paidEvents26??=[]).push(eventKey);
+ return true;
 }
 function pricePool64(){for(let p of s.players)p.price=value64(p);for(let p of s.aiPool)p.price=value64(p);for(let p of s.market){let source=s.aiPool.find(q=>q.uid===p.uid);if(source){p.price=quote22(source);p.skill=source.skill;p.age=source.age;p.fit=source.fit;p.potential=source.potential;p._legend86=source._legend86;p._xp85=source._xp85}} }
 const refreshMarket64Base=refreshMarket;
@@ -36,16 +42,17 @@ upgradeCareer=function(){upgrade64Base();account64();pricePool64()};
 const quote64Base=quote22;
 quote22=function(p){let base=value64(p),stock=s.aiPool.filter(q=>q.from===p.from&&q.pos===p.pos).length;return Math.ceil(base*(p.from===-1?1.12:stock<=({GOL:2,DEF:5,MEI:5,ATA:3}[p.pos])?1.45:1.12))};
 function offerCap64(p){return Math.floor(value64(p)*.93)}
-function normalizeOffers64(){s.offers=(s.offers||[]).filter(o=>{let p=s.players.find(q=>q.uid===o.uid);return p&&o.price<=offerCap64(p)&&o.price<=budget22(o.club)})}
+function normalizeOffers64(){careerPruneOffers112(s,o=>{let p=s.players.find(q=>q.uid===o.uid);return p&&o.price<=offerCap64(p)&&o.price<=budget22(o.club)})}
 const save64Base=save;
-save=function(){if(s){account64();for(let p of s.players)p.price=value64(p);normalizeOffers64()}return save64Base()};
+save=function(){if(s){account64();for(let p of s.players)p.price=value64(p);normalizeOffers64();careerExpireCounters112(s)}return save64Base()};
 const makeOffers64Base=makeOffers;
 makeOffers=function(n=2){makeOffers64Base(n);normalizeOffers64()};
 const finance64Base=finance22;
 finance22=function(){
- let p=account64(),rows=Object.entries(p.totals),income=rows.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0),expense=-rows.filter(x=>x[1]<0).reduce((a,x)=>a+x[1],0),balance=income-expense;
- let forecast=payroll64()*12,available=Math.max(0,s.cash-reserve64());
- return `<section class="lab-card61 econ64"><div class="lab-section61"><h3>Controle financeiro</h3><small>${s.year} • ${division(s.club)==='B'?'Série B':'Série A'}</small></div>${economyStats106([{label:'Receitas registradas',value:money(income),tone:'econ-pos64'},{label:'Despesas registradas',value:money(expense),tone:'econ-neg64'},{label:'Resultado do período',value:money(balance),tone:balance>=0?'econ-pos64':'econ-neg64'},{label:'Caixa livre após reserva',value:money(available)},{label:'Folha mensal',value:money(payroll64())},{label:'Folha anual estimada',value:money(forecast)}],'econ-grid64')}<p>Reserva para duas rodadas: ${money(reserve64())}. TV: ${money(media64())} por rodada. Salários e estrutura são pagos nas 38 rodadas do Brasileiro, inclusive com jogadores em treino.</p>${s.cash<0?'<p class="econ-neg64">Caixa negativo: negociações e investimentos ficam limitados até recuperar o saldo.</p>':''}<h3>Demonstrativo da temporada</h3><p>Saldo de abertura do controle: ${money(p.opening)}. Registros iniciados nesta versão; sem recalcular temporadas passadas.</p><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v>=0?'econ-pos64':'econ-neg64'}">${money(v)}</td></tr>`).join('')||'<tr><td colspan="2">Sem movimentações registradas.</td></tr>'}<tr><th>Resultado</th><th>${money(balance)}</th></tr></table><details><summary>Extrato recente</summary><table>${s.economy64.ledger.filter(x=>x.club===s.club).slice(0,30).map(x=>`<tr><td>${x.year} · ${esc(x.label||x.kind)}</td><td>${money(x.amount)}</td></tr>`).join('')}</table></details><details><summary>Salários do elenco</summary><table>${[...s.players].sort((a,b)=>salary64(b)-salary64(a)).map(x=>`<tr><td>${esc(x.name)} · ${x.skill}</td><td>${money(salary64(x))}/mês</td></tr>`).join('')}</table></details></section>`+finance64Base();
+ let p=account64(),rows=Object.entries(p.totals),tracked=p.accounting25,amount=n=>Number.isSafeInteger(n)?money(n):'—';
+ let income=tracked?.income,expense=tracked?.expense,balance=Number.isSafeInteger(income)&&Number.isSafeInteger(expense)?income-expense:null;
+ let forecast=payroll64()*12,available=Math.max(0,s.cash-reserve64()),valid=tracked&&Number.isSafeInteger(tracked.opening)&&Number.isSafeInteger(tracked.closing)&&Number.isSafeInteger(balance)&&!tracked.gap&&tracked.opening+balance===tracked.closing&&tracked.closing===s.cash;
+ return `<section class="lab-card61 econ64"><div class="lab-section61"><h3>Controle financeiro</h3><small>${s.year} • ${division(s.club)==='B'?'Série B':'Série A'}</small></div>${economyStats106([{label:'Receitas registradas',value:amount(income),tone:'econ-pos64'},{label:'Despesas registradas',value:amount(expense),tone:'econ-neg64'},{label:'Resultado do período',value:amount(balance),tone:balance==null?'':balance>=0?'econ-pos64':'econ-neg64'},{label:'Caixa livre após reserva',value:money(available)},{label:'Folha mensal',value:money(payroll64())},{label:'Folha anual estimada',value:money(forecast)}],'econ-grid64')}<p>Reserva para duas rodadas: ${money(reserve64())}. TV: ${money(media64())} por rodada. Salários e estrutura são pagos nas 38 rodadas do Brasileiro, inclusive com jogadores em treino.</p>${s.cash<0?'<p class="econ-neg64">Caixa negativo: negociações e investimentos ficam limitados até recuperar o saldo.</p>':''}<h3>Demonstrativo da temporada</h3><p>${tracked?'Acumulado dos lançamentos registrados pelo modelo ID25, inclusive os que saíram do extrato recente. Abertura do acompanhamento: '+amount(tracked.opening)+' · Último saldo registrado: '+amount(tracked.closing)+' · '+(valid?'Acumulado conciliado com o caixa.':'Acumulado com lacuna ou divergência; confira o histórico.'):'Sem acumulado detalhado registrado pelo modelo ID25.'} Não representa necessariamente a temporada integral; não há recálculo de dados antigos.</p><details><summary>Totais líquidos históricos por rubrica (legado)</summary><p>Estes totais incluem registros antigos agregados e não devem ser somados novamente ao demonstrativo.</p><table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="${v>=0?'econ-pos64':'econ-neg64'}">${amount(v)}</td></tr>`).join('')||'<tr><td colspan="2">Sem movimentações registradas.</td></tr>'}</table></details><details><summary>Salários do elenco</summary><table>${[...s.players].sort((a,b)=>salary64(b)-salary64(a)).map(x=>`<tr><td>${esc(x.name)} · ${x.skill}</td><td>${money(salary64(x))}/mês</td></tr>`).join('')}</table></details></section>`+finance64Base();
 };
 /* END ECONOMY_64 */
 
@@ -55,7 +62,8 @@ function penaltyRate65(p,keeper){return clamp(.73+((p.skill??70)-keeper)/300+((p
 function penaltyCandidates65(){return s.line.filter(j=>available61(s.players[j])).sort((a,b)=>penaltyRate65(s.players[b],m.penalty65.keeper)-penaltyRate65(s.players[a],m.penalty65.keeper))}
 function resolvePenalty65(g,side,team,p,keeper,j=null){
  const ok=Math.random()<penaltyRate65(p,keeper);matchCounter87(g).shots[side]++;m.shots[side]++;if(ok||Math.random()<.65){matchCounter87(g).target[side]++;m.onTarget[side]++;}
- if(ok){if(side===0)g.x++;else g.y++;g.lastGoal=m.minute;g.lastTeam=team;(g.goals??=[]).push({team,minute:m.minute,name:p.name,player:j,score:[g.x,g.y]});if(!fastRunning)goalSound()}
+ if(ok){if(side===0)g.x++;else g.y++;g.lastGoal=m.minute;g.lastTeam=team;(g.goals??=[]).push({team,minute:m.minute,name:p.name,player:j,athlete41:p.uid??null,score:[g.x,g.y]});if(!fastRunning)goalSound()}
+ if(!ok)(g._attempts41??=[]).push([side,m.minute,p.name,'penalty_miss']);
  log(p.name+' — '+(ok?'GOL DE PÊNALTI! '+g.x+' × '+g.y:'PERDEU O PÊNALTI!'),ok?'goal':'drama');
 }
 function awardPenalty65(g,side,team,keeper){

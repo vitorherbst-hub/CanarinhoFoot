@@ -192,7 +192,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 .pitch-edit102{background:transparent!important;border:0!important;padding:0!important;min-height:44px;box-shadow:none!important;color:inherit}
 .pitch21 .pitch-player span{white-space:normal;overflow-wrap:anywhere}
 
-.shared-tactics104 .tactics-controls104{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shared-tactics104 .tactics-controls104 select{width:100%}.tactics-actions104{display:flex;flex-wrap:wrap;gap:6px}.tactics-actions104 button{flex:1 1 120px}.shared-roster104 .lab-player61{margin-top:8px}.shared-tactics104 .lineup-status23{flex-wrap:wrap}
+.shared-tactics104 .tactics-controls104{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shared-tactics104 .tactics-controls104 select{width:100%}.tactics-actions104{display:flex;flex-wrap:wrap;gap:6px}.tactics-actions104 button{flex:1 1 120px}.shared-roster104 .lab-player61{margin-top:8px}.roster-profile112{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin:8px 0}.roster-profile112>div{min-width:0;background:rgba(255,255,255,.045);border-radius:7px;padding:6px 8px;overflow-wrap:anywhere}.roster-profile112 small,.roster-profile112 strong{display:block}.roster-profile112 strong{font-size:12px}.roster-note112{display:block;margin:5px 0;overflow-wrap:anywhere}.shared-tactics104 .lineup-status23{flex-wrap:wrap}
 
 /* V111: common game shell. The multiplayer dialog is only a lifecycle carrier. */
 .game-shell111{box-sizing:border-box;min-width:0;max-width:1240px;margin:0 auto;padding:10px}
@@ -211,4 +211,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 .shared-tactics104 .tactics-controls104 select:disabled{opacity:.7}
 .pitch-player.pitch-edit102{font:inherit;font-size:10px;line-height:1.2;margin:0}
 .unified-dock102 .thumb-main{background:#ffd020;color:#15251d}
+
+/* ID27 shared financial statement filters */
+.finance-filters27{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.finance-filter27{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px}.finance-filter27 select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:8px 4px}.finance-category27{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff18;overflow-wrap:anywhere}.finance-category27 small{text-align:right;flex-shrink:0}.finance-ledger27 .offline-scroll76{max-width:100%;overflow-x:auto}.finance-ledger27 td:first-child{overflow-wrap:anywhere}.finance-ledger27 details{margin:8px 0}
 </style><script>

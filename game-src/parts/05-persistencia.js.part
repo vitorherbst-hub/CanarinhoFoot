@@ -41,6 +41,7 @@ let finishDepth69=0,finishSaveRequested69=false;
 function persistCareer69(){
  if(!s)return false;
  let previous=validCareerId52(s._career52)?readArchive52(s._career52):null;previous=previous||stored52('cfm13');normalize52(s);
+ s._compat112=1;
  let raw=JSON.stringify(s);
  if(!previous||JSON.stringify(previous)!==raw){
   s._checkpoint52=uuid52();s._saved52=Date.now();raw=JSON.stringify(s);
@@ -138,7 +139,32 @@ window.openCareers52=function(){
 };
 const finish52Base=finish;finish=function(){finish52Base();save()};
 const worldFinish52Base=worldFinish;worldFinish=function(){worldFinish52Base();save()};
-const restore52Base=restore;restore=function(data){restore52Base(data);save()};
+/* BEGIN SAVE_COMPAT_112 */
+// One immutable pre-upgrade snapshot per career, separate from active and cloud slots.
+function legacySnapshot112(id){
+ if(!validCareerId52(id))return null;
+ try{return parse52(bridge52()?.readLegacy112?bridge52().readLegacy112(id):localStorage.getItem('cfm112_original_'+id))}catch(e){return null}
+}
+function preserveLegacy112(x){
+ const id=x._career52,raw=JSON.stringify(x),prior=legacySnapshot112(id);
+ if(prior)return prior._career52===id&&(!prior._owner52||prior._owner52===x._owner52);
+ try{if(bridge52()?.archiveLegacy112){if(!bridge52().archiveLegacy112(id,raw))return false;return JSON.stringify(legacySnapshot112(id))===raw}
+  const key='cfm112_original_'+id;if(localStorage.getItem(key)!==null)return false;return storeRaw69(key,raw);
+ }catch(e){return false}
+}
+const restore52Base=restore;restore=function(data){
+ const copy=parse52(JSON.stringify(data));if(!copy)throw Error('Backup inválido');
+ if(copy._owner52&&copy._owner52!==owner52())throw Error('Carreira pertence a outra conta');
+ if(copy._compat112!==undefined&&copy._compat112!==1)throw Error('Versão da carreira não suportada');
+ if(copy._compat112!==1){if(!validCareerId52(copy._career52))copy._career52=uuid52();if(!preserveLegacy112(copy))throw Error('Não foi possível preservar a cópia anterior à atualização');}
+ const previous=s,previousTab=typeof tab==='undefined'?null:tab,previousView=typeof viewComp==='undefined'?null:viewComp,requested=finishSaveRequested69;
+ finishDepth69++;
+ try{restore52Base(copy);s._compat112=1}
+ catch(e){s=previous;if(typeof tab!=='undefined')tab=previousTab;if(typeof viewComp!=='undefined')viewComp=previousView;throw e}
+ finally{finishDepth69--;finishSaveRequested69=requested}
+ if(!save())throw Error('Falha ao salvar após atualização; cópia original preservada');
+};
+/* END SAVE_COMPAT_112 */
 const load52Base=load;load=function(){
  let x=stored52('cfm13')||stored52('cfm12');
  if(x&&validCareerId52(x._career52)){let a=readArchive52(x._career52);if(a&&Number(a._saved52||0)>Number(x._saved52||0)){restore(a);return}}

@@ -73,6 +73,21 @@ public final class CloudBridge {
   try{if(!validId(id))return "";byte[] raw=careerFile(id).readFully();if(raw.length>MAX)return "";String text=new String(raw,StandardCharsets.UTF_8);return id.equals(new JSONObject(text).optString("_career52"))?text:"";}catch(Exception e){return "";}
  }
 
+ // Immutable original career snapshot, separate from active archives and sync.
+ private File legacyDir112(){return new File(activity.getNoBackupFilesDir(),"careers-v112-original");}
+ @JavascriptInterface public synchronized boolean archiveLegacy112(String id,String raw){
+  FileOutputStream out=null;android.util.AtomicFile file=null;
+  try{
+   if(!validId(id)||raw==null||raw.length()>MAX)return false;
+   byte[] bytes=raw.getBytes(StandardCharsets.UTF_8);if(bytes.length>MAX-1024||!id.equals(new JSONObject(raw).optString("_career52")))return false;
+   File dir=legacyDir112();if(!dir.isDirectory()&&!dir.mkdirs())return false;
+   File base=new File(dir,id+".json");if(base.exists()||new File(dir,id+".json.bak").exists())return false;
+   file=new android.util.AtomicFile(base);out=file.startWrite();out.write(bytes);file.finishWrite(out);return true;
+  }catch(Exception e){if(file!=null&&out!=null)file.failWrite(out);return false;}
+ }
+ @JavascriptInterface public synchronized String readLegacy112(String id){
+  try{if(!validId(id))return "";byte[] raw=new android.util.AtomicFile(new File(legacyDir112(),id+".json")).readFully();if(raw.length>MAX)return "";String text=new String(raw,StandardCharsets.UTF_8);return id.equals(new JSONObject(text).optString("_career52"))?text:"";}catch(Exception e){return "";}
+ }
  private android.util.AtomicFile sessionFile(){return new android.util.AtomicFile(new File(activity.getNoBackupFilesDir(),"cloud-session-v1"));}
  private javax.crypto.SecretKey sessionKey(boolean create)throws Exception{
   java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);
@@ -106,13 +121,13 @@ public final class CloudBridge {
    javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");cipher.init(javax.crypto.Cipher.ENCRYPT_MODE,sessionKey(true));
    byte[] iv=cipher.getIV();if(iv.length!=12)throw new IOException("iv");byte[] encrypted=cipher.doFinal(data);
    out=file.startWrite();out.write(iv);out.write(encrypted);file.finishWrite(out);
-  }catch(Exception e){if(out!=null)file.failWrite(out);file.delete();android.util.Log.w("CanarinhoCloud","Sessão não persistida");}
+  }catch(Exception e){if(out!=null)file.failWrite(out);android.util.Log.w("CanarinhoCloud","Sessão não persistida; arquivo anterior preservado");}
  }
  private void clear(){access="";refresh="";email="";userId="";expires=0;sessionFile().delete();}
  private void acceptSession(JSONObject o)throws Exception{
   String token=o.getString("access_token"), next=o.getString("refresh_token");
   if(token.isEmpty()||next.isEmpty())throw new IOException("session");
-  JSONObject user=o.getJSONObject("user");String id=user.getString("id");if(!validId(id))throw new IOException("user");userId=id;email=user.getString("email");access=token;refresh=next;
+  JSONObject user=o.getJSONObject("user");String id=user.getString("id"),nextEmail=user.getString("email");if(!validId(id))throw new IOException("user");userId=id;email=nextEmail;access=token;refresh=next;
   expires=System.currentTimeMillis()+Math.max(0,o.optLong("expires_in",3600)-60)*1000;
   persistSession();
  }
@@ -162,7 +177,7 @@ public final class CloudBridge {
   if("login".equals(op)||"signup".equals(op)){
    String address=p.getString("email").trim(), password=p.getString("password");
    if(address.length()>254||!address.contains("@")||password.length()<8||password.length()>128)return error("Informe e-mail e senha de 8 a 128 caracteres.");
-   clear();
+   if(!access.isEmpty())return error("Saia da conta atual antes de entrar em outra.");
    JSONObject body=new JSONObject().put("email",address).put("password",password);
    JSONObject o=new JSONObject(http("POST","login".equals(op)?"/auth/v1/token?grant_type=password":"/auth/v1/signup",body,false));
    if(o.has("access_token")&&!o.isNull("access_token")){acceptSession(o);return state();}

@@ -1,6 +1,6 @@
 /* BEGIN MULTIPLAYER_60 */
 const mpClub60=i=>clubs[Number(i)]||'Clube';
-const mpTactics60={balanced:'Equilibrado',attack:'Ofensivo',defense:'Defensivo',counter:'Contra-ataque'};
+const mpTactics60=SPORT107.catalog.onlineTactics;
 const mpState60={lobby:'Aguardando jogadores',running:'Em andamento',finished:'Encerrada'};
 let mpBusy60=false,mpProfile60=null;
 function mpEl60(id){return document.getElementById(id)}
@@ -16,7 +16,9 @@ function mpTable60(parent,head,rows){let wrap=mpNode60('div',undefined,'mp-table
 async function mpRequest60(action,data={}){
  const owner=owner52();if(!owner||!window.cloudRequest52)return {ok:false,message:'Entre na sua conta para jogar online.'};
  let r=await window.cloudRequest52('multiplayer',{owner,action,data});
- if(owner52()!==owner)return {ok:false,message:'Conta alterada.'};return r;
+ if(owner52()!==owner)return {ok:false,message:'Conta alterada.'};
+ if(!r||typeof r!=='object'||typeof r.ok!=='boolean')return {ok:false,message:'Resposta não confirmada pelo servidor. Atualize a liga antes de repetir.'};
+ return r;
 }
 async function mpTask60(fn){
  if(mpBusy60)return;mpBusy60=true;let dlg=mpEl60('mp60');
@@ -37,8 +39,8 @@ window.mpPage60=function(page){mpTask60(async()=>{
  if(page==='ranking'){await mpRanking60();return}
  let r=await mpRequest60('profile');if(!mpRequire60(r))return;mpProfile60=r.profile;
  if(!mpProfile60){await mpProfilePage60();mpMsg60('Cadastre seu apelido para começar.');return}
- if(page==='create'){mpCreate60();return}
- if(page==='join'){mpJoin60();return}
+ if(page==='create'){await mpCreate60();return}
+ if(page==='join'){await mpJoin60();return}
  await mpList60()
 })};
 async function mpProfilePage60(){
@@ -159,7 +161,8 @@ function centerCard60(root,x,sub,remote=false){
   if(state==='active'){button('Renomear',()=>localCareerAction60(id,'rename'));button('Arquivar',()=>localCareerAction60(id,'archive'));button('Excluir',()=>localCareerAction60(id,'trash'))}
   if(state==='archived'){button('Reativar',()=>localCareerAction60(id,'restore'));button('Excluir',()=>localCareerAction60(id,'trash'))}
   if(state==='trash')button('Restaurar da lixeira',()=>localCareerAction60(id,'restore'),true);
-  button('Exportar',()=>exportCareer60(readArchive52(id)||x))
+  button('Exportar',()=>exportCareer60(readArchive52(id)||x));
+  const original=legacySnapshot112(id);if(visibleCareer60(original))button('Exportar cópia pré-atualização',()=>exportCareer60(legacySnapshot112(id)))
  }else if(state!=='active')button('Recuperar no aparelho',()=>fetchRemoteInactive60(id),true);
  root.append(sec)
 }
