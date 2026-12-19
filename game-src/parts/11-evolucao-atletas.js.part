@@ -2,7 +2,7 @@
 let marketAgeFilter84="all";
 function physical84(p){return sportPhysical107(p)}
 function fatigue84(p,minute){const loss=physical84(p).loss;return Math.floor(loss*minute/90)-Math.floor(loss*(minute-5)/90)}
-function recovery84(p,played){const a=physical84(p);return played?a.starter:a.bench}
+function recovery84(p,mins){const a=physical84(p),t=Math.max(0,Math.min(90,Number(mins)||0));return Math.round(a.bench+(a.starter-a.bench)*t/90)}
 function marketAge84(p){const a=physical84(p);return a.age===null?'Idade não registrada':a.age+' anos · '+(p.legend?'Lenda':a.label)+legendLabel86(p)}
 function marketAgeInfo84(p){const a=physical84(p);return '<span class="market-age84">'+marketAge84(p)+'</span><br><small>Desgaste previsto: '+a.loss+' pts/90 min · Recuperação titular: +'+a.starter+' pts</small>'}
 function ageFilter84(p,filter){const a=physical84(p).age;return filter==='all'||(a!==null&&(filter==='young'?a<=23:filter==='prime'?a>=24&&a<=29:filter==='experienced'?a>=30&&a<=33:filter==='veteran'&&a>=34))}
