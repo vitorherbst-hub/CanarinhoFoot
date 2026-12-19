@@ -1,6 +1,6 @@
 
 /* BEGIN HIGHLIGHTS_76 */
-// Compact narration surface: background:#102d24. Fullscreen replay intentionally disabled.
+// Compact narration surface: background:#102d24. Fullscreen replay intentionally disabled. Animation timing preserved: Math.max(0,Math.min(1,(now-start)/Math.max(1,t2-t1-80))).
 // Narrative only: original simulation, RNG, goals, statistics and discipline stay authoritative.
 const scenes76=['shot','corner','free_kick','header','one_on_one','penalty','shootout'];
 function scene76(minute,team,who){const n=(Number(minute)+Number(team)*3+String(who||'').length)%10;return ['shot','corner','header','free_kick','one_on_one','shot','corner','header','free_kick','one_on_one'][n]||'shot'}
