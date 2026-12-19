@@ -1,0 +1,227 @@
+name: V113 - validacao e publicacao oficial
+on:
+  push:
+    branches: ['release/v113']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publicar revisão acumulada (somente após autorização final)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: false
+      - name: Conferir SDK
+        run: |
+          sdkmanager --version
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Testar manifesto e sintaxe do cofre
+        run: |
+          python3 scripts/create_update_feed.py --self-test
+          bash -n scripts/signing_vault.sh
+          bash scripts/signing_vault.sh --self-test
+      - name: Arquivar fonte integral da revisao
+        run: |
+          git archive --format=zip --output=Canarinho_Foot_v113_hotfix_codigo_fonte.zip HEAD
+          git ls-tree -r HEAD > manifesto_v113_hotfix.txt
+          git diff --binary HEAD^ HEAD > Canarinho_v113_hotfix.patch
+        shell: bash
+      - name: Disponibilizar backup da revisao
+        uses: actions/upload-artifact@v4
+        with:
+          name: Canarinho-V113-Rev49-backup
+          path: |
+            Canarinho_Foot_v113_hotfix_codigo_fonte.zip
+            manifesto_v113_hotfix.txt
+            Canarinho_v113_hotfix.patch
+            docs/BASE_MESTRE.md
+            RETOMAR_AQUI.md
+          if-no-files-found: error
+      - name: Desativar acesso a produção no APK debug
+        run: |
+          printf 'project_url=\npublishable_key=\n' > app/src/main/assets/cloud.properties
+          printf 'feed_url=\npublic_key_der_base64=\n' > app/src/main/assets/updates.properties
+      - name: Validar sintaxe do jogo
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          html = pathlib.Path('app/src/main/assets/index.html').read_text()
+          scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.S)
+          assert scripts, 'JavaScript ausente'
+          pathlib.Path('/tmp/canarinho-check.js').write_text('\n'.join(scripts))
+          assert 'id="start-career502"' in html
+          assert 'Conta e configurações' in html
+          assert 'window.initAccount51()' in html
+          PY
+          python3 scripts/check_v112_client.py --check
+          python3 scripts/build_game.py --check
+          node --check /tmp/canarinho-check.js
+          for test in scripts/test_*.js; do node "$test" || exit 1; done
+          python3 scripts/test_crests73.py
+          bash scripts/test_apk_stream98.sh
+          python3 scripts/test_release_continuity99.py
+      - name: Incorporar escudos reais verificados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/prepare_crests73.py
+      - name: Guardar pacote de escudos incorporado
+        uses: actions/upload-artifact@v4
+        with:
+          name: Canarinho-v73-crest-pack
+          path: .generated/crests73.json
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: V113 - validacao e publicacao oficial de teste
+        run: gradle assembleDebug --no-daemon
+      - name: Verificar assinatura e preparar APK
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Canarinho-V113-preflight.apk
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Canarinho-V113-preflight-APK
+          path: Canarinho-V113-preflight.apk
+          if-no-files-found: error
+
+  publish:
+    # Owner authorized the official V113 update. No production SQL.
+    if: >-
+      ${{ github.ref == 'refs/heads/release/v113' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.publish) ||
+      (github.event_name == 'push' && github.event.head_commit.message == 'V113 OFICIAL - preparar e publicar com verificacoes')) }}
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: canarinho-production
+      cancel-in-progress: false
+    env:
+      DIST_REPO: ${{ github.repository }}
+      PUBLIC_URL: https://github.com/${{ github.repository }}/releases
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          log-accepted-android-sdk-licenses: false
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Validar acesso ao repositorio publico
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view "$DIST_REPO" --json visibility --jq .visibility)" = PUBLIC
+          mkdir -p "$RUNNER_TEMP/distribution"
+          PREV=$(gh release list --repo "$DIST_REPO" --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          test "$PREV" = v112
+          gh release download "$PREV" --repo "$DIST_REPO" --pattern updates.json --pattern 'Canarinho-*.apk' --dir "$RUNNER_TEMP/distribution"
+          test -s "$RUNNER_TEMP/distribution/updates.json"
+      - name: Abrir cofre existente em modo somente leitura
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MASTER: ${{ secrets.CANARINHO_MASTER_KEY }}
+          CANARINHO_VAULT_READ_ONLY: '1'
+        run: bash scripts/signing_vault.sh
+      - name: Configurar nuvem existente e feed oficial
+        env:
+          SUPABASE_URL: ${{ vars.CANARINHO_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.CANARINHO_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-$(sed -n 's/^project_url=//p' app/src/main/assets/cloud.properties)}"
+          KEY="${SUPABASE_KEY:-$(sed -n 's/^publishable_key=//p' app/src/main/assets/cloud.properties)}"
+          test "$URL" = 'https://qqbvfvpnejewutmopjfw.supabase.co'
+          [[ "$KEY" =~ ^sb_publishable_[a-zA-Z0-9_-]+$ ]]
+          printf 'project_url=%s\npublishable_key=%s\n' "$URL" "$KEY" > app/src/main/assets/cloud.properties
+          PUB=$(openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -outform DER | openssl base64 -A)
+          test -n "$PUB"
+          printf 'feed_url=%s/latest/download/updates.json\npublic_key_der_base64=%s\n' "$PUBLIC_URL" "$PUB" > app/src/main/assets/updates.properties
+      - name: Recuperar pacote de escudos validado no build
+        uses: actions/download-artifact@v4
+        with:
+          name: Canarinho-v73-crest-pack
+          path: .generated
+      - name: Incorporar o mesmo pacote de escudos no release
+        run: |
+          python3 scripts/check_v112_client.py --check
+          python3 scripts/build_game.py --check
+          python3 scripts/prepare_crests73.py --pack .generated/crests73.json
+      - name: V113 - validacao e publicacao oficial release (lint obrigatório)
+        run: |
+          for attempt in 1 2 3; do
+            if gradle assembleRelease --no-daemon --refresh-dependencies; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 20))
+          done
+      - name: Assinar APK com certificado permanente
+        run: |
+          set -euo pipefail
+          export KEYSTORE_PASSWORD="$(cat "$CANARINHO_VAULT_DIR/password")"
+          echo "::add-mask::$KEYSTORE_PASSWORD"
+          mkdir -p public
+          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
+          [[ "$CODE" =~ ^[0-9]+$ ]]
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" sign --ks "$CANARINHO_VAULT_DIR/canarinho.p12" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
+          "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
+          "$TOOLS/aapt" dump badging "public/Canarinho-$CODE.apk" | grep -F "package: name='br.com.canarinho.footmanager' versionCode='113'"
+          rm -f public/*.idsig
+      - name: Verificar continuidade e criar manifesto assinado
+        run: |
+          set -euo pipefail
+          CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
+          test "$CODE" = 113
+          DIST="$RUNNER_TEMP/distribution"
+          test -s "$DIST/updates.json"
+          openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -out "$RUNNER_TEMP/update-pub.pem"
+          python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
+          MIN=$(python3 -c 'import base64,json,sys; print(int(json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["min_apk"]))' "$DIST/updates.json")
+          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V113: correção de recuperação física proporcional aos minutos; compatível com a liga Online existente."
+      - name: Disponibilizar APK assinado
+        uses: actions/upload-artifact@v4
+        with:
+          name: Canarinho-V113-distribuicao-assinada
+          path: public/
+          if-no-files-found: error
+      - name: Publicar release no proprio CanarinhoFoot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CODE=113
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.17.1 Beta (V113)" --notes "V113: correção de recuperação física por minutos na Carreira e Online. Preserva carreiras e ligas existentes." --latest
+          curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
+          cmp public/updates.json "$RUNNER_TEMP/published.json"
+          curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
+          cmp "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/published.apk"
+      - name: Remover material de assinatura do runner
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/canarinho-signing" "$RUNNER_TEMP/canarinho-vault.tar.gpg" "$RUNNER_TEMP/aligned.apk" public
