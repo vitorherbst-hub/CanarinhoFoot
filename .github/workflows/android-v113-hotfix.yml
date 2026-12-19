@@ -188,7 +188,7 @@ jobs:
           export KEYSTORE_PASSWORD="$(cat "$CANARINHO_VAULT_DIR/password")"
           echo "::add-mask::$KEYSTORE_PASSWORD"
           mkdir -p public
-          CODE=114
+          CODE=115
           test "$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)" = "$CODE"
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
