@@ -24,11 +24,11 @@
   "medical": {
     "base": 0.001116,
     "fitBelow": 90,
-    "fitFactor": 5.4e-05,
+    "fitFactor": 0.000054,
     "ageAbove": 29,
-    "ageFactor": 5.4e-05,
+    "ageFactor": 0.000054,
     "legend": 0.0002925,
-    "history": 9.9e-05,
+    "history": 0.000099,
     "returnRisk": 0.000135,
     "cap": 0.00405,
     "preventionPerLevel": 0.04,
@@ -99,36 +99,36 @@
       [
         23,
         16,
-        5,
-        13,
+        12,
+        25,
         "Jovem"
       ],
       [
         29,
         18,
-        4,
         12,
+        23,
         "Auge"
       ],
       [
         33,
         22,
-        3,
-        10,
+        13,
+        21,
         "Experiente"
       ],
       [
         36,
         27,
-        3,
-        8,
+        15,
+        19,
         "Veterano"
       ],
       [
         null,
         32,
-        2,
-        7,
+        17,
+        17,
         "Veterano avançado"
       ]
     ],
