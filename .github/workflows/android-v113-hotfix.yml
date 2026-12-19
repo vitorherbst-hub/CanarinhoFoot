@@ -142,7 +142,7 @@ jobs:
           test "$(gh repo view "$DIST_REPO" --json visibility --jq .visibility)" = PUBLIC
           mkdir -p "$RUNNER_TEMP/distribution"
           PREV=$(gh release list --repo "$DIST_REPO" --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
-          test "$PREV" = v113
+          test "$PREV" = v114
           gh release download "$PREV" --repo "$DIST_REPO" --pattern updates.json --pattern 'Canarinho-*.apk' --dir "$RUNNER_TEMP/distribution"
           test -s "$RUNNER_TEMP/distribution/updates.json"
       - name: Abrir cofre existente em modo somente leitura
@@ -194,19 +194,19 @@ jobs:
           "$TOOLS/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" sign --ks "$CANARINHO_VAULT_DIR/canarinho.p12" --ks-key-alias canarinho --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "public/Canarinho-$CODE.apk" "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" verify --verbose --print-certs "public/Canarinho-$CODE.apk"
-          "$TOOLS/aapt" dump badging "public/Canarinho-$CODE.apk" | grep -F "package: name='br.com.canarinho.footmanager' versionCode='114'"
+          "$TOOLS/aapt" dump badging "public/Canarinho-$CODE.apk" | grep -F "package: name='br.com.canarinho.footmanager' versionCode='115'"
           rm -f public/*.idsig
       - name: Verificar continuidade e criar manifesto assinado
         run: |
           set -euo pipefail
           CODE=$(sed -nE 's/^[[:space:]]*versionCode ([0-9]+).*$/\1/p' app/build.gradle)
-          test "$CODE" = 114
+          test "$CODE" = 115
           DIST="$RUNNER_TEMP/distribution"
           test -s "$DIST/updates.json"
           openssl pkey -in "$CANARINHO_VAULT_DIR/update.pem" -pubout -out "$RUNNER_TEMP/update-pub.pem"
           python3 scripts/verify_previous_release.py "$DIST" "$RUNNER_TEMP/update-pub.pem" "$CODE" "public/Canarinho-$CODE.apk"
           MIN=$(python3 -c 'import base64,json,sys; print(int(json.loads(base64.b64decode(json.load(open(sys.argv[1]))["payload"]))["min_apk"]))' "$DIST/updates.json")
-          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V114: mercado de transferências sempre ativo e animação melhorada dos lances importantes."
+          python3 scripts/create_update_feed.py --key "$CANARINHO_VAULT_DIR/update.pem" --out public/updates.json --apk-url "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" --apk-file "public/Canarinho-$CODE.apk" --latest-apk "$CODE" --min-apk "$MIN" --notes "V115: redesign do pop-up de melhores momentos da partida."
       - name: Disponibilizar APK assinado
         uses: actions/upload-artifact@v4
         with:
@@ -218,8 +218,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          CODE=114
-          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.18.0 Beta (V114)" --notes "V114: mercado de transferências sempre ativo e animação melhorada dos lances importantes." --latest
+          CODE=115
+          gh release create "v$CODE" "public/Canarinho-$CODE.apk" public/updates.json --repo "$DIST_REPO" --target "$GITHUB_SHA" --title "Canarinho Foot Manager 8.19.0 Beta (V115)" --notes "V115: redesign do pop-up de melhores momentos da partida." --latest
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/latest/download/updates.json" -o "$RUNNER_TEMP/published.json"
           cmp public/updates.json "$RUNNER_TEMP/published.json"
           curl --proto '=https' --proto-redir '=https' --location --fail --silent --show-error --retry 5 --retry-all-errors "$PUBLIC_URL/download/v$CODE/Canarinho-$CODE.apk" -o "$RUNNER_TEMP/published.apk"
