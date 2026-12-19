@@ -1,5 +1,5 @@
 # V114 — Mercado ativo e animação dos lances importantes
-19/12/2026 • versionCode 114 • PUBLICAÇÃO V121 FINAL - validacao da narrativa compacta
+19/12/2026 • versionCode 114 • PUBLICAÇÃO V121 FINAL - testes de compatibilidade concluídos
 16/12/2026 • versionCode 111 • NÃO PUBLICADA
 
 ## Base recuperada
