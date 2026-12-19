@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const read=p=>fs.readFileSync(p,'utf8');
-const h=read('app/src/main/assets/index.html'),g=read('app/build.gradle'),w=read('.github/workflows/android-v112-official.yml');
-assert(g.includes('versionCode 112')&&g.includes("versionName '8.17-beta'"));
-assert(h.includes('V. 8.17 BETA · V112'));
-assert(w.includes("github.ref == 'refs/heads/release/v112'")&&w.includes("workflow_dispatch")&&w.includes("verify_previous_release.py"));
-assert(w.includes('Canarinho-V112-preflight.apk'));
+const h=read('app/src/main/assets/index.html'),g=read('app/build.gradle'),w=read('.github/workflows/android-v113-hotfix.yml');
+assert(g.includes('versionCode 113')&&g.includes("versionName '8.17.1-beta'"));
+assert(h.includes('V. 8.17 BETA · V112 / HOTFIX 113'));
+assert(w.includes("github.ref == 'refs/heads/release/v113'")&&w.includes("workflow_dispatch")&&w.includes("verify_previous_release.py"));
+assert(w.includes('Canarinho-V113-preflight.apk'));
 const l=fs.readFileSync('app/src/main/assets/gandula_license.txt');assert.equal(crypto.createHash('sha1').update(`blob ${l.length}\0`).update(l).digest('hex'),'23ab74676b21d85caee4fbed9d5502d52fb03ef9');assert(h.includes('Gandula (MIT)')&&h.includes('Adapted from Gandula'));
 assert(read('docs/BASE_MESTRE.md').includes('transmissão somente para assistir'));
 console.log('PASS V95: version alignment, explicit V100 release gate, upstream MIT notice, passive Online policy (static)');
