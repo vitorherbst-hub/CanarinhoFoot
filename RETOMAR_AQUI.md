@@ -1,4 +1,5 @@
-# V111 / Revisão 48 — 8.16.1 Beta (candidata)
+# V114 — Mercado ativo e animação dos lances importantes
+19/12/2026 • versionCode 114 • PUBLICAÇÃO OFICIAL EM ANDAMENTO
 16/12/2026 • versionCode 111 • NÃO PUBLICADA
 
 ## Base recuperada
