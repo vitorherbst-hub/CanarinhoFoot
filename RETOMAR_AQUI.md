@@ -1,5 +1,5 @@
 # V114 — Mercado ativo e animação dos lances importantes
-19/12/2026 • versionCode 114 • PUBLICAÇÃO V115 CORRIGIDA EM ANDAMENTO
+19/12/2026 • versionCode 114 • PUBLICAÇÃO V116 EM ANDAMENTO
 16/12/2026 • versionCode 111 • NÃO PUBLICADA
 
 ## Base recuperada
