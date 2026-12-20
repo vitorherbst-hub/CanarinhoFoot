@@ -59,3 +59,5 @@ Conferir publicação V110 e testar no aparelho os dois modos, em especial menu,
 - Bundle regenerado no commit `041eecae3e8ec9aae09ba162965518774e6d789e`.
 
 - Ajuste de compatibilidade: crédito Gandula mantido no rodapé do menu inicial.
+
+- Correção de mercado: propostas já recebidas continuam aceitando fora da janela; novas negociações seguem limitadas às janelas.
