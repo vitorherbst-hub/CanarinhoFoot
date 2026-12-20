@@ -51,3 +51,9 @@ V102 interface; V103 painel; V104 elenco e táticas; V105 treino; V106 mercado/e
 
 ## Próximo passo
 Conferir publicação V110 e testar no aparelho os dois modos, em especial menu, elenco, Táticas, treino, mercado, tabela, histórico e preservação das carreiras. Se houver regressão, partir do ZIP V110 e corrigir em V111. Priorizar lacunas reais de servidor com plano separado, sem serviços pagos. Se mudar de chat, ler este checkpoint, manifesto e BASE_MESTRE, verificar GitHub e restaurar a última revisão local. Nunca depender do histórico da conversa.
+
+
+## Atualização aplicada — menu inicial
+- Commit da fonte: `7e1e3e8481a37bf937717835e7990282f50aa4b5`
+- Menu inicial reorganizado com continuar carreira, nova carreira, minhas carreiras, modo online, importação, conta e atualizações.
+- Bundle regenerado no commit `041eecae3e8ec9aae09ba162965518774e6d789e`.
