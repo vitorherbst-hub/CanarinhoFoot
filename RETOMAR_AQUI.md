@@ -57,3 +57,5 @@ Conferir publicação V110 e testar no aparelho os dois modos, em especial menu,
 - Commit da fonte: `7e1e3e8481a37bf937717835e7990282f50aa4b5`
 - Menu inicial reorganizado com continuar carreira, nova carreira, minhas carreiras, modo online, importação, conta e atualizações.
 - Bundle regenerado no commit `041eecae3e8ec9aae09ba162965518774e6d789e`.
+
+- Ajuste de compatibilidade: crédito Gandula mantido no rodapé do menu inicial.
