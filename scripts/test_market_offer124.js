@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const nav=fs.readFileSync('game-src/parts/03-competicoes-navegacao.js.part','utf8');
+const motor=fs.readFileSync('game-src/parts/02-motor-carreira.js.part','utf8');
+const reply=nav.match(/function careerOfferReply112\([^\n]+/)[0];
+const key=nav.match(/function careerOfferKey112\([^\n]+/)[0];
+const calls=[];
+const context={s:{offers:[{historyId112:'offer:7',uid:'p1',club:2,price:1500,expires:9}]},offerAction:(i,accept)=>calls.push({i,accept}),JSON,Number};
+vm.createContext(context);vm.runInContext(key+'\n'+reply,context);
+context.careerOfferReply112('offer:7','accept');
+assert.deepEqual(calls,[{i:0,accept:true}]);
+assert(!motor.includes("if(accept&&!windowOpen())return"));
+console.log('PASS V124: proposta recebida resolve a chave exibida e chega ao aceite sem bloqueio silencioso');
