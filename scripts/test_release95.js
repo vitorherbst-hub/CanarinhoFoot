@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const read=p=>fs.readFileSync(p,'utf8');
 const h=read('app/src/main/assets/index.html'),g=read('app/build.gradle'),w=read('.github/workflows/android-v113-hotfix.yml');
-assert(g.includes('versionCode 121')&&g.includes("versionName '8.25.0-beta'"));
+assert(g.includes('versionCode 123')&&g.includes("versionName '8.27.0-beta'"));
 assert(h.includes('V. 8.17 BETA · V112 / HOTFIX 113'));
 assert(w.includes("github.ref == 'refs/heads/release/v113'")&&w.includes("workflow_dispatch")&&w.includes("verify_previous_release.py"));
 assert(w.includes('Canarinho-V113-preflight.apk'));
